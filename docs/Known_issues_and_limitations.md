@@ -7,4 +7,3 @@
 - **IDE Support**: PigletJS does not have full IDE support yet. This means that features like auto-completion, linting, and error checking may not work as expected in your development environment.
 - **Navigation go back**: When navigating back to route that is missing, the page is not changed.
 - **Custom paths resolver**: The custom paths resolver (`@/src/`, `@/server/`) is not fully tested and implement in all places yet. You may encounter issues when using these paths in your project. `resolvePath` function is also not available in PigletJS scripts yet.
-- **<span style='color: red'>CRITICAL:</span> Pig svg icon has orange border**: The PigletJS icon has an orange border in the SVG format if it is big enough. This needs to be fixed ASAP.

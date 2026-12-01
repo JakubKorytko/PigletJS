@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `RenderIf` follows the last value when a state changes several times in one tick (`true` then `false` hides the content)
 - A component that observes a Herd value stops being notified after it unmounts, so a page that comes back with the same key subscribes again
 - An asynchronous component script finishes before its children mount, so attributes passed during that script are already set
+- Pig SVG icon is no longer clipped at its edges and has no orange hairline along its black outline
 
 ## 0.0.1 (2025-06-09)
 
