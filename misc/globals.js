@@ -2,7 +2,7 @@
 /** @import ReactiveDummyComponent from "@Piglet/browser/classes/ReactiveDummyComponent" */
 /** @import {ElementProxy} from "@jsdocs/browser/scriptRunner.d" */
 /** @import CONST from "@Piglet/browser/CONST" */
-/** @import {Navigate} from "@jsdocs/browser/helpers.d" */
+/** @import {Navigate, ResolvePath} from "@jsdocs/browser/helpers.d" */
 
 /**
  * @template T
@@ -64,6 +64,13 @@ let $types;
  * const rawText = await
  */
 let $api;
+
+/**
+ * Turns an `@/` path into the URL the server serves it under, for example
+ * `resolvePath("@/public/logo.png")` is `/public/logo.png`. Throws for paths the server does not serve.
+ * @type {ResolvePath}
+ */
+let resolvePath;
 
 /**
  * An object to store the route-to-component mappings.

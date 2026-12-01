@@ -6,6 +6,7 @@ import { buildComponent } from "@Piglet/parser/component";
 import { subprocessRef } from "@Piglet/watcher/subprocessRef";
 import { reloadClients, fullReload } from "@Piglet/libs/socket";
 import { toKebabCase } from "@Piglet/libs/helpers";
+import { componentSourceName } from "@Piglet/browser/sharedHelpers";
 import console from "@Piglet/utils/console";
 /**
  * Creates a subprocess for running the server.
@@ -55,6 +56,12 @@ const resetSubprocess = (eventType, filename, forced = false) => {
   }
 };
 
+const pigSourceName = (htmlFilename) =>
+  componentSourceName(
+    path.basename(htmlFilename, ".pig.html"),
+    path.basename(path.dirname(htmlFilename)),
+  );
+
 /**
  * Watches the components directory for changes and rebuilds modified components.
  */
@@ -72,9 +79,7 @@ const watchDirectory = () => {
           ext: ".html",
         });
 
-        const socketData = toKebabCase(
-          path.basename(htmlFilename, ".pig.html"),
-        );
+        const socketData = toKebabCase(pigSourceName(htmlFilename));
 
         clearTimeout(debounceTimeout);
         debounceTimeout = setTimeout(() => {
@@ -103,7 +108,7 @@ const watchDirectory = () => {
 
         const fileName = path.basename(htmlFilename, ".pig.html");
         const isLayout = fileName.toLowerCase() === "layout";
-        const socketData = toKebabCase(fileName);
+        const socketData = toKebabCase(pigSourceName(htmlFilename));
 
         clearTimeout(debounceTimeout);
         debounceTimeout = setTimeout(() => {

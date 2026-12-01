@@ -2,6 +2,10 @@ import fs from "fs";
 import path from "path";
 import console from "@Piglet/utils/console";
 import Parser from "@Piglet/parser/values";
+import {
+  componentSourceName,
+  toPascalCase,
+} from "@Piglet/browser/sharedHelpers";
 
 const { routes, routeAliases } = Parser;
 
@@ -44,16 +48,34 @@ export function parseRoutes(html, pagesDir) {
     const pathValue = match[1];
     const componentName = match[2];
 
-    const componentFile = componentFiles.find(
-      (file) =>
-        path.basename(file, ".pig.html").toLowerCase() ===
-        componentName.toLowerCase(),
-    );
+    const wanted = componentName.toLowerCase();
+    const componentFile =
+      componentFiles.find((file) => {
+        const fileBase = path.basename(file, ".pig.html");
+        if (fileBase === "index") return false;
+        return fileBase.toLowerCase() === wanted;
+      }) ||
+      componentFiles.find((file) => {
+        const fileBase = path.basename(file, ".pig.html");
+        if (fileBase !== "index") return false;
+        const source = componentSourceName(
+          fileBase,
+          path.basename(path.dirname(file)),
+        );
+        return toPascalCase(source).toLowerCase() === wanted;
+      });
 
     if (componentFile) {
-      const routeAlias = path
-        .basename(componentFile)
-        .replace(/\.pig\.html$/, "");
+      const fileBase = path.basename(componentFile, ".pig.html");
+      const routeAlias =
+        fileBase === "index"
+          ? toPascalCase(
+              componentSourceName(
+                fileBase,
+                path.basename(path.dirname(componentFile)),
+              ),
+            )
+          : fileBase;
 
       routes[pathValue] = componentFile;
       routeAliases[pathValue] = routeAlias;

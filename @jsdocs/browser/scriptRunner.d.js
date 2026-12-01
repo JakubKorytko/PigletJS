@@ -1,6 +1,6 @@
 /** @import ReactiveComponent from "@Piglet/browser/classes/ReactiveComponent" */
 /** @import {TreeNode} from "@jsdocs/browser/tree.d" */
-/** @import {Navigate, Api} from "@jsdocs/browser/helpers.d" */
+/** @import {Navigate, Api, ResolvePath} from "@jsdocs/browser/helpers.d" */
 
 /**
  * @typedef {{
@@ -49,6 +49,7 @@
  *     $: (strings: TemplateStringsArray, ...values: any[]) => HTMLElement, // Template literal for creating elements
  *     $navigate: Navigate // Navigate to a route
  *     $api: Api,  // API for making requests
+ *     resolvePath: ResolvePath,  // Turns an @/ path into a server URL
  *     $types: ReactiveComponent["types"],  // Types for the component
  *   },
  *   callbacks: {

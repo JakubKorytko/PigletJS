@@ -32,6 +32,7 @@ const parserValuesRef = {
     "$navigate",
     "$api",
     "$types",
+    "resolvePath",
   ].join(", "),
 };
 

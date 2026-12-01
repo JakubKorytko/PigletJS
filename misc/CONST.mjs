@@ -3,6 +3,7 @@
 import path from "path";
 import { fileURLToPath } from "url";
 import BROWSER_CONST from "../browser/CONST.mjs";
+import { componentSourceName } from "../browser/sharedHelpers.mjs";
 
 const rootDirArg = process.argv.find((value) => value.startsWith("--rootDir="));
 
@@ -228,7 +229,10 @@ export default {
     ]),
   },
   defaultWebType: (fileName) => ({
-    name: path.basename(fileName, ".pig.html"),
+    name: componentSourceName(
+      path.basename(fileName, ".pig.html"),
+      path.basename(path.dirname(fileName)),
+    ),
     description: "No description found",
     attributes: [
       {

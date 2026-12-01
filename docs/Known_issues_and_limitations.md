@@ -6,4 +6,4 @@
 - **Types**: Types are not fully implemented yet. This means that some features may not have type definitions, and you may encounter issues when using TypeScript or other type-checking tools.
 - **IDE Support**: PigletJS does not have full IDE support yet. This means that features like auto-completion, linting, and error checking may not work as expected in your development environment.
 - **Navigation go back**: When navigating back to route that is missing, the page is not changed.
-- **Custom paths resolver**: The custom paths resolver (`@/src/`, `@/server/`) is not fully tested and implement in all places yet. You may encounter issues when using these paths in your project. `resolvePath` function is also not available in PigletJS scripts yet.
+- **Custom paths resolver**: The custom paths resolver (`@/src/`, `@/server/`) is not fully tested and implement in all places yet. You may encounter issues when using these paths in your project.

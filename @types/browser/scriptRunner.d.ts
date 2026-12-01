@@ -1,5 +1,5 @@
 import { ReactiveComponent } from "@Piglet/browser/classes/ReactiveComponent";
-import type { Navigate, api } from "./helpers.d";
+import type { Navigate, api, ResolvePath } from "./helpers.d";
 
 // Proxy for an element with event listener methods and updates
 export interface ElementProxy {
@@ -55,6 +55,7 @@ export interface ComponentData {
     $: (strings: TemplateStringsArray, ...values: any[]) => HTMLElement; // Template literal for creating elements
     $navigate: Navigate; // Navigate to a route
     $api: api; // API for making requests
+    resolvePath: ResolvePath; // Turns an @/ path into a server URL
     $types: ReactiveComponent["types"]; // Types for the component
   };
   callbacks: {

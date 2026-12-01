@@ -4,6 +4,7 @@ import {
   $create,
   createNestedStateProxy,
   createStateProxy,
+  resolvePath,
   toKebabCase,
   useMarkerGenerator,
   withCaseInsensitiveKeys,
@@ -19,7 +20,7 @@ import CONST from "@Piglet/browser/CONST";
 /** @type {WeakMap<ReactiveComponent, Map<string, Set<Function>>>} */
 const elementListeners = new WeakMap(); // el -> Map<event, Set<callback>>
 /** @type {WeakSet<ReactiveComponent>} */
-const allTrackedElements = new Set(); // All els with listeners
+const allTrackedElements = new WeakSet(); // All els with listeners
 /** @type {WeakMap<ReactiveComponent, Set<ReactiveComponent>>} */
 const hostToElements = new WeakMap(); // host -> Set<shadowEl>
 
@@ -167,19 +168,21 @@ const cloneTree = (node, root, clones) => {
   return copy;
 };
 
+/** Turns the PascalCase tag names of a selector into component tags; class, id and attribute names stay as they are. */
+const kebabComponentTags = (selector) =>
+  selector.replace(
+    /(^|[\s>+~,(])([A-Z][A-Za-z0-9]*)(?![\w-])/g,
+    (match, before, tag) =>
+      CONST.pascalCaseRegex.test(tag) ? before + toKebabCase(tag) : match,
+  );
+
 /** @type {QueryElements} */
 const queryElements = function (hostElement, selector) {
   const root = hostElement.internal.fragment.enabled
     ? hostElement.internal.fragment.content
     : hostElement.shadowRoot;
 
-  const isCustom =
-    CONST.pascalCaseRegex.test(selector) &&
-    !selector.startsWith("#") &&
-    !selector.startsWith(".");
-  const els = root.querySelectorAll(
-    isCustom ? toKebabCase(selector) : selector,
-  );
+  const els = root.querySelectorAll(kebabComponentTags(selector));
 
   if (!els.length) return [];
 
@@ -197,13 +200,7 @@ const queryElement = function (hostElement, selectorOrNode) {
   if (selectorOrNode instanceof Node) {
     el = selectorOrNode;
   } else {
-    const isCustom =
-      CONST.pascalCaseRegex.test(selectorOrNode) &&
-      !selectorOrNode.startsWith("#") &&
-      !selectorOrNode.startsWith(".");
-    el = root.querySelector(
-      isCustom ? toKebabCase(selectorOrNode) : selectorOrNode,
-    );
+    el = root.querySelector(kebabComponentTags(selectorOrNode));
   }
 
   if (!el) return undefined;
@@ -330,6 +327,7 @@ const generateComponentData = function (hostElement) {
       out: CONST.stopComponentScriptExecution,
       $navigate: hostElement.root.navigate,
       $api: hostElement.root.api,
+      resolvePath,
       $types: hostElement.root.types,
       $H: hostElement.root.herd.shallow(hostElement),
       $$H: hostElement.root.herd.deep(hostElement),

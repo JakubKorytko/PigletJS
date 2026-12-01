@@ -99,6 +99,51 @@ const navigate = function (route, options = {}) {
   return true;
 };
 
+/**
+ * Tells if a path could leave the served directories or be changed by the URL parser.
+ * @param {string} inputPath
+ * @param {string} pathPart The path without its query string and hash.
+ * @returns {boolean}
+ */
+const hasUnsafeSegment = (inputPath, pathPart) =>
+  /[\u0000-\u001f\u007f]/.test(inputPath) ||
+  pathPart.endsWith(" ") ||
+  pathPart.includes("\\") ||
+  /(^|\/|%2f|%5c)(\.|%2e){2,}(\/|%2f|%5c|$)/i.test(pathPart);
+
+/**
+ * Turns a path that starts with `@/` into the URL that the server serves the file under.
+ * @param {string} inputPath
+ * @returns {string} The URL, or the input itself when it does not start with `@/`.
+ * @throws {Error} When the server does not serve the path or the path is unsafe.
+ */
+const resolvePath = function (inputPath) {
+  if (typeof inputPath !== "string" || !inputPath.startsWith("@/")) {
+    return inputPath;
+  }
+
+  const suffixStart = inputPath.search(/[?#]/);
+  const pathPart =
+    suffixStart === -1 ? inputPath : inputPath.slice(0, suffixStart);
+  const suffix = suffixStart === -1 ? "" : inputPath.slice(suffixStart);
+  if (hasUnsafeSegment(inputPath, pathPart)) {
+    throw CONST.error.unservedPath(inputPath);
+  }
+
+  const served = CONST.servedPathAliases.find(
+    ([alias]) => pathPart === alias || pathPart.startsWith(`${alias}/`),
+  );
+  if (!served) throw CONST.error.unservedPath(inputPath);
+
+  const [alias, url] = served;
+  const rest = pathPart.slice(alias.length);
+  if (url === "/modules") return url + rest.replace(/\.mjs$/, "") + suffix;
+  if (url === "/api") {
+    return url + rest.replace(/\/controller\.mjs$/, "") + suffix;
+  }
+  return url + rest + suffix;
+};
+
 const { setViaGetterMarker, nestedDeepProxyMarker } = CONST.symbols;
 
 /** @type {GetMountedComponentsByTag} */
@@ -697,6 +742,7 @@ export {
   getDeepValue,
   api,
   navigate,
+  resolvePath,
   getMountedComponentsByTag,
   loadComponent,
   sendToExtension,

@@ -11,6 +11,7 @@ import {
   extractComponentTagsFromString,
   toKebabCase,
   toPascalCase,
+  componentSourceName,
 } from "@Piglet/browser/sharedHelpers";
 import { resolvePath } from "@Piglet/utils/paths";
 import Parser from "@Piglet/parser/values";
@@ -270,6 +271,7 @@ export {
   runWatcher,
   toPascalCase,
   toKebabCase,
+  componentSourceName,
   extractComponentTagsFromString,
   getLayoutFilePath,
   getPaths,

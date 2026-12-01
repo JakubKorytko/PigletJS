@@ -29,6 +29,11 @@
  */
 
 /**
+ * @typedef {(inputPath: string) => string} ResolvePath
+ * Turns an `@/` path into the URL the server serves it under. Throws for paths the server does not serve.
+ */
+
+/**
  * @typedef {(str: string) => string} ToKebabCase
  * Converts a string to kebab-case format.
  */
@@ -56,6 +61,7 @@
 export /** @exports GetDeepValue */
 /** @exports ToPascalCase */
 /** @exports Api */
+/** @exports ResolvePath */
 /** @exports Navigate */
 /** @exports ToKebabCase */
 /** @exports GetMountedComponentsByTag */

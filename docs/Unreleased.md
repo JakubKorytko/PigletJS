@@ -40,34 +40,6 @@ passing `appContent` as a parameter to the `::view-transition-old` and `::view-t
 
 While this works it is not very flexible, as you have to define the animations in a pretty ugly way, and you cannot change the fallback animation for browsers that do not support the View Transition API.
 
-## Support for index.pig.{ext} files
-
-Currently, detecting `index.pig.{ext}` files is not supported. This means that if you have a file named `index.pig.{ext}` in your project,
-PigletJS will not automatically recognize it as a special file for routing or other purposes.
-
-This can lead to a situation where you have a structure like this:
-
-```
-src/
-  components/
-    CustomComponent/
-        CustomComponent.pig.mjs
-        CustomComponent.pig.html
-        CustomComponent.pig.css
-```
-
-Which is not really a problem, but it is not the intended way to structure your components.
-To address this, PigletJS will be updated to support `index.pig.{ext}` files in the future. This will allow you to create components with a more intuitive structure, like this:
-
-```
-src/
-  components/
-    CustomComponent/
-        index.pig.mjs
-        index.pig.html
-        index.pig.css
-```
-
 ## Better server status view
 
 At the moment, after starting PigletJS app server statuses are displayed in the console one by one, which can quickly become overwhelming, especially for larger applications.

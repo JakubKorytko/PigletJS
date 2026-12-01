@@ -44,6 +44,7 @@
     - [Route events](Helpers#route-events)
   - [API calls](Helpers#api-calls)
     - [Why use $api?](Helpers#api-why)
+  - [resolvePath](Helpers#resolve-path)
   - [$reason](Helpers#reason)
 
 - [DOM](DOM#top)
@@ -73,7 +74,6 @@
   - [Asynchronous render callbacks](Unreleased#asynchronous-render-callbacks)
   - [Extension styling](Unreleased#extension-styling)
   - [Custom transition view animations](Unreleased#custom-transition-view-animations)
-  - [Support for index.pig.{ext}](Unreleased#support-for-indexpigext-files)
   - [Better server status view](Unreleased#better-server-status-view)
   - [Customizable NotFound page](Unreleased#customizable-notfound-page)
   - [NPM & Chrome web store](Unreleased#npm-amp-chrome-web-store)

@@ -7,6 +7,7 @@ import {
   extractComponentTagsFromString,
   toKebabCase,
   toPascalCase,
+  componentSourceName,
 } from "@Piglet/libs/helpers";
 import { parseRoutes, routes } from "@Piglet/libs/routes";
 import { formatHTML, formatJS } from "@Piglet/parser/format";
@@ -276,6 +277,40 @@ const getContentTag = (html) => {
   return contentMatch[1].trim();
 };
 
+const isInsideDir = (filePath, dir) => {
+  const relative = path.relative(dir, filePath);
+  return (
+    relative !== "" && !relative.startsWith("..") && !path.isAbsolute(relative)
+  );
+};
+
+/**
+ * Tells if an `index.pig.html` in a component directory is shadowed by the named file `<Directory>.pig.html`.
+ * @param {string} filePath
+ * @returns {Promise<boolean>}
+ */
+async function indexFileShadowedByNamed(filePath) {
+  const fileBase = path.basename(filePath, ".pig.html");
+  if (fileBase !== "index") return false;
+  const baseName = componentSourceName(
+    fileBase,
+    path.basename(path.dirname(filePath)),
+  );
+  if (baseName === fileBase) return false;
+
+  const searchRoot = [resolvePath("@/components"), resolvePath("@/pages")].find(
+    (dir) => isInsideDir(filePath, dir),
+  );
+  if (!searchRoot) return false;
+
+  const named = await findMatchingExternalFile(
+    searchRoot,
+    baseName,
+    ".pig.html",
+  );
+  return Boolean(named);
+}
+
 /**
  * Builds a web component from a .pig.html file.
  *
@@ -283,6 +318,8 @@ const getContentTag = (html) => {
  */
 async function buildComponent(filePath) {
   try {
+    if (await indexFileShadowedByNamed(filePath)) return;
+
     const html = await fsp.readFile(filePath, "utf-8");
     const content = getContentTag(html);
 
@@ -290,28 +327,35 @@ async function buildComponent(filePath) {
       console.msg("components.missingContent", filePath);
     }
 
-    const baseName = path.basename(filePath, ".pig.html");
+    const fileBase = path.basename(filePath, ".pig.html");
+    const directoryBase = path.basename(path.dirname(filePath));
+    const baseName = componentSourceName(fileBase, directoryBase);
     const componentName = toPascalCase(baseName);
+    const isIndexFile = fileBase === "index";
 
-    const externalCSSPath = await findMatchingExternalFile(
-      resolvePath("@/src"),
-      baseName,
-      ".pig.css",
-    );
-    const externalJSPath = await findMatchingExternalFile(
-      resolvePath("@/src"),
-      baseName,
-      ".pig.mjs",
-    );
+    const externalCSSPath = isIndexFile
+      ? path.join(path.dirname(filePath), "index.pig.css")
+      : await findMatchingExternalFile(
+          resolvePath("@/src"),
+          baseName,
+          ".pig.css",
+        );
+    const externalJSPath = isIndexFile
+      ? path.join(path.dirname(filePath), "index.pig.mjs")
+      : await findMatchingExternalFile(
+          resolvePath("@/src"),
+          baseName,
+          ".pig.mjs",
+        );
 
     let externalCSS = "";
     let externalJS = "";
 
-    if (fs.existsSync(externalCSSPath)) {
+    if (externalCSSPath && fs.existsSync(externalCSSPath)) {
       externalCSS = await fsp.readFile(externalCSSPath, "utf-8");
     }
 
-    if (fs.existsSync(externalJSPath)) {
+    if (externalJSPath && fs.existsSync(externalJSPath)) {
       externalJS = await fsp.readFile(externalJSPath, "utf-8");
     }
 
@@ -390,6 +434,7 @@ async function processAllComponents(dir = resolvePath("@/components")) {
       const appHtml = await fsp.readFile(appPath, "utf-8");
       parseRoutes(appHtml, pagesDir);
       for (const route of Object.values(routes)) {
+        if (await indexFileShadowedByNamed(route)) continue;
         await buildComponent(route);
         const pageDescriptions = await extractDescriptionsFromFile(route);
         if (pageDescriptions.length === 0) {
@@ -410,6 +455,7 @@ async function processAllComponents(dir = resolvePath("@/components")) {
         const nestedDescriptions = await processAllComponents(filePath);
         descriptions.push(...nestedDescriptions); // Flatten the array
       } else if (file.name.endsWith(".pig.html")) {
+        if (await indexFileShadowedByNamed(filePath)) continue;
         console.msg("components.generatingFrom", file.name);
         await buildComponent(filePath);
 

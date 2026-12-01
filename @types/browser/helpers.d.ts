@@ -8,6 +8,9 @@ type NavigateOptions = {
 type Navigate = (route: string, options?: NavigateOptions) => boolean;
 type FetchWithCache = (url: string) => Promise<string>;
 
+/** Turns an `@/` path into the URL the server serves it under. Throws for paths the server does not serve. */
+type ResolvePath = (inputPath: string) => string;
+
 /** Converts a string to PascalCase format */
 export function toPascalCase(str: string): string;
 
@@ -53,4 +56,4 @@ export function loadComponent(
   component: typeof ReactiveComponent,
 ): Promise<CustomElementConstructor>;
 
-export type { FetchWithCache, Navigate, NavigateOptions };
+export type { FetchWithCache, Navigate, NavigateOptions, ResolvePath };

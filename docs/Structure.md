@@ -99,6 +99,21 @@ This extension is used for both pages and components, allowing you to create a c
 If you want to extract styles or scripts from a page or component, you can use the `.pig.css` and `.pig.mjs` extensions, respectively with the same name as the page or component.
 PigletJS will automatically merge files with the same name but different extensions into a single component.
 
+The same component can also be a directory. The files inside it are named `index.pig.{ext}`:
+
+```
+src/
+  components/
+    CustomComponent/
+      index.pig.html
+      index.pig.mjs
+      index.pig.css
+```
+
+This is the component `CustomComponent`, the same as with `CustomComponent.pig.html`, `CustomComponent.pig.mjs` and `CustomComponent.pig.css` side by side. The same works under `src/pages`.
+
+A named file such as `CustomComponent.pig.html` still works. If both forms exist for one name inside `src/pages`, or inside `src/components`, the named file is the one that is used. `src/App.pig.html` is not a component file and does not take that name. An `index.pig.html` placed directly in `src/pages` or `src/components` is still the component `Index`.
+
 This allows you to keep your styles and scripts organized and separate from the HTML structure of your pages and components.
 
 Every page or component needs to have PascalCase name, which is the standard naming convention for custom elements in HTML.

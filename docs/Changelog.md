@@ -11,11 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Extension styling
 - Custom transition view animations
-- Support for `index.pig.{ext}` files
 - Context API
 - Better server status view
 - Customizable NotFound page
 - NPM & Chrome web store
+- A directory named after a component can hold `index.pig.html`, `index.pig.mjs`, and `index.pig.css`
+- `resolvePath` in component scripts turns `@/` paths into server URLs
 
 ### Fixed
 
@@ -26,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A component that observes a Herd value stops being notified after it unmounts, so a page that comes back with the same key subscribes again
 - An asynchronous component script finishes before its children mount, so attributes passed during that script are already set
 - Pig SVG icon is no longer clipped at its edges and has no orange hairline along its black outline
+- The index-file check uses the shared path helper
+- Elements that got listeners from a component script are no longer kept alive by a global set
+- `$element`/`$elements` only turn PascalCase tag names into component tags, so `button.navItemActive` works
 
 ## 0.0.1 (2025-06-09)
 

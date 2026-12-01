@@ -72,7 +72,17 @@ const CONST = {
       new Error(`Failed to fetch HTML for ${componentName}`),
     invalidMarkup: (html) => new Error(`Invalid component markup: "${html}"`),
     failedToFetch: (url) => new Error(`Failed to fetch from ${url}`),
+    unservedPath: (inputPath) =>
+      new Error(`resolvePath: "${inputPath}" is not served by the server`),
   },
+  servedPathAliases: [
+    ["@/src/public", "/public"],
+    ["@/public", "/public"],
+    ["@/src/modules", "/modules"],
+    ["@/modules", "/modules"],
+    ["@/server/api", "/api"],
+    ["@/api", "/api"],
+  ],
   warning: {
     expectedButGot: (expected, got) =>
       `Warning: Expected response type "${expected}", but got "${got}".`,

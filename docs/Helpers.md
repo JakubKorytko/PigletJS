@@ -106,6 +106,31 @@ const response = await $api(
 - It automatically handles the response parsing based on the `expect` parameter, making it easier to work with different response types.
 - You can avoid writing full URLs for your API endpoints, as `$api` automatically resolves the path relative to the `server/api` directory.
 
+## Resolving paths with `resolvePath` :id=resolve-path
+
+The `resolvePath` function is available in every component script. It turns a path that starts with `@/` into the URL the server serves that file under, so the script never sees a path on the disk.
+
+```javascript
+resolvePath("@/public/logo.png"); // "/public/logo.png"
+resolvePath("@/src/public/logo.png"); // "/public/logo.png"
+resolvePath("@/modules/greet.pig.mjs"); // "/modules/greet.pig"
+resolvePath("@/server/api/users/controller.mjs"); // "/api/users"
+```
+
+Only the directories that the server hands out are known:
+
+| Path | URL |
+| --- | --- |
+| `@/public/...` and `@/src/public/...` | `/public/...` |
+| `@/modules/...` and `@/src/modules/...` | `/modules/...`, without the `.mjs` extension |
+| `@/api/...` and `@/server/api/...` | `/api/...`, without `/controller.mjs` |
+
+A query string or hash after the path is kept. A path that does not start with `@/` is returned unchanged. `resolvePath` throws for a path inside `@/` that the server does not serve (for example `@/server/index.mjs`) and for any path with a `..` segment, with a backslash, with control characters such as a line break, or with a trailing space.
+
+`resolvePath` is a name that PigletJS passes into every component script, like `$navigate` or `out`. Do not declare your own `resolvePath` at the top level of a script, because the script would fail to load with a `SyntaxError`. An imported `resolvePath` is shadowed by the helper inside the script, so import it under another name.
+
+The server side `resolvePath` from `@Piglet/utils/paths` is a different function. It returns a path on the disk and is only available in server code, such as controllers and middleware.
+
 ## `$reason`
 
 Every PigletJS component has a `$reason` object that contains information about the reason for the current re-rendering of the component.
