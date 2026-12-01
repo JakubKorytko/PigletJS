@@ -73,7 +73,6 @@
 - [Unreleased](Unreleased#top)
 
   - [Asynchronous render callbacks](Unreleased#asynchronous-render-callbacks)
-  - [Extension styling](Unreleased#extension-styling)
   - [Custom transition view animations](Unreleased#custom-transition-view-animations)
   - [NPM & Chrome web store](Unreleased#npm-amp-chrome-web-store)
 

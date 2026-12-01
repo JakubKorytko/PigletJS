@@ -20,12 +20,11 @@
     {
       "matches": ["*://*/*"],
       "js": ["src/content.js"]
-    }
-  ],
-  "web_accessible_resources": [
+    },
     {
-      "resources": ["src/injected.js"],
-      "matches": ["*://*/*"]
+      "matches": ["*://*/*"],
+      "js": ["src/injected.js"],
+      "world": "MAIN"
     }
   ],
   "devtools_page": "devtools.html",

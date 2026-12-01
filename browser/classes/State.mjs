@@ -5,6 +5,104 @@ import CONST from "@Piglet/browser/CONST";
 const { nestedDeepProxyMarker, setViaGetterMarker } = CONST.symbols;
 
 /**
+ * Values that `structuredClone` copies as a whole, without looking into their properties.
+ * @param {object} value
+ */
+const isStructuredLeaf = (value) =>
+  value instanceof Date ||
+  value instanceof RegExp ||
+  value instanceof Map ||
+  value instanceof Set ||
+  value instanceof ArrayBuffer ||
+  ArrayBuffer.isView(value);
+
+/**
+ * Plain objects and arrays only. Class instances stay on `structuredClone`:
+ * a copied prototype getter reads private fields of a different object and throws.
+ * @param {object} value
+ */
+const isPlainData = (value) => {
+  if (Array.isArray(value)) return true;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+};
+
+/**
+ * Own accessor somewhere in a plain object. `structuredClone` would call the getter once and store the return value.
+ * @param {unknown} value
+ * @param {WeakSet<object>} [seen]
+ */
+const hasAccessor = (value, seen = new WeakSet()) => {
+  if (!value || typeof value !== "object") return false;
+  if (typeof Node !== "undefined" && value instanceof Node) return false;
+  if (isStructuredLeaf(value) || !isPlainData(value)) return false;
+  if (seen.has(value)) return false;
+  seen.add(value);
+
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key === "symbol") continue;
+    const desc = Object.getOwnPropertyDescriptor(value, key);
+    if (!desc) continue;
+    if (desc.get || desc.set) return true;
+    if ("value" in desc && hasAccessor(desc.value, seen)) return true;
+  }
+  return false;
+};
+
+/**
+ * Defines one own property on the clone: an accessor stays as it is, a data value is copied.
+ * @param {object} clone
+ * @param {string} key
+ * @param {PropertyDescriptor} desc
+ * @param {WeakMap<object, unknown>} seen
+ */
+const copyProperty = (clone, key, desc, seen) => {
+  const shared = { configurable: true, enumerable: desc.enumerable };
+  if (desc.get || desc.set) {
+    Object.defineProperty(clone, key, {
+      ...shared,
+      get: desc.get,
+      set: desc.set,
+    });
+    return;
+  }
+  Object.defineProperty(clone, key, {
+    ...shared,
+    writable: true,
+    value: cloneWithAccessors(desc.value, seen),
+  });
+};
+
+/**
+ * Copy data, keep own accessor functions. Later reads still run the getter against the copy.
+ * @param {unknown} value
+ * @param {WeakMap<object, unknown>} [seen]
+ */
+const cloneWithAccessors = (value, seen = new WeakMap()) => {
+  if (value === null || typeof value !== "object") return value;
+  if (typeof Node !== "undefined" && value instanceof Node) return value;
+  if (isStructuredLeaf(value) || !isPlainData(value)) {
+    return structuredClone(value);
+  }
+  if (seen.has(value)) return seen.get(value);
+
+  const clone = Array.isArray(value)
+    ? []
+    : Object.create(Object.getPrototypeOf(value));
+  seen.set(value, clone);
+
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key === "symbol") continue;
+    if (key === "length" && Array.isArray(value)) continue;
+    const desc = Object.getOwnPropertyDescriptor(value, key);
+    if (desc) copyProperty(clone, key, desc, seen);
+  }
+
+  if (Array.isArray(value)) clone.length = value.length;
+  return clone;
+};
+
+/**
  * @template T
  * @implements {StateInterface<T>}
  */
@@ -75,18 +173,16 @@ class State {
       return state;
     }
 
-    let clone = state;
-
     try {
-      clone = structuredClone(state);
+      if (hasAccessor(state)) return cloneWithAccessors(state);
+      return structuredClone(state);
     } catch (error) {
       console.pig(CONST.pigletLogs.cloneWarning, CONST.coreLogsLevels.warn, {
         error,
         state,
       });
+      return state;
     }
-
-    return clone;
   }
 
   /**

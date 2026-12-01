@@ -3,13 +3,6 @@
 /** @type {import("./chrome.d.js").Chrome} */
 const chromeExtension = globalThis.chrome;
 
-const script = document.createElement("script");
-script.src = chromeExtension.runtime.getURL("src/injected.js");
-script.onload = function () {
-  this.remove();
-};
-(document.head || document.documentElement).appendChild(script);
-
 window.addEventListener(
   "message",
   function (event) {

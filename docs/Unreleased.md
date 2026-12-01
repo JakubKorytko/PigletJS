@@ -1,14 +1,6 @@
-## Extension styling
+## Custom transition view animations
 
 <p id="top" style="position: absolute; top: -50px"></p>
-
-Right now web extension theme colors are shades of pink because that was the default color of PigletJS before it was changed to orange.
-However, extension colors remain unchanged, which is not very consistent with the rest of the application and will be changed in the future.
-
-Also, there is a little problem with passing property descriptors to the extension - getters are parsed as regular properties, which means that they are not reactive and will not update the application.
-That can't really be fixed, because of how data is passed to the extension, but should at least be somehow indicated in the extension UI.
-
-## Custom transition view animations
 
 PigletJS supports custom transition animations for views using [View Transition API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API) with a fallback for browsers that do not support it.
 This (aside from looking cool) allows you to create smooth transitions between different views in your application, enhancing the user experience.

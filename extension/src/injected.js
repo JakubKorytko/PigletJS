@@ -1,4 +1,5 @@
 let previousState;
+let previousAccessors = [];
 
 /**
  * @typedef {{
@@ -42,26 +43,159 @@ function transformComponentState(input) {
 }
 
 /**
- * Extracts simple data from the provided object, converting complex objects like
- * HTMLElement to simple representations like their `id`, `className`, or `tagName`.
- * Useful for simplifying data structures before sending them across contexts.
- *
- * @param {Object} data - The data to simplify.
- * @returns {Object} - The simplified data.
+ * A State record is the shell around `_state`. Paths skip that shell so they match the panel.
+ * @param {unknown} value
  */
-function extractSimpleData(data) {
-  if (data && typeof data === "object") {
-    return JSON.parse(
-      JSON.stringify(data, (key, value) => {
-        if (value instanceof HTMLElement) {
-          return value.id || value.className || value.tagName;
-        }
-        return value;
-      }),
-    );
+const isArrayIndex = (key) => {
+  if (typeof key !== "string" || key === "") return false;
+  const index = Number(key);
+  return (
+    Number.isInteger(index) &&
+    index >= 0 &&
+    index < 2 ** 32 - 1 &&
+    String(index) === key
+  );
+};
+
+const isStateShell = (value) =>
+  Boolean(
+    value &&
+    typeof value === "object" &&
+    typeof value.setState === "function" &&
+    typeof value._notify === "function",
+  );
+
+/**
+ * Enumerable keys, plus accessor names. Prototype getters are not enumerable, so `Object.keys` misses them.
+ * @param {object} value
+ */
+const listKeys = (value) => {
+  const keys = new Set(Object.keys(value));
+  const addAccessors = (obj) => {
+    for (const key of Reflect.ownKeys(obj)) {
+      if (typeof key !== "string" || keys.has(key)) continue;
+      const desc = Object.getOwnPropertyDescriptor(obj, key);
+      if (desc?.get || desc?.set) keys.add(key);
+    }
+  };
+
+  addAccessors(value);
+  let proto = Object.getPrototypeOf(value);
+  let depth = 0;
+  while (
+    proto &&
+    proto !== Object.prototype &&
+    proto !== Array.prototype &&
+    depth < 8
+  ) {
+    addAccessors(proto);
+    proto = Object.getPrototypeOf(proto);
+    depth++;
   }
-  return data;
+  return [...keys];
+};
+
+/**
+ * Reads the live object, including getters, into a clone that `postMessage` can carry.
+ * Getter-only fields are listed in `accessors` so the panel does not present them as editable state.
+ *
+ * @param {unknown} data
+ * @param {string} [path]
+ * @param {string[] | null} [accessors]
+ * @param {WeakSet<object>} [seen]
+ */
+function extractSimpleData(data, path = "", accessors = null, seen = new WeakSet()) {
+  if (typeof data === "function") return null;
+  if (typeof data === "symbol") return null;
+  if (data instanceof HTMLElement) {
+    return data.id || data.className || data.tagName;
+  }
+  if (data instanceof Date) return data.toISOString();
+  if (!data || typeof data !== "object") return data;
+  if (seen.has(data)) return "[Circular]";
+  seen.add(data);
+
+  try {
+    if (Array.isArray(data)) {
+      const items = data.map((item, index) =>
+        extractSimpleData(
+          item,
+          path ? `${path}.${index}` : String(index),
+          accessors,
+          seen,
+        ),
+      );
+      for (const key of listKeys(data)) {
+        if (isArrayIndex(key)) {
+          const desc = descriptorFor(data, key);
+          const indexPath = path ? `${path}.${key}` : key;
+          if (desc?.get && !desc.set && accessors && indexPath) {
+            accessors.push(indexPath);
+          }
+          continue;
+        }
+        const desc = descriptorFor(data, key);
+        const nextPath = path ? `${path}.${key}` : key;
+        if (desc?.get && !desc.set && accessors && nextPath) accessors.push(nextPath);
+        let raw;
+        try {
+          raw = data[key];
+        } catch {
+          items[key] = null;
+          continue;
+        }
+        if (typeof raw === "function" || typeof raw === "symbol" || raw === undefined) {
+          continue;
+        }
+        items[key] = extractSimpleData(raw, nextPath, accessors, seen);
+      }
+      return items;
+    }
+
+    const shell = isStateShell(data);
+    const result = {};
+
+    for (const key of listKeys(data)) {
+      if (shell && key === "state") continue;
+      const desc = descriptorFor(data, key);
+      const nextPath =
+        shell && key === "_state" ? path : path ? `${path}.${key}` : key;
+      if (desc?.get && !desc.set && accessors && nextPath) accessors.push(nextPath);
+
+      let raw;
+      try {
+        raw = data[key];
+      } catch {
+        result[key] = null;
+        continue;
+      }
+
+      if (typeof raw === "function" || typeof raw === "symbol") continue;
+      if (raw === undefined) continue;
+
+      result[key] = extractSimpleData(raw, nextPath, accessors, seen);
+    }
+
+    return result;
+  } finally {
+    seen.delete(data);
+  }
 }
+
+/**
+ * Accessor may live on the instance or on its prototype.
+ * @param {object} value
+ * @param {string} key
+ */
+const descriptorFor = (value, key) => {
+  let current = value;
+  while (current && current !== Object.prototype) {
+    const desc = Object.getOwnPropertyDescriptor(current, key);
+    if (desc) return desc;
+    current = Object.getPrototypeOf(current);
+  }
+  return undefined;
+};
 
 /**
  * Attempts to set a deeply nested property in an object, but only if the full key path already exists.
@@ -72,20 +206,18 @@ function extractSimpleData(data) {
  * @returns {boolean} Returns `true` if the property was successfully set, or `false` if any key in the path does not exist.
  */
 const setDeep = (obj, keys, value) => {
+  const unsafeKeys = ["__proto__", "constructor", "prototype"];
+  if (keys.some((key) => unsafeKeys.includes(key))) return false;
+
   let current = obj;
   for (let i = 0; i < keys.length - 1; i++) {
-    if (current?.hasOwnProperty(keys[i])) {
-      current = current[keys[i]];
-    } else {
-      return false;
-    }
+    if (current == null || !(keys[i] in current)) return false;
+    current = current[keys[i]];
   }
   const lastKey = keys[keys.length - 1];
-  if (current?.hasOwnProperty(lastKey)) {
-    current[lastKey] = value;
-    return true;
-  }
-  return false;
+  if (current == null || !(lastKey in current)) return false;
+  current[lastKey] = value;
+  return true;
 };
 
 /**
@@ -124,7 +256,7 @@ function updateState(root, key, stateName, value, path) {
     state.setState(value);
   }
 
-  previousState = mergeHerdWithGlobalState(root);
+  previousState = mergeHerdWithGlobalState(root).state;
 }
 
 /**
@@ -133,38 +265,53 @@ function updateState(root, key, stateName, value, path) {
  * then combines them into a unified structure.
  *
  * @param {PigletMinimalComponentProperties} root - The root object containing the global state and Herd state.
- * @returns {Object} - The merged state object, including both the global state and Herd state.
+ * @returns {{ state: Object, accessors: string[] }} Merged state plus getter-only paths.
  */
-const mergeHerdWithGlobalState = (root) => {
-  const simplifiedState = extractSimpleData(root.globalState);
-  const transformedState = transformComponentState(simplifiedState);
+/**
+ * @param {Object} globalState
+ * @returns {{ state: Object, accessors: string[] }}
+ */
+const readGlobal = (globalState) => {
+  const accessors = [];
+  const simplified = extractSimpleData(globalState, "", accessors);
+  const transformed = transformComponentState(simplified);
+  const state =
+    typeof transformed === "object" && transformed
+      ? { ...transformed }
+      : transformed;
+  return { state, accessors };
+};
 
-  const newState =
-    typeof transformedState === "object"
-      ? { ...transformedState }
-      : transformedState;
+const mergeHerdWithGlobalState = (root) => {
+  const own = readGlobal(root.globalState);
 
   if (root.__componentName === "Herd") {
-    return typeof previousState === "object"
-      ? { ...previousState, Herd: newState }
-      : { Herd: newState };
+    const base =
+      previousState && typeof previousState === "object" ? previousState : {};
+    const state = { ...base, Herd: own.state };
+    const accessors = [
+      ...previousAccessors.filter((item) => !item.startsWith("Herd.")),
+      ...own.accessors.map((item) => `Herd.${item}`),
+    ];
+    previousAccessors = accessors;
+    return { state, accessors };
   }
 
-  previousState = newState;
+  previousState = own.state;
 
-  const simplifiedHerd = extractSimpleData(root.herd.globalState);
-  const transformedHerd = transformComponentState(simplifiedHerd);
-
+  const herd = readGlobal(root.herd.globalState);
   const herdState =
-    typeof transformedHerd === "object"
-      ? { ...transformedHerd }
-      : transformedHerd;
-
-  if (typeof transformedState === "object") {
-    return { ...transformedState, Herd: herdState };
-  }
-
-  return { Herd: herdState };
+    typeof herd.state === "object" && herd.state ? { ...herd.state } : herd.state;
+  const state =
+    typeof own.state === "object" && own.state
+      ? { ...own.state, Herd: herdState }
+      : { Herd: herdState };
+  const accessors = [
+    ...own.accessors,
+    ...herd.accessors.map((item) => `Herd.${item}`),
+  ];
+  previousAccessors = accessors;
+  return { state, accessors };
 };
 
 /**
@@ -172,10 +319,11 @@ const mergeHerdWithGlobalState = (root) => {
  * all components after transforming and simplifying it.
  */
 function sendStateUpdate(root) {
+  const snap = mergeHerdWithGlobalState(root);
   window.postMessage(
     {
       type: "STATE_UPDATE",
-      payload: mergeHerdWithGlobalState(root),
+      payload: snap,
       source: "PIGLET_INJECTED",
     },
     window.location.origin,
@@ -206,13 +354,15 @@ function sendTreeUpdate(root) {
  */
 function sendInitialData(root) {
   const simplifiedTree = extractSimpleData(root.tree);
+  const snap = mergeHerdWithGlobalState(root);
 
   window.postMessage(
     {
       type: "INITIAL_DATA",
       payload: {
-        state: mergeHerdWithGlobalState(root),
+        state: snap.state,
         tree: simplifiedTree,
+        accessors: snap.accessors,
       },
       source: "PIGLET_INJECTED",
     },
@@ -230,6 +380,8 @@ window.addEventListener("message", (event) => {
   const root = window.pigletExtensionDebugRoot;
   if (!root) return;
 
+  // Frames of other origins can post to this window too
+  if (event.source !== window) return;
   if (!(event.data?.source === "PIGLET_CONTENT")) return;
   if (event.data.type === "INITIAL_REQUEST") {
     sendInitialData(root);

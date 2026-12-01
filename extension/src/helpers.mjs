@@ -47,7 +47,6 @@ function renderTree(tree) {
     const label = document.createElement("span");
     label.textContent = key;
     label.className = isHTML ? "html-component" : "user-component";
-    label.style.color = isHTML ? "green" : "red";
 
     if (hasChildren) {
       const details = document.createElement("details");
@@ -180,7 +179,13 @@ const addStateListeners = (port) => {
   );
 };
 
-function renderStateTree(obj, parentKey = null, path = null) {
+function renderStateTree(
+  obj,
+  parentKey = null,
+  path = null,
+  accessors = null,
+  locked = false,
+) {
   if (typeof obj !== "object" || obj === null) {
     return document.createTextNode(String(obj));
   }
@@ -190,16 +195,48 @@ function renderStateTree(obj, parentKey = null, path = null) {
   Object.entries(obj).forEach(([key, value]) => {
     const li = document.createElement("li");
     const inputPath = `${path ? `${path}.` : ""}${key}`;
+    const isSnapshot = locked || Boolean(accessors?.has(inputPath));
 
     if (typeof value === "object" && value !== null) {
       const details = document.createElement("details");
       const summary = document.createElement("summary");
-      summary.className = "key";
+      summary.className = isSnapshot ? "key is-snapshot" : "key";
       summary.textContent = key;
+      if (isSnapshot) {
+        const tag = document.createElement("span");
+        tag.className = "snapshot-tag";
+        tag.textContent = "snapshot";
+        summary.appendChild(tag);
+      }
 
       details.appendChild(summary);
-      details.appendChild(renderStateTree(value, key, inputPath ?? parentKey));
+      details.appendChild(
+        renderStateTree(
+          value,
+          key,
+          inputPath ?? parentKey,
+          accessors,
+          isSnapshot,
+        ),
+      );
       li.appendChild(details);
+    } else if (isSnapshot) {
+      const keySpan = document.createElement("span");
+      keySpan.className = "key";
+      keySpan.textContent = `${key}:`;
+
+      const valueEl = document.createElement("span");
+      valueEl.className = "snapshot";
+      valueEl.dataset.path = inputPath;
+      valueEl.textContent = String(value);
+
+      const tag = document.createElement("span");
+      tag.className = "snapshot-tag";
+      tag.textContent = "snapshot";
+
+      li.appendChild(keySpan);
+      li.appendChild(valueEl);
+      li.appendChild(tag);
     } else {
       const keySpan = document.createElement("span");
       keySpan.className = "key";
@@ -247,7 +284,7 @@ function updateTreePreservingUI(container, newTreeData) {
   container.replaceChildren(newContent);
 }
 
-function updateStateTreePreservingUI(container, newState) {
+function updateStateTreePreservingUI(container, newState, accessors = null) {
   const openDetailsKeys = new Set();
   container.querySelectorAll("details").forEach((details) => {
     const summary = details.querySelector("summary");
@@ -272,7 +309,7 @@ function updateStateTreePreservingUI(container, newState) {
     selectionStart = active.selectionStart;
   }
 
-  const newTree = renderStateTree(newState);
+  const newTree = renderStateTree(newState, null, null, accessors);
 
   container.innerHTML = "";
   container.appendChild(newTree);
@@ -300,8 +337,9 @@ function updateStateTreePreservingUI(container, newState) {
   }
 }
 
-function renderDOM(id, payload) {
-  const html = id === "state" ? renderStateTree(payload) : renderTree(payload);
+function renderDOM(id, payload, accessors = null) {
+  const html =
+    id === "state" ? renderStateTree(payload, null, null, accessors) : renderTree(payload);
   document.getElementById("warning").style.display = "none";
   /** @type {HTMLElement} */
   const loader = document.getElementById(id).querySelector(".loader");
@@ -310,13 +348,21 @@ function renderDOM(id, payload) {
   document.getElementById(id).appendChild(html);
 }
 
+const accessorSet = (paths) => new Set(Array.isArray(paths) ? paths : []);
+
 function updateDOM(type, payload, port) {
   if (type === "INITIAL_DATA") {
-    renderDOM("state", payload.state);
+    renderDOM("state", payload.state, accessorSet(payload.accessors));
     renderDOM("tree", payload.tree);
     pigletSupport = payload;
   } else if (type === "STATE_UPDATE") {
-    updateStateTreePreservingUI(document.getElementById("state"), payload);
+    const state = payload && "state" in payload ? payload.state : payload;
+    const accessors = accessorSet(payload?.accessors);
+    updateStateTreePreservingUI(
+      document.getElementById("state"),
+      state,
+      accessors,
+    );
   } else if (type === "TREE_UPDATE") {
     updateTreePreservingUI(document.getElementById("tree"), payload);
   }

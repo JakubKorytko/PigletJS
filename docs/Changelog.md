@@ -9,7 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Extension styling
 - Custom transition view animations
 - Context API
 - Better server status view
@@ -61,6 +60,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pressing `r` or `s` after the server process crashed no longer kills the dev watcher
 - Example crypto API rejects bodies over 1 MB (413), tolerates `null` bodies, and logs the text escaped and cut
 - Setup works when the project path contains spaces
+- The extension injects its page script as a MAIN world content script, so websites can no longer detect the extension by fetching its files
+- Editing state from the extension cannot reach `__proto__`, `constructor` or `prototype`
+- The extension debug bridge only accepts messages posted by its own window, not by framed pages of other origins
+- Extension panel uses the orange theme
+- Extension state updates re-read getters and send the current value
 
 ## 0.0.1 (2025-06-09)
 
