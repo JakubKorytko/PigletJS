@@ -6,10 +6,15 @@ import {
   createStateProxy,
   toKebabCase,
   useMarkerGenerator,
+  withCaseInsensitiveKeys,
 } from "@Piglet/browser/helpers";
 import ReactiveComponent from "@Piglet/browser/classes/ReactiveComponent";
 import ReactiveDummyComponent from "@Piglet/browser/classes/ReactiveDummyComponent";
 import CONST from "@Piglet/browser/CONST";
+
+/**
+ * @typedef {Map<ReactiveComponent | ReactiveDummyComponent, ReactiveComponent | ReactiveDummyComponent>} CloneMap
+ */
 
 /** @type {WeakMap<ReactiveComponent, Map<string, Set<Function>>>} */
 const elementListeners = new WeakMap(); // el -> Map<event, Set<callback>>
@@ -37,6 +42,129 @@ export const clearAllListenersForHost = function (hostElement) {
   }
 
   hostToElements.delete(hostElement);
+};
+
+/**
+ * @param {Node} node
+ * @returns {node is ReactiveComponent | ReactiveDummyComponent}
+ */
+const isPigletComponent = (node) =>
+  node instanceof ReactiveComponent || node instanceof ReactiveDummyComponent;
+
+/**
+ * @param {Node} child
+ * @returns {boolean}
+ */
+const isPersistentNode = (child) =>
+  child.nodeType === Node.ELEMENT_NODE &&
+  /** @type {Element} */ (child).hasAttribute("data-piglet-persistent");
+
+/**
+ * Marks slot contents that Piglet moved out of the light DOM.
+ * @param {Node} child
+ * @returns {boolean}
+ */
+const isHostSlotChild = (child) =>
+  /** @type {{ __pigletHostChild?: boolean }} */ (child).__pigletHostChild ===
+  true;
+
+/**
+ * Children that Piglet has moved out of light DOM: a hidden RenderIf body,
+ * slot contents inside kinder-garten, or slot contents parked after disconnect.
+ * @param {Node} node
+ * @returns {{ hidden: Node[], slotted: Node[] }}
+ */
+const parkedChildren = (node) => {
+  const hidden = [];
+  const slotted = [];
+  // These fields are private to RenderIf and ReactiveComponent, so they are read through a cast
+  const { _contentFragment: fragment, _storedChildren: stored } =
+    /** @type {{ _contentFragment?: DocumentFragment, _storedChildren?: DocumentFragment }} */ (
+      /** @type {object} */ (node)
+    );
+  if (fragment?.childNodes?.length) hidden.push(...fragment.childNodes);
+  const component = /** @type {ReactiveComponent} */ (node);
+  const slotRoot = component.internal?.fragment?.enabled
+    ? component.internal.fragment.content
+    : component.shadowRoot;
+  const kinder = slotRoot?.querySelector?.("kinder-garten");
+  if (kinder) slotted.push(...[...kinder.childNodes].filter(isHostSlotChild));
+  if (stored?.childNodes?.length) {
+    slotted.push(...[...stored.childNodes].filter(isHostSlotChild));
+  }
+  return { hidden, slotted };
+};
+
+/**
+ * @param {Element} source
+ * @param {Element} copy
+ */
+const copyLiveAttributes = (source, copy) => {
+  for (const attr of [...source.attributes]) {
+    if (attr.name === "class") continue;
+    copy.setAttribute(attr.name, attr.value);
+  }
+  const freshKey = /** @type {{ __componentKey?: string }} */ (copy)
+    .__componentKey;
+  const oldKey = /** @type {{ __componentKey?: string }} */ (source)
+    .__componentKey;
+  copy.className = source.className;
+  if (oldKey) copy.classList.remove(oldKey);
+  if (freshKey && copy instanceof ReactiveDummyComponent) {
+    copy.classList.add(freshKey);
+  }
+};
+
+/**
+ * Copies a Piglet component with its children, including the parked ones.
+ * @param {ReactiveComponent | ReactiveDummyComponent} node
+ * @param {ReactiveComponent["root"]} root
+ * @param {CloneMap} clones
+ * @returns {Node}
+ */
+const cloneComponent = (node, root, clones) => {
+  const parent = clones.get(node.attrs?.parent) ?? node.attrs?.parent;
+  const copy = new node.constructor({ ...node.attrs, parent }, root);
+  clones.set(node, copy);
+  copyLiveAttributes(node, copy);
+  const parked = parkedChildren(node);
+  for (const child of [...node.childNodes, ...parked.slotted]) {
+    if (isPersistentNode(child)) continue;
+    copy.appendChild(cloneTree(child, root, clones));
+  }
+  if (parked.hidden.length === 0) return copy;
+
+  const hiddenRoot =
+    /** @type {{ _contentFragment?: DocumentFragment, _contentMounted?: boolean }} */ (
+      copy
+    );
+  for (const child of parked.hidden) {
+    if (isPersistentNode(child)) continue;
+    hiddenRoot._contentFragment?.appendChild(cloneTree(child, root, clones));
+  }
+  hiddenRoot._contentMounted = false;
+  return copy;
+};
+
+/**
+ * Copies a node. Piglet components become new instances. Nested Piglet
+ * components whose parent was also copied point at that copy.
+ * @param {Node} node
+ * @param {ReactiveComponent["root"]} root
+ * @param {CloneMap} clones
+ * @returns {Node}
+ */
+const cloneTree = (node, root, clones) => {
+  if (isPigletComponent(node)) return cloneComponent(node, root, clones);
+
+  const copy = node.cloneNode(false);
+  // A template keeps its children in the content fragment, not in childNodes
+  const source = node instanceof HTMLTemplateElement ? node.content : node;
+  const target = node instanceof HTMLTemplateElement ? copy.content : copy;
+  for (const child of [...source.childNodes]) {
+    target.appendChild(cloneTree(child, root, clones));
+  }
+  return copy;
 };
 
 /** @type {QueryElements} */
@@ -151,27 +279,7 @@ const queryElement = function (hostElement, selectorOrNode) {
       return proxy;
     },
     clone() {
-      if (
-        !(
-          el instanceof ReactiveComponent ||
-          el instanceof ReactiveDummyComponent
-        )
-      ) {
-        return el.cloneNode(true);
-      } else {
-        const newEl = new el.constructor(el.attrs, hostElement.root);
-        for (const child of el.childNodes) {
-          if (child instanceof ReactiveComponent) {
-            newEl.appendChild(child.cloneNode(true));
-            // TODO: this probably won't work, but there needs to be a way to clone nested custom elements
-            // const queryChild = queryElement(hostElement, child);
-            // newEl.appendChild(queryChild.clone());
-          } else {
-            newEl.appendChild(child.cloneNode(true));
-          }
-        }
-        return newEl;
-      }
+      return cloneTree(el, hostElement.root, new Map());
     },
   };
 
@@ -287,7 +395,7 @@ const scriptRunner = function (hostElement, module, scriptReason) {
 
     while (this.forwardedQueue.length) {
       const { ref, delayed, updates, changes } = this.forwardedQueue.shift();
-      ref.attrs = { ...ref.attrs, ...updates };
+      ref.attrs = withCaseInsensitiveKeys({ ...ref.attrs, ...updates });
       if (
         ref?.internal?.mounted &&
         typeof ref?.__mountCallback === "function"

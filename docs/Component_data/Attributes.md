@@ -120,6 +120,8 @@ console.log(attributeName); // "attributeValue"
 console.log(anotherAttribute); // 42
 ```
 
+HTML parsing stores attribute names in lowercase. `$attrs.userName` still reads a value stored as `username`. Two attributes that differ only by letter case are the same key.
+
 ### Using attributes in templates
 
 Currently, attributes are not directly usable in the component's template.

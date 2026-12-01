@@ -8,6 +8,7 @@ import {
   extractComponentTagsFromString,
   fetchWithCache,
   setNativeAttributes,
+  withCaseInsensitiveKeys,
 } from "@Piglet/browser/helpers";
 import CONST from "@Piglet/browser/CONST";
 import scriptRunner, {
@@ -97,7 +98,7 @@ class ReactiveComponent extends HTMLElement {
    * @returns {ReactiveMembers["initialSetup"]["ReturnType"]}
    */
   initialSetup(attrs) {
-    this.attrs = attrs ?? {};
+    this.attrs = withCaseInsensitiveKeys({ ...(attrs ?? {}) });
     this.internal.owner = this;
     this._parent = this.attrs.parent ?? undefined;
     this.internal.fragment.enabled = this.attrs.fragment ?? false;
@@ -235,6 +236,9 @@ class ReactiveComponent extends HTMLElement {
     }
 
     if (!this.childrenInjected) {
+      for (const child of this.childNodes) {
+        child.__pigletHostChild = true;
+      }
       kinderGarten.append(...this.childNodes);
       this.childrenInjected = true;
       return;

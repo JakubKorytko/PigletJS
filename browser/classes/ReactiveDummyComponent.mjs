@@ -1,7 +1,10 @@
 /** @import {BaseReactiveDummyComponentInterface, ReactiveDummyVirtualMembers, ReactiveDummyMembers} from "@Piglet/browser/classes/ReactiveDummyComponent.d" */
 
 import { useObserver } from "@Piglet/browser/hooks";
-import { setNativeAttributes } from "@Piglet/browser/helpers";
+import {
+  setNativeAttributes,
+  withCaseInsensitiveKeys,
+} from "@Piglet/browser/helpers";
 
 /** @implements {BaseReactiveDummyComponentInterface} */
 class ReactiveDummyComponent extends HTMLElement {
@@ -29,7 +32,7 @@ class ReactiveDummyComponent extends HTMLElement {
     this.root = root ?? this.root;
     this.__componentId = `${crypto.getRandomValues(new Uint8Array(1))}${Date.now()}`;
     this.__componentKey = `dummy-${this.__componentId}`;
-    this.attrs = attrs ?? {};
+    this.attrs = withCaseInsensitiveKeys({ ...(attrs ?? {}) });
     this._parent = this.attrs.parent ?? undefined;
     this.classList.add(this.__componentKey);
     this.createStyleTag(

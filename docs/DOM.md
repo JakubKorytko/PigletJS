@@ -77,6 +77,8 @@ $element("selector").clearListeners();
 This method allows you to clone the element. It returns a new instance of the `ReactiveComponent` or `HTMLElement`, depending on whether the selected element is a PigletJS component or a native HTML element.
 This should be used instead of the native `cloneNode()` method when cloning PigletJS components, as it ensures that the cloned component retains its reactive properties and methods.
 
+Nested PigletJS components are cloned the same way. Each one is a new instance. The copy keeps the source element's live attributes. Children are copied from light DOM. A hidden `RenderIf` body is copied into the copy's hidden fragment, so the copy stays hidden until its condition shows it. `KinderGarten` slot contents that came from the host are copied, including contents parked after that slot disconnects. While the component is still a fragment, those contents are read from the fragment instead of the shadow root. Template fallback inside `KinderGarten` is left alone, because the copy builds that fallback again. A nested component whose parent was the component you cloned is parented to the copy. The component's own shadow tree is not copied. The copy builds that again when it connects. A `template` element is cloned with its content.
+
 ```javascript
 const clonedElement = $element("selector").clone();
 ```

@@ -261,12 +261,78 @@ function parseHTMLToFragment(html) {
 }
 
 /**
+ * Keeps one key for names that differ only by case, the last written one wins.
+ * @param {Record<string, unknown> | undefined} source
+ * @returns {Record<string, unknown>}
+ */
+const foldAttributeKeys = (source) => {
+  /** @type {Record<string, unknown>} */
+  const folded = {};
+  for (const [key, value] of Object.entries(source ?? {})) {
+    const previous = Object.keys(folded).find(
+      (existing) => existing.toLowerCase() === key.toLowerCase(),
+    );
+    if (previous && previous !== key) delete folded[previous];
+    folded[key] = value;
+  }
+  return folded;
+};
+
+/**
+ * Finds the stored key for a name: the exact one first, then one that differs only by case.
+ * @param {Record<string, unknown>} target
+ * @param {string} prop
+ * @returns {string | undefined}
+ */
+const matchingAttributeKey = (target, prop) => {
+  if (Object.prototype.hasOwnProperty.call(target, prop)) return prop;
+  return Object.keys(target).find(
+    (key) => key.toLowerCase() === prop.toLowerCase(),
+  );
+};
+
+/**
+ * HTML parsing stores attribute names in lowercase. Reads through the returned object
+ * still find `userName` when the stored key is `username`. A later write of a
+ * different casing replaces the old key.
+ * @param {Record<string, unknown> | undefined} source
+ * @returns {Record<string, unknown>}
+ */
+const withCaseInsensitiveKeys = (source) => {
+  const target = foldAttributeKeys(source);
+  return new Proxy(target, {
+    get(obj, prop, receiver) {
+      if (typeof prop !== "string") return Reflect.get(obj, prop, receiver);
+      const match = matchingAttributeKey(obj, prop);
+      if (match !== undefined) return obj[match];
+      return Reflect.get(obj, prop, receiver);
+    },
+    set(obj, prop, value) {
+      if (typeof prop !== "string") {
+        obj[prop] = value;
+        return true;
+      }
+      const match = matchingAttributeKey(obj, prop);
+      if (match && match !== prop) delete obj[match];
+      obj[prop] = value;
+      return true;
+    },
+    has(obj, prop) {
+      if (typeof prop !== "string") return prop in obj;
+      if (matchingAttributeKey(obj, prop) !== undefined) return true;
+      return prop in obj;
+    },
+  });
+};
+
+/**
  * Parses an HTML string, processes custom elements, and applies additional transformations.
  *
  * @param {string} html - The HTML string to parse.
  * @param {ReactiveComponent} owner - The owner object containing metadata for processing.
  * @returns {DocumentFragment} - A DocumentFragment containing the processed HTML content.
  */
+
 const parseHTML = (html, owner) => {
   const fragment = parseHTMLToFragment(html);
 
@@ -636,6 +702,7 @@ export {
   sendToExtension,
   fetchWithCache,
   parseHTML,
+  withCaseInsensitiveKeys,
   $create,
   toPascalCase,
   toKebabCase,
