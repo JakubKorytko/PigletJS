@@ -345,7 +345,7 @@ Except for the `index.mjs` file, you can create any number of files in the `serv
 - `params` — query parameters. PigletJS cache-busting `noCache` is already removed.
 
 If the callback ends the response or sends headers, PigletJS skips the route handler.
-A `4xx` or `5xx` status also cancels client-side navigation and fires `piglet:canceledByMiddleware`. A redirect is followed, and the client navigates to the final path.
+A `4xx` or `5xx` status cancels `$navigate` and fires `piglet:canceledByMiddleware`. History stays on the current path. A redirect is followed, and the client navigates to the final path. Browser back and forward still render the history path, because the URL has already changed.
 
 ```javascript
 import server from "@Piglet/libs/server";

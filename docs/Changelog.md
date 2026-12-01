@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - NPM & Chrome web store
 - A directory named after a component can hold `index.pig.html`, `index.pig.mjs`, and `index.pig.css`
 - `resolvePath` in component scripts turns `@/` paths into server URLs
+- NavLink can be reached with Tab, followed with Enter or Space, and marks the current page with aria-current
 
 ### Fixed
 
@@ -30,6 +31,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The index-file check uses the shared path helper
 - Elements that got listeners from a component script are no longer kept alive by a global set
 - `$element`/`$elements` only turn PascalCase tag names into component tags, so `button.navItemActive` works
+- NavLink ignores keys typed inside its content
+- When two navigations start close together, the last one is shown even when the response of the first one arrives later
+- Components of earlier routes are removed from constructedComponents on route change, so they no longer stay in memory
+- A failed fetch during navigation no longer replaces the shown page with the not found text
+- A page of another layout opened right after a stale navigation is rendered with its own layout
+- Back and Forward keep the query string of the route (`location.params`)
+- A failed fetch of a page during navigation keeps the current page instead of throwing in the route chain
+- Browser back and forward render a missing route instead of leaving the previous page on screen
 
 ## 0.0.1 (2025-06-09)
 

@@ -113,6 +113,7 @@ declare class AppRoot extends ReactiveComponent {
   ): Promise<{
     base: ReactiveComponent | undefined;
     layout: string;
+    layoutKey?: string;
     html?: string;
   }>;
 
@@ -145,7 +146,15 @@ declare class AppRoot extends ReactiveComponent {
 
   /** Handles the transition callback after a route change */
   transitionCallback: (
-    { base, layout }: { base: ReactiveComponent | undefined; layout: string },
+    {
+      base,
+      layout,
+      layoutKey,
+    }: {
+      base: typeof ReactiveComponent | undefined;
+      layout: string;
+      layoutKey?: string;
+    },
     isInitial?: boolean,
   ) => Promise<void>;
 

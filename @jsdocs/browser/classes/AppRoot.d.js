@@ -200,7 +200,7 @@ class AppRootInterface extends VirtualReactiveComponentInterface {
    * Preloads layout and base for a given route
    * @param {string} route - Route path to preload
    * @param {boolean} isReloaded - Indicates if the route is reloaded
-   * @returns {Promise<{ base: ReactiveComponent | undefined, layout: string, html?: string }>}
+   * @returns {Promise<{ base: typeof ReactiveComponent | undefined, layout: string, layoutKey?: string, html?: string }>}
    */
   async preLoadRoute(route, isReloaded = false);
 
@@ -261,10 +261,11 @@ class AppRootInterface extends VirtualReactiveComponentInterface {
    * Handles the transition callback after a route change
    * @param base {ReactiveComponent | undefined} - Base component for the route
    * @param layout {string} - Layout string for the route
+   * @param layoutKey {string|undefined} - Layout of the route, remembered to skip re-rendering the same layout
    * @param isInitial {boolean} - Indicates if this is the initial route load
    * @returns {Promise<void>}
    */
-  transitionCallback({base, layout}, isInitial = false) {
+  transitionCallback({base, layout, layoutKey}, isInitial = false) {
     return Promise.resolve();
   };
 

@@ -11,14 +11,17 @@ class NavLink extends ReactiveDummyComponent {
   constructor(attrs, root) {
     super(attrs, root);
     this.handleClick = this.handleClick.bind(this);
+    this.handleKeydown = this.handleKeydown.bind(this);
     this.updateActiveState = this.updateActiveState.bind(this);
   }
 
   connectedCallback() {
     super.connectedCallback();
     this.setAttribute("role", "link");
+    if (!this.hasAttribute("tabindex")) this.setAttribute("tabindex", "0");
     this.style.cursor = "pointer";
     this.addEventListener("click", this.handleClick);
+    this.addEventListener("keydown", this.handleKeydown);
     window.addEventListener(
       CONST.pigletEvents.beforeRouteChange,
       this.updateActiveState,
@@ -32,6 +35,7 @@ class NavLink extends ReactiveDummyComponent {
 
   disconnectedCallback() {
     this.removeEventListener("click", this.handleClick);
+    this.removeEventListener("keydown", this.handleKeydown);
     window.removeEventListener(
       CONST.pigletEvents.beforeRouteChange,
       this.updateActiveState,
@@ -61,6 +65,13 @@ class NavLink extends ReactiveDummyComponent {
     this.root.navigate(this.attrs.to);
   }
 
+  /** Enter follows the link like in a native one, Space does the same. */
+  handleKeydown(event) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    this.root.navigate(this.attrs.to);
+  }
+
   /**
    * @type {NavLinkMembers["updateActiveState"]["Type"]}
    * @returns {NavLinkMembers["updateActiveState"]["ReturnType"]}
@@ -69,8 +80,10 @@ class NavLink extends ReactiveDummyComponent {
     const route = event?.detail.route ?? this.root.__routeCandidate;
     if (route === this.attrs.to) {
       this.classList.add("active");
+      this.setAttribute("aria-current", "page");
     } else {
       this.classList.remove("active");
+      this.removeAttribute("aria-current");
     }
   }
 }

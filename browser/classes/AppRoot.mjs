@@ -84,6 +84,9 @@ class AppRoot extends ReactiveComponent {
   /** @type {AppRootMembers["__routeCandidate"]["Type"]} */
   __routeCandidate = "";
 
+  /** Counts route assignments, so a slow response of an earlier one cannot override a later one. */
+  __routeAttempt = 0;
+
   __search = {};
 
   static get observedAttributes() {
@@ -197,6 +200,10 @@ class AppRoot extends ReactiveComponent {
       }
     }
 
+    for (const [key, component] of Object.entries(this.constructedComponents)) {
+      if (!component.isConnected) delete this.constructedComponents[key];
+    }
+
     this.componentCounter = layoutComponents.length;
   }
 
@@ -244,9 +251,10 @@ class AppRoot extends ReactiveComponent {
    * @type {AppRootMembers["transitionCallback"]["Type"]}
    * @returns {AppRootMembers["transitionCallback"]["ReturnType"]}
    */
-  transitionCallback({ base, layout }, isInitial = false) {
+  transitionCallback({ base, layout, layoutKey }, isInitial = false) {
     if (!isInitial) this.resetBeforeTransition();
     this.renderComponent(base, layout);
+    this.__previousLayout = layoutKey;
     sendToExtension(CONST.extension.initialMessage, this.root);
     console.pig(
       CONST.pigletLogs.appRoot.routeLoaded(this.route),
@@ -267,8 +275,10 @@ class AppRoot extends ReactiveComponent {
         yield await this.getLayoutPaths();
       }
 
-      const { base, layout, html } = await this.preLoadRoute(route, isReloaded);
-      if (!base) return false;
+      const loaded = await this.preLoadRoute(route, isReloaded);
+      if (!loaded?.base) return false;
+
+      const { base, layout, html, layoutKey } = loaded;
 
       const tags = [
         ...this.extractCustomTags(html),
@@ -279,7 +289,10 @@ class AppRoot extends ReactiveComponent {
 
       if (!document.startViewTransition) {
         yield await this.appContent.runPageTransition("out");
-        yield await this.transitionCallback({ base, layout }, isInitial);
+        yield await this.transitionCallback(
+          { base, layout, layoutKey },
+          isInitial,
+        );
         yield await this.appContent.runPageTransition();
         yield await this.appRootConnected();
       } else {
@@ -298,7 +311,7 @@ class AppRoot extends ReactiveComponent {
         try {
           this.style.overflow = "hidden";
           const transition = document.startViewTransition(
-            this.transitionCallback.bind(this, { base, layout }),
+            this.transitionCallback.bind(this, { base, layout, layoutKey }),
           );
           window.viewTransitionRunning = transition;
           yield await transition.ready;
@@ -354,7 +367,6 @@ class AppRoot extends ReactiveComponent {
       const routeLayout = this._layoutPaths[routePath]?.layout;
       const isLayoutTheSame =
         routeLayout === this.__previousLayout && !isReloaded;
-      this.__previousLayout = routeLayout;
 
       const { base, html, layout } = await fetchComponentData(
         routePath,
@@ -370,6 +382,7 @@ class AppRoot extends ReactiveComponent {
       return {
         base,
         layout: isLayoutTheSame ? "" : layout,
+        layoutKey: routeLayout,
         html,
       };
     } catch (err) {
@@ -378,7 +391,9 @@ class AppRoot extends ReactiveComponent {
         CONST.coreLogsLevels.error,
         err,
       );
-      this.appContent.innerHTML = `<h1>${CONST.pageNotFound}</h1>`;
+      if (!this.appContent.hasChildNodes()) {
+        this.appContent.innerHTML = `<h1>${CONST.pageNotFound}</h1>`;
+      }
     }
   }
 
@@ -548,7 +563,9 @@ class AppRoot extends ReactiveComponent {
     if (!passedRoute) return;
     return new Promise(async () => {
       const native = passedRoute === CONST.symbols.popStateMarker;
-      const targetRoute = native ? window.location.pathname : passedRoute;
+      const targetRoute = native
+        ? window.location.pathname + window.location.search
+        : passedRoute;
 
       const routeData = {
         previousRoute: this._route,
@@ -557,9 +574,12 @@ class AppRoot extends ReactiveComponent {
         redirected: false,
       };
 
+      const attempt = ++this.__routeAttempt;
+
       let testConnection;
       try {
         testConnection = await fetch(targetRoute);
+        if (attempt !== this.__routeAttempt) return;
       } catch (err) {
         console.pig(
           CONST.pigletLogs.appRoot.errorLoading(targetRoute),
@@ -591,7 +611,7 @@ class AppRoot extends ReactiveComponent {
 
       const statusCode = String(testConnection.status)[0];
 
-      if (["4", "5"].includes(statusCode)) {
+      if (["4", "5"].includes(statusCode) && !native) {
         this.dispatchEvent(
           new RouteEvent(routeData, CONST.pigletEvents.canceledByMiddleware),
         );
