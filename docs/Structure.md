@@ -137,6 +137,25 @@ A typical page or component in PigletJS has the following structure:
 </style>
 ```
 
+#### Asynchronous scripts
+
+A script runs synchronously by default: when it returns, the component is ready and its children mount right away.
+Put `"use async";` at the top of the script to use `await` at its top level:
+
+```html
+<script>
+  "use async";
+
+  const response = await fetch("/api/pigs");
+  const pigs = await response.json();
+  console.log(pigs.length);
+</script>
+```
+
+PigletJS waits for such a script to finish before it mounts the child components, so a child does not render before its parent has the data.
+Attributes passed to a child during that wait, including after an `await`, are already set when the child mounts.
+`$onBeforeUpdate` and `$onAfterUpdate` stay synchronous.
+
 There is also a special `<script>` tag with `type="application/json"` that can be used to define metadata for the page or component.
 This allows for IDE and editor integrations to provide better support for PigletJS components, such as autocompletion and syntax highlighting.
 Metadata is a type of `element` object in `contributions.html.elements` object from web-components web-types specification.

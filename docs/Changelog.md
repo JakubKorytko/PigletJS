@@ -9,7 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Asynchronous render callbacks
 - Extension styling
 - Custom transition view animations
 - Support for `index.pig.{ext}` files
@@ -23,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cloning a component copies nested PigletJS components as new instances, including hidden RenderIf content and KinderGarten slot contents
 - Cloning a fragment component keeps host children that still sit in the fragment's KinderGarten
 - Attribute reads are case-insensitive, so an HTML-parsed `username` is visible as `userName`
+- `RenderIf` follows the last value when a state changes several times in one tick (`true` then `false` hides the content)
+- A component that observes a Herd value stops being notified after it unmounts, so a page that comes back with the same key subscribes again
+- An asynchronous component script finishes before its children mount, so attributes passed during that script are already set
 
 ## 0.0.1 (2025-06-09)
 

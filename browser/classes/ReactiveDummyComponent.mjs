@@ -14,6 +14,8 @@ class ReactiveDummyComponent extends HTMLElement {
   /** @type {ReactiveDummyMembers["shouldBatchRefUpdates"]["Type"]} */
   shouldBatchRefUpdates = true;
 
+  /** @type {{ value: unknown, property: string, prevValue: unknown } | undefined} */
+  #pendingChange = undefined;
   #pendingStateUpdate = false;
 
   #pendingRefUpdate = false;
@@ -97,16 +99,22 @@ class ReactiveDummyComponent extends HTMLElement {
    * @returns {ReactiveDummyMembers["stateChange"]["ReturnType"]}
    */
   stateChange(value, property, prevValue) {
+    // Changes in the same tick are batched: the first previous value and the last value are used
+    const first = this.#pendingChange ?? { prevValue };
+    this.#pendingChange = { value, property, prevValue: first.prevValue };
+
     if (!this.#pendingStateUpdate) {
       this.#pendingStateUpdate = true;
       Promise.resolve().then(() => {
         this.#pendingStateUpdate = false;
+        const change = this.#pendingChange;
+        this.#pendingChange = undefined;
 
         if (
-          prevValue !== value ||
-          (typeof value === "object" && value !== null)
+          change.prevValue !== change.value ||
+          (typeof change.value === "object" && change.value !== null)
         ) {
-          this._update(value, property, prevValue);
+          this._update(change.value, change.property, change.prevValue);
         }
       });
     }

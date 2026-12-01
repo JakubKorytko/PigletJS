@@ -358,9 +358,35 @@ const componentMountCleanup = function (
   hostElement.onAfterUpdate = onAfterUpdateRef.value;
 };
 
+/**
+ * Applies the attributes that a component passed to its children and remounts the mounted ones.
+ * @param {ReactiveComponent} host
+ */
+const flushForwardedQueue = async (host) => {
+  while (host.forwardedQueue.length) {
+    const { ref, delayed, updates, changes } = host.forwardedQueue.shift();
+    ref.attrs = withCaseInsensitiveKeys({ ...ref.attrs, ...updates });
+    if (!ref?.internal?.mounted || typeof ref?.__mountCallback !== "function") {
+      continue;
+    }
+
+    const reason = CONST.reason.attributesChange(changes);
+    if (delayed) {
+      setTimeout(() => ref.__mountCallback(reason), 0);
+      continue;
+    }
+    try {
+      await ref.__mountCallback(reason);
+    } catch (e) {
+      console.error(CONST.pigletLogs.errorInComponentScript, e);
+    }
+  }
+};
+
 /** @type {ScriptRunner} */
 const scriptRunner = function (hostElement, module, scriptReason) {
-  function mountCallback(mountReason) {
+  async function mountCallback(mountReason) {
+    const generation = hostElement.__mountGeneration;
     const { component, callbacks } = generateComponentData(this);
 
     let shouldRender = true;
@@ -376,42 +402,50 @@ const scriptRunner = function (hostElement, module, scriptReason) {
     const moduleFunction = module.bind(this);
 
     try {
-      moduleFunction({
+      const result = moduleFunction({
         ...component,
         ...callbacks,
         $reason: mountReason ?? scriptReason,
       });
+      if (result && typeof result.then === "function") {
+        await result;
+      }
     } catch (e) {
       if (e !== CONST.stopComponentScriptExecution) {
         console.error(CONST.pigletLogs.errorInComponentScript, e);
       }
     }
 
-    componentMountCleanup(this, callbacks);
+    if (hostElement.__mountGeneration !== generation) return;
 
-    if (typeof this.onAfterUpdate === "function") {
-      this.onAfterUpdate();
-    }
+    try {
+      componentMountCleanup(this, callbacks);
 
-    while (this.forwardedQueue.length) {
-      const { ref, delayed, updates, changes } = this.forwardedQueue.shift();
-      ref.attrs = withCaseInsensitiveKeys({ ...ref.attrs, ...updates });
-      if (
-        ref?.internal?.mounted &&
-        typeof ref?.__mountCallback === "function"
-      ) {
-        if (delayed) {
-          setTimeout(() => {
-            ref.__mountCallback(CONST.reason.attributesChange(changes));
-          }, 0);
-        } else {
-          ref.__mountCallback(CONST.reason.attributesChange(changes));
-        }
+      if (typeof this.onAfterUpdate === "function") {
+        this.onAfterUpdate();
       }
+    } catch (e) {
+      console.error(CONST.pigletLogs.errorInComponentScript, e);
+    } finally {
+      await flushForwardedQueue(this);
     }
   }
 
-  hostElement.__mountCallback = mountCallback.bind(hostElement);
+  function runMount(mountReason) {
+    const generation = hostElement.__mountGeneration;
+    const previous = hostElement.__mountTail ?? Promise.resolve();
+    const run = previous.then(async () => {
+      if (hostElement.__mountGeneration !== generation) return;
+      await mountCallback.call(hostElement, mountReason);
+    });
+    hostElement.__mountTail = run.then(
+      () => {},
+      () => {},
+    );
+    return run;
+  }
+
+  hostElement.__mountCallback = runMount;
 };
 
 export default scriptRunner;

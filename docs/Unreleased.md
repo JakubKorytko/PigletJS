@@ -1,26 +1,6 @@
-## Asynchronous render callbacks
+## Extension styling
 
 <p id="top" style="position: absolute; top: -50px"></p>
-
-PigletJS supports asynchronous components, allowing you to load components dynamically when needed.
-Currently, I'm developing a feature that will allow to run any asynchronous code in the render callback of a component.
-That means you can fetch data, perform calculations, or even `await` for promises directly in the render function of your component. (at top level of the render function)
-
-It is already implemented in the PigletJS core, and you can enable it for the component by using:
-
-```javascript
-<script>
-  // Enable asynchronous render function for this component "use async"; // Your
-  component code here
-</script>
-```
-
-This directive should be placed at the top of your component file, before any other code. It tells PigletJS to treat the render function as asynchronous.
-
-The problem with this feature is that while it allows you to call asynchronous code in the render function, **the children of the component are not aware of it, thus they will not wait for the asynchronous code to finish before rendering.**
-This means that if you have a component that fetches data asynchronously, its children will be rendered immediately, potentially leading to inconsistent states. **They will also not receive attributes on time.**
-
-## Extension styling
 
 Right now web extension theme colors are shades of pink because that was the default color of PigletJS before it was changed to orange.
 However, extension colors remain unchanged, which is not very consistent with the rest of the application and will be changed in the future.

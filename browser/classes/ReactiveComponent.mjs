@@ -169,11 +169,16 @@ class ReactiveComponent extends HTMLElement {
    * @returns {ReactiveMembers["_mount"]["ReturnType"]}
    */
   async _mount(reason) {
+    const generation = (this.__mountGeneration ?? 0) + 1;
+    this.__mountGeneration = generation;
     await this.runScript(reason);
+    if (this.__mountGeneration !== generation) return false;
     const shouldContinue = await this.loadContent(CONST.reasonCache(reason));
+    if (this.__mountGeneration !== generation) return false;
     if (!shouldContinue) return Promise.resolve(false);
     sendToExtension(CONST.extension.tree, this.root);
-    this.__mountCallback(reason);
+    await this.__mountCallback(reason);
+    if (this.__mountGeneration !== generation) return false;
     this.internal.mounted = true;
     this.root.mountedComponents.add(this.__mountData);
     console.pig(CONST.pigletLogs.appRoot.componentConnected(this));
@@ -192,6 +197,7 @@ class ReactiveComponent extends HTMLElement {
    * @returns {ReactiveMembers["unmount"]["ReturnType"]}
    */
   unmount() {
+    this.__mountGeneration = (this.__mountGeneration ?? 0) + 1;
     this.root.mountedComponents.delete(this.__mountData);
     this.__mountCallback = () => {};
     this.internal.mounted = false;
@@ -199,6 +205,7 @@ class ReactiveComponent extends HTMLElement {
       remove?.(this);
     }
     this.__observers.clear();
+    this.internal.waiters.length = 0;
     this.shadowRoot?.replaceChildren();
     sendToExtension(CONST.extension.tree, this.root);
   }
@@ -215,13 +222,13 @@ class ReactiveComponent extends HTMLElement {
    * @type {ReactiveMembers["injectFragment"]["Type"]}
    * @returns {ReactiveMembers["injectFragment"]["ReturnType"]}
    */
-  injectFragment() {
+  async injectFragment() {
     if (!this.internal.fragment.content || !this.internal.fragment.enabled)
       return;
 
     this.internal.fragment.enabled = false;
     this.shadowRoot.appendChild(this.internal.fragment.content);
-    this.__mountCallback(CONST.reason.fragmentInjected);
+    await this.__mountCallback(CONST.reason.fragmentInjected);
   }
 
   /**
@@ -252,6 +259,7 @@ class ReactiveComponent extends HTMLElement {
    * @returns {ReactiveMembers["loadContent"]["ReturnType"]}
    */
   async loadContent(canUseMemoized) {
+    const generation = this.__mountGeneration;
     const { fragmentRoot } = this.internal.fragment;
 
     const isFragmentRoot = this.internal.fragment.enabled;
@@ -277,6 +285,8 @@ class ReactiveComponent extends HTMLElement {
       html = await response.text();
       this.root.__fetchCache.set(url, html);
     }
+
+    if (this.__mountGeneration !== generation) return false;
 
     const fragment = parseHTML(html, this);
 
@@ -356,17 +366,25 @@ class ReactiveComponent extends HTMLElement {
 
     if (!this.#pendingStateUpdate) {
       this.#pendingStateUpdate = true;
-      Promise.resolve().then(() => {
-        const changes = this.#batchedChanges;
-        this.#batchedChanges = [];
-        this.#pendingStateUpdate = false;
+      Promise.resolve().then(() => this.#flushStateChanges(isCalledByHerd));
+    }
+  }
 
-        this.__mountCallback(
-          isCalledByHerd
-            ? CONST.reason.herdUpdate(changes)
-            : CONST.reason.stateChange(changes),
-        );
-      });
+  async #flushStateChanges(isCalledByHerd) {
+    const changes = this.#batchedChanges;
+    this.#batchedChanges = [];
+    try {
+      await this.__mountCallback(
+        isCalledByHerd
+          ? CONST.reason.herdUpdate(changes)
+          : CONST.reason.stateChange(changes),
+      );
+    } finally {
+      this.#pendingStateUpdate = false;
+      if (this.#batchedChanges.length) {
+        this.#pendingStateUpdate = true;
+        Promise.resolve().then(() => this.#flushStateChanges(isCalledByHerd));
+      }
     }
   }
 
@@ -379,6 +397,7 @@ class ReactiveComponent extends HTMLElement {
    * @returns {ReactiveMembers["runScript"]["ReturnType"]}
    */
   async runScript(reason) {
+    const generation = this.__mountGeneration;
     try {
       const { script } = await fetchComponentData(
         this.__componentName,
@@ -391,6 +410,7 @@ class ReactiveComponent extends HTMLElement {
       }
       const tags = extractComponentTagsFromString(script.toString());
       await this.root?.loadCustomComponents(tags);
+      if (this.__mountGeneration !== generation) return;
       scriptRunner(this, script, reason);
     } catch (error) {
       console.pig(
