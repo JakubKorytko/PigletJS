@@ -70,10 +70,12 @@
   - [AppContent](Built_in_components#AppContent)
   - [App](Built_in_components#App)
 
-- [Unreleased](Unreleased#top)
+- [Plans](Plans#top)
 
-  - [Custom transition view animations](Unreleased#custom-transition-view-animations)
-  - [NPM & Chrome web store](Unreleased#npm-amp-chrome-web-store)
+  - [Fragment mode from .pass()](Plans#fragment-pass)
+  - [IDE support](Plans#ide)
+  - [NPM package](Plans#npm)
+  - [Chrome Web Store](Plans#chrome-web-store)
 
 - [Browser extension](Browser_extension)
 
