@@ -65,6 +65,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The extension debug bridge only accepts messages posted by its own window, not by framed pages of other origins
 - Extension panel uses the orange theme
 - Extension state updates re-read getters and send the current value
+- The script formatter no longer changes the indentation, blank lines or trailing spaces inside template literals and block comments
+- The HTML formatter no longer adds spaces between inline tags or changes the content of pre and textarea
 
 ## 0.0.1 (2025-06-09)
 

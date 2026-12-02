@@ -1,72 +1,72 @@
 import CONST from "@Piglet/misc/CONST";
 
 /**
- * Formats raw HTML by cleaning whitespace, adding proper indentation,
- * and formatting inline <style> tags separately using CSS formatter.
+ * Formats raw HTML by adding indentation and formatting inline <style> tags with the CSS formatter.
+ * Whitespace is only moved where the source already had it, so the rendered result stays the same.
+ * The content of <pre>, <textarea> and <script> is kept as it is.
  *
  * @param {string} html - The raw HTML string to format.
  * @returns {string} - The formatted HTML string with proper indentation.
  */
 function formatHTML(html) {
-  html = html.replace(/>\s+</g, "><");
+  const tokenRegex =
+    /<style\b[^>]*>[\s\S]*?<\/style>|<(pre|textarea|script)\b[^>]*>[\s\S]*?<\/\1>|<!--[\s\S]*?-->|<\/?[a-zA-Z][^\s>/]*(?:"[^"]*"|'[^']*'|[^>"'])*>|<[^>]*>/gi;
 
-  html = html.replace(/</g, "\n<");
-
-  html = html.replace(/\n\s*\n/g, "\n");
-
+  let out = "";
   let indent = 0;
-  let inStyle = false;
-  let styleContent = "";
-  const lines = html.trim().split("\n");
-  const formattedLines = [];
+  let separate = false;
 
-  for (let rawLine of lines) {
-    const line = rawLine.trim();
-    if (line === "") continue;
+  const emit = (text) => {
+    if (separate && out !== "") out += "\n" + "  ".repeat(indent);
+    separate = false;
+    out += text;
+  };
 
-    if (line.startsWith("<style")) {
-      inStyle = true;
-      formattedLines.push("  ".repeat(indent) + line);
-      continue;
-    }
+  const emitText = (text) => {
+    if (text === "") return;
+    if (/^\s/.test(text)) separate = true;
+    const core = text.trim();
+    if (core !== "") emit(core);
+    if (/\s$/.test(text)) separate = true;
+  };
 
-    if (inStyle) {
-      if (line.startsWith("</style>")) {
-        const formattedStyle = formatCSS(styleContent.trim());
+  let last = 0;
+  for (const match of html.matchAll(tokenRegex)) {
+    emitText(html.slice(last, match.index));
+    last = match.index + match[0].length;
 
-        const styleLines = formattedStyle
-          .split("\n")
-          .map((l) => "  ".repeat(indent + 1) + l);
-        formattedLines.push(...styleLines);
-        formattedLines.push("  ".repeat(indent) + line);
-        styleContent = "";
-        inStyle = false;
-
-        formattedLines.push("");
-      } else {
-        styleContent += line + "\n";
+    const token = match[0];
+    if (/^<style\b/i.test(token)) {
+      const open = token.match(/^<style\b[^>]*>/i)[0].replace(/\s+>$/, ">");
+      const css = token.slice(open.length, token.length - "</style>".length);
+      separate = true;
+      emit(open);
+      for (const l of formatCSS(css.trim()).split("\n")) {
+        out += "\n" + (l === "" ? "" : "  ".repeat(indent + 1) + l);
       }
+      out += "\n" + "  ".repeat(indent) + "</style>\n";
+      separate = true;
       continue;
     }
 
-    const isClosingTag = /^<\/\w/.test(line);
-    const isOpeningTag = /^<\w/.test(line) && !/^<\w.*\/>$/.test(line);
-    const tagNameMatch = line.match(/^<\/?(\w+)/);
-    const tagName = tagNameMatch ? tagNameMatch[1].toLowerCase() : "";
+    if (match[1] || token.startsWith("<!") || !/^<\/?\w/.test(token)) {
+      emit(token);
+      continue;
+    }
+
+    const isClosingTag = token.startsWith("</");
+    const tagName = token.match(/^<\/?(\w+)/)[1].toLowerCase();
+    const isSelfClosing = /\/>$/.test(token);
 
     if (isClosingTag) indent = Math.max(indent - 1, 0);
-    const padding = "  ".repeat(indent);
-
-    const formattedLine = line.replace(/\s+>/g, ">");
-
-    formattedLines.push(padding + formattedLine);
-
-    if (isOpeningTag && !isClosingTag && !CONST.voidTags.includes(tagName)) {
+    emit(token.replace(/\s+>$/, ">"));
+    if (!isClosingTag && !isSelfClosing && !CONST.voidTags.includes(tagName)) {
       indent++;
     }
   }
+  emitText(html.slice(last));
 
-  return formattedLines.join("\n");
+  return out;
 }
 
 /**
@@ -118,24 +118,153 @@ function formatCSS(css) {
 }
 
 /**
+ * @typedef {object} ScanState
+ * @property {"code" | "line" | "block" | "single" | "double" | "tpl"} state
+ * @property {number[]} exprDepths Open `${` expressions, each holds its count of unclosed `{`.
+ */
+
+/**
+ * Handles `}` inside a `${}` expression: it closes either an inner block or the expression.
+ *
+ * @param {ScanState} scan
+ */
+function closeBrace(scan) {
+  const top = scan.exprDepths.length - 1;
+  if (scan.exprDepths[top] > 0) {
+    scan.exprDepths[top]--;
+    return;
+  }
+  scan.exprDepths.pop();
+  scan.state = "tpl";
+}
+
+/**
+ * Reads one character of code. Every scanner returns the index of the last character it used.
+ *
+ * @param {string} line
+ * @param {number} i
+ * @param {ScanState} scan
+ * @returns {number}
+ */
+function scanCode(line, i, scan) {
+  const c = line[i];
+  const next = line[i + 1];
+  const insideExpr = scan.exprDepths.length > 0;
+
+  if (c === "/" && next === "/") scan.state = "line";
+  else if (c === "/" && next === "*") {
+    scan.state = "block";
+    return i + 1;
+  } else if (c === "'") scan.state = "single";
+  else if (c === '"') scan.state = "double";
+  else if (c === "`") scan.state = "tpl";
+  else if (insideExpr && c === "{")
+    scan.exprDepths[scan.exprDepths.length - 1]++;
+  else if (insideExpr && c === "}") closeBrace(scan);
+  return i;
+}
+
+/** @type {(line: string, i: number, scan: ScanState) => number} */
+function scanBlockComment(line, i, scan) {
+  if (line[i] === "*" && line[i + 1] === "/") {
+    scan.state = "code";
+    return i + 1;
+  }
+  return i;
+}
+
+/** @type {(line: string, i: number, scan: ScanState) => number} */
+function scanString(line, i, scan) {
+  const c = line[i];
+  if (c === "\\") return i + 1;
+  const quote = scan.state === "single" ? "'" : '"';
+  if (c === quote) scan.state = "code";
+  return i;
+}
+
+/** @type {(line: string, i: number, scan: ScanState) => number} */
+function scanTemplate(line, i, scan) {
+  const c = line[i];
+  if (c === "\\") return i + 1;
+  if (c === "`") scan.state = "code";
+  else if (c === "$" && line[i + 1] === "{") {
+    scan.exprDepths.push(0);
+    scan.state = "code";
+    return i + 1;
+  }
+  return i;
+}
+
+const SCANNERS = {
+  code: scanCode,
+  block: scanBlockComment,
+  single: scanString,
+  double: scanString,
+  tpl: scanTemplate,
+};
+
+/**
+ * Finds which lines begin and end inside a template literal or a block comment.
+ * Regex literals are not parsed, a quote inside one can only protect more lines than needed.
+ *
+ * @param {string[]} lines - The lines of the script.
+ * @returns {{ startsInside: boolean, endsInside: boolean }[]} A flag pair for every line.
+ */
+function findProtectedLines(lines) {
+  /** @type {ScanState} */
+  const scan = { state: "code", exprDepths: [] };
+  const isInside = () =>
+    scan.state === "tpl" ||
+    scan.state === "block" ||
+    scan.exprDepths.length > 0;
+  const result = [];
+
+  for (const line of lines) {
+    const startsInside = isInside();
+    // A line comment or a string that is not a template ends with its line
+    if (["line", "single", "double"].includes(scan.state)) scan.state = "code";
+
+    for (let i = 0; i < line.length && scan.state !== "line"; i++) {
+      i = SCANNERS[scan.state](line, i, scan);
+    }
+
+    result.push({ startsInside, endsInside: isInside() });
+  }
+
+  return result;
+}
+
+/**
  * Formats raw JavaScript by cleaning indentation,
  * adding blank lines between variable declarations,
  * and handling block structures `{}` properly.
+ * Lines that are inside a template literal or a block comment are kept as written.
  *
  * @param {string} js - The raw JavaScript string to format.
  * @returns {string} - The formatted JavaScript string.
  */
 function formatJS(js) {
-  const lines = js
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line !== "");
+  const sourceLines = js.split("\n");
+  const flags = findProtectedLines(sourceLines);
 
   const formatted = [];
   let indent = 0;
 
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+  for (let i = 0; i < sourceLines.length; i++) {
+    const { startsInside, endsInside } = flags[i];
+
+    if (startsInside) {
+      formatted.push(sourceLines[i]);
+      continue;
+    }
+
+    const line = endsInside ? sourceLines[i].trimStart() : sourceLines[i].trim();
+    if (line === "") continue;
+
+    if (endsInside) {
+      formatted.push("  ".repeat(indent) + line);
+      continue;
+    }
 
     if (line.endsWith("{")) {
       formatted.push("  ".repeat(indent) + line.replace(/\s+{/g, " {"));
