@@ -20,6 +20,7 @@ const dirPath = (isProd) => (isProd ? "piglet" : "PigletJS");
 // noinspection HttpUrlsUsage
 export default {
   PORT,
+  isProd,
   dirPath,
   directories: {
     "@": rootDir,

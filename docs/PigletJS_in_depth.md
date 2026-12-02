@@ -41,7 +41,8 @@ Because the script runs again on every update, code that must run once should ch
 
 ## Watcher :id=watcher
 
-`start.mjs` (development) or `pig.mjs` (the entry that setup creates for production) spawns the watcher: `watcher/index.mjs` run with a loader that resolves the `@/` and `@Piglet/` import aliases and the `--rootDir` of your project.
+`start.mjs` (development) spawns the watcher: `watcher/index.mjs` run with a loader that resolves the `@/` and `@Piglet/` import aliases and the `--rootDir` of your project.
+`pig.mjs`, the entry that setup creates for production, has no watcher. It registers the same loader in its own process and imports your `server/index.mjs` directly, see [Production](Production).
 
 The watcher is the parent process. It does three jobs:
 

@@ -73,12 +73,23 @@ function convertSelectorsPascalToSnake(cssText) {
 /**
  * Runs the component watcher. It compiles all components,
  * merges web types, and watches for file system changes.
+ * In production it only compiles the components, there is nothing to watch.
  *
  * Also handles restart logs and error reporting.
  *
  * @returns {Promise<void>}
  */
 async function runWatcher() {
+  if (CONST.isProd) {
+    console.msg("server.running", CONST.PORT);
+    try {
+      await processAllComponents();
+    } catch (err) {
+      console.msg("server.initError", err);
+    }
+    return;
+  }
+
   startServerInfo();
   if ([...process.argv].includes("--restart")) {
     console.msg("server.restarted");

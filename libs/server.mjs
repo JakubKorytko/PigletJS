@@ -1,5 +1,6 @@
 import http from "http";
 import console from "@Piglet/utils/console";
+import CONST from "@Piglet/misc/CONST";
 import { proxyHandler, serverHandler } from "@Piglet/libs/helpers";
 import {
   runReloadClientOnWSMessageListener,
@@ -39,14 +40,14 @@ import coreControllers from "@Piglet/controllers/index";
  * @returns CustomServer - The configured HTTP server instance.
  */
 const createServer = () => {
-  runReloadClientOnWSMessageListener();
+  if (!CONST.isProd) runReloadClientOnWSMessageListener();
 
   const server = new Proxy(http.createServer(serverHandler), proxyHandler);
   server.middleware = (callback) => {
     server.customRoutes.middleware = callback;
   };
 
-  server.on("upgrade", socketHandler);
+  if (!CONST.isProd) server.on("upgrade", socketHandler);
 
   server.customRoutes = {
     ...coreControllers,

@@ -18,11 +18,11 @@ const isProd = process.env.NODE_ENV === "production";
  * @param {string} specifier - The module specifier to resolve, potentially containing an alias.
  * @param {object} context - The context for resolution, typically provided by Node's module loader.
  * @param {Function} nextResolve - The function to call to continue resolving the specifier.
- * @returns {Promise<string>} - A promise resolving to the resolved file URL.
+ * @returns {{ url: string }} - The resolved module.
  */
 
 // noinspection JSUnusedGlobalSymbols
-export async function resolve(specifier, context, nextResolve) {
+export function resolve(specifier, context, nextResolve) {
   if (specifier.startsWith("@/") || specifier.startsWith("@Piglet/")) {
     const modifiedSpecifier = specifier.replace(
       "@Piglet/",

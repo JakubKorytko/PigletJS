@@ -1,6 +1,6 @@
 /** @import {Log} from "@jsdocs/browser/config.d" */
 
-import Piglet from "@Piglet/browser/config";
+import Piglet, { production } from "@Piglet/browser/config";
 import { loadComponent } from "@Piglet/browser/helpers";
 
 import * as Classes from "@Piglet/browser/classes/index";
@@ -41,11 +41,13 @@ async function loadCoreComponents() {
   }
 }
 
-new Classes.Socket(root);
+// Live reload and the debug extension are development tools
+if (!production) new Classes.Socket(root);
 
 root.config = {
   ...Piglet,
   ...customConfig,
+  ...(production && { allowDebugging: false }),
 };
 
 /** @type {Log} */

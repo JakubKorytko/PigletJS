@@ -1,2 +1,2 @@
-import runApplication from "./piglet/watcher/spawn.mjs";
-runApplication(import.meta.dirname, true);
+import runProduction from "./piglet/libs/runProduction.mjs";
+await runProduction(import.meta.dirname);

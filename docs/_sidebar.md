@@ -76,6 +76,10 @@
   - [View Transition API](Page_transitions#view-transition)
   - [Fallback](Page_transitions#fallback)
 
+- [Production](Production#top)
+
+  - [Development and production](Production#modes)
+
 - [Plans](Plans#top)
 
   - [Fragment mode from .pass()](Plans#fragment-pass)
