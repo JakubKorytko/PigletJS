@@ -71,6 +71,11 @@
   - [AppContent](Built_in_components#AppContent)
   - [App](Built_in_components#App)
 
+- [Page transitions](Page_transitions#top)
+
+  - [View Transition API](Page_transitions#view-transition)
+  - [Fallback](Page_transitions#fallback)
+
 - [Plans](Plans#top)
 
   - [Fragment mode from .pass()](Plans#fragment-pass)

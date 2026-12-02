@@ -9,7 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Custom transition view animations
 - Better server status view
 - Customizable NotFound page
 - NPM & Chrome web store
@@ -17,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `resolvePath` in component scripts turns `@/` paths into server URLs
 - NavLink can be reached with Tab, followed with Enter or Space, and marks the current page with aria-current
 - Context API: Litter (`$L`, `$$L`) is state shared with the descendants of the component that created it
+- Custom page transition animations, also for browsers without the View Transition API (`page-transition-out` and `page-transition-in` parts)
 
 ### Fixed
 
