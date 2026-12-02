@@ -1,7 +1,7 @@
 import fs from "fs";
 import fsp from "fs/promises";
 import path from "path";
-import { resolvePath } from "@Piglet/utils/paths";
+import { resolvePath, isInsideDir } from "@Piglet/utils/paths";
 import {
   convertSelectorsPascalToSnake,
   extractComponentTagsFromString,
@@ -289,13 +289,6 @@ const getContentTag = (html) => {
   return contentMatch[1].trim();
 };
 
-const isInsideDir = (filePath, dir) => {
-  const relative = path.relative(dir, filePath);
-  return (
-    relative !== "" && !relative.startsWith("..") && !path.isAbsolute(relative)
-  );
-};
-
 /**
  * Tells if an `index.pig.html` in a component directory is shadowed by the named file `<Directory>.pig.html`.
  * @param {string} filePath
@@ -311,7 +304,7 @@ async function indexFileShadowedByNamed(filePath) {
   if (baseName === fileBase) return false;
 
   const searchRoot = [resolvePath("@/components"), resolvePath("@/pages")].find(
-    (dir) => isInsideDir(filePath, dir),
+    (dir) => isInsideDir(dir, filePath),
   );
   if (!searchRoot) return false;
 

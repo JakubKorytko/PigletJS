@@ -2,6 +2,7 @@ import fs from "fs/promises";
 import { resolvePath } from "@Piglet/utils/paths";
 import console from "@Piglet/utils/console";
 import CONST from "@Piglet/misc/CONST";
+import { getBuildId } from "@Piglet/libs/version";
 
 /**
  * @type {(html: string, route: string) => string}
@@ -49,7 +50,10 @@ async function generateAppHtml(route) {
   try {
     const appHtml = await fs.readFile(appHtmlPath, "utf-8");
     const withAppRoot = transformAppTags(appHtml, route);
-    return injectScriptBeforeBody(withAppRoot, CONST.customRouteAliases.piglet);
+    const scriptSrc = CONST.isProd
+      ? `${CONST.customRouteAliases.piglet}?v=${getBuildId()}`
+      : CONST.customRouteAliases.piglet;
+    return injectScriptBeforeBody(withAppRoot, scriptSrc);
   } catch (err) {
     console.msg("pages.htmlGeneratingError", err);
     return false;

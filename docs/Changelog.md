@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `node pig.mjs build` compiles the app into `build` ahead of time and fails with exit code 1 on errors, the production server then compiles nothing on start
 - The build minifies the compiled scripts, the style blocks of components and layouts, and paths.json
 - In production the server compresses text files with Brotli or gzip and answers 304 when a file did not change
+- In production the framework files are loaded with a version in the URL and cached for a year
 
 ### Changed
 
@@ -89,6 +90,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On Node 22.15 and newer the import aliases are registered with `module.registerHooks()`, so Node 26 no longer prints the `DEP0205` deprecation warning for `module.register()`
 - The dev launcher (`node pig.mjs`) ends with the exit code of the watcher and passes Ctrl+C and SIGTERM on; a server restart waits for the old server to stop, and a project without components or pages directories no longer crashes the watcher
 - The production server no longer sends an encoding the client refused with q=0, and the compressed body cache is capped
+- The build id does not depend on the locale of the machine
+- The version id of the cached framework files also changes when the code that rewrites them changes
 
 ## 0.0.1 (2025-06-09)
 

@@ -75,9 +75,10 @@ const clientHasEtag = (req, etag) =>
  * @param {import("http").ServerResponse} res
  * @param {string|Buffer} body
  * @param {string} contentType
+ * @param {{ immutable?: boolean }} [options] - `immutable` lets the client keep the body for a year without asking.
  * @returns {void}
  */
-function sendBody(req, res, body, contentType) {
+function sendBody(req, res, body, contentType, options = {}) {
   const buffer = Buffer.isBuffer(body) ? body : Buffer.from(body);
 
   if (!CONST.isProd) {
@@ -96,7 +97,9 @@ function sendBody(req, res, body, contentType) {
   const headers = {
     "Content-Type": contentType,
     ETag: etag,
-    "Cache-Control": "no-cache",
+    "Cache-Control": options.immutable
+      ? "public, max-age=31536000, immutable"
+      : "no-cache",
   };
   if (compressible) headers.Vary = "Accept-Encoding";
 

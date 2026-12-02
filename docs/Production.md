@@ -45,3 +45,6 @@ Every file also gets an `ETag` and `Cache-Control: no-cache`. The browser may ke
 This applies to the framework files, the compiled components, `public`, `src/modules` and the HTML page. It does not apply to your API routes, those answer with whatever your controllers write.
 
 Development mode sends every file as it is.
+
+The framework files are the exception to `no-cache`. In production the page loads them as `/Piglet?v=<id>` and every import inside them carries the same `v`, where the id is a hash of the framework files and of the route values the server writes into them. A request with the matching `v` gets `Cache-Control: public, max-age=31536000, immutable`, so the browser reuses the files without asking the server. A new framework version or a new route set gives a new id, so old copies are never used. A request with a different `v` is answered with `no-cache`.
+Compiled components and your own files stay on `ETag` revalidation, their URLs do not change when the content does.

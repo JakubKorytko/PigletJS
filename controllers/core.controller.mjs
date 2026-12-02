@@ -5,12 +5,14 @@ import fs from "fs";
 import { routeAliases } from "@Piglet/libs/routes";
 import notFound from "@Piglet/libs/notfound";
 import { sendBody } from "@Piglet/libs/respond";
+import { getBuildId } from "@Piglet/libs/version";
 import Parser from "@Piglet/parser/values";
 
 export default (req, res) => {
-  let pathWithoutPiglet = req.url.split("?")[0].replace("/Piglet/", "");
+  const [pathname, query] = req.url.split("?");
+  let pathWithoutPiglet = pathname.replace("/Piglet/", "");
 
-  if (req.url === "/Piglet" || req.url === "/Piglet/") {
+  if (pathname === "/Piglet" || pathname === "/Piglet/") {
     pathWithoutPiglet = "index";
   }
 
@@ -31,7 +33,15 @@ export default (req, res) => {
     } else {
       let code = data.toString();
 
-      code = code.replace(/(['"])@Piglet\/browser\//g, "$1/Piglet/");
+      if (CONST.isProd) {
+        // The version in the URL lets the browser keep the file for good
+        code = code.replace(
+          /(['"])@Piglet\/browser\/([^'"]+)/g,
+          `$1/Piglet/$2?v=${getBuildId()}`,
+        );
+      } else {
+        code = code.replace(/(['"])@Piglet\/browser\//g, "$1/Piglet/");
+      }
 
       const parserRegex = new CONST.parserRegex();
 
@@ -43,9 +53,10 @@ export default (req, res) => {
         const value = Parser.map(name);
 
         if (value) {
-          code = code.replace(str, `${name} = ${value};`);
+          // A function replacer, so a $ in the value is not read as a replacement pattern
+          code = code.replace(str, () => `${name} = ${value};`);
         } else {
-          code = code.replace(str, str.replace("@Parser", ""));
+          code = code.replace(str, () => str.replace("@Parser", ""));
         }
       }
 
@@ -53,7 +64,10 @@ export default (req, res) => {
 
       code = routesInjection + code;
 
-      sendBody(req, res, code, contentType);
+      const versioned =
+        CONST.isProd &&
+        new URLSearchParams(query).get("v") === getBuildId();
+      sendBody(req, res, code, contentType, { immutable: versioned });
     }
   });
 };
