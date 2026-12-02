@@ -8,7 +8,11 @@ const chromeExtension = globalThis.chrome;
 let port;
 
 document.addEventListener("DOMContentLoaded", () => {
-  if (!port) port = chromeExtension.runtime.connect();
+  // The port is named after the inspected tab, so the background sends it the messages of that tab only
+  if (!port) {
+    const tabId = chromeExtension.devtools?.inspectedWindow?.tabId;
+    port = chromeExtension.runtime.connect({ name: String(tabId) });
+  }
 
   attachMutationObserver(document.getElementById("state"));
 
