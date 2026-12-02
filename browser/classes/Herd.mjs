@@ -18,10 +18,13 @@ const observerProxyFactory = (originalProxy, herd, component) =>
       get(target, prop) {
         if (prop === "observe")
           return herd.observe.bind(herd, target.component);
+        if (prop === "unobserve")
+          return herd.unobserve.bind(herd, target.component);
         return Reflect.get(originalProxy, prop);
       },
       set(target, prop, value) {
-        if (prop !== "observe") Reflect.set(originalProxy, prop, value);
+        if (prop !== "observe" && prop !== "unobserve")
+          Reflect.set(originalProxy, prop, value);
         return true;
       },
     },

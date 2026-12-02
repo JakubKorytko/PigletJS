@@ -67,6 +67,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Extension state updates re-read getters and send the current value
 - The script formatter no longer changes the indentation, blank lines or trailing spaces inside template literals and block comments
 - The HTML formatter no longer adds spaces between inline tags or changes the content of pre and textarea
+- Map and Set changes in deep state re-render the component
+- Changing a $$P array or object with push, splice or delete re-runs the component script, as assignments already did
+- `$H.unobserve` and `$$H.unobserve` stop a component from observing a Herd value (they were documented but missing)
 
 ## 0.0.1 (2025-06-09)
 

@@ -79,10 +79,19 @@ let debounceTimeout;
  * @param {string} filename - The name of the file that triggered the event.
  * @param {boolean} [forced=false] - Whether to force a restart regardless of file type.
  */
+let restartRunning = false;
+let restartQueued = false;
+
 const resetSubprocess = (eventType, filename, forced = false) => {
   if (forced || (filename && filename.endsWith(".mjs"))) {
     clearTimeout(debounceTimeout);
     debounceTimeout = setTimeout(async () => {
+      // A change during a restart waits for it, so two servers never start at once
+      if (restartRunning) {
+        restartQueued = true;
+        return;
+      }
+      restartRunning = true;
       setServerInfoForward(null);
       const old = subprocessRef.instance;
       subprocessRef.instance = null;
@@ -98,6 +107,12 @@ const resetSubprocess = (eventType, filename, forced = false) => {
         });
       }
       subprocessRef.instance = createSubprocess(["--restart"]);
+      restartRunning = false;
+
+      if (restartQueued) {
+        restartQueued = false;
+        resetSubprocess("change", "", true);
+      }
     }, 500);
   }
 };

@@ -67,6 +67,8 @@ class NavLink extends ReactiveDummyComponent {
 
   /** Enter follows the link like in a native one, Space does the same. */
   handleKeydown(event) {
+    // Keys pressed in something inside the link, such as an input, are not for the link
+    if (event.target !== this) return;
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
     this.root.navigate(this.attrs.to);

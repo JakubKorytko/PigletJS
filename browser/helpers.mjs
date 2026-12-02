@@ -572,6 +572,9 @@ const createStateProxy = function (asRef, host) {
   );
 };
 
+const isPlainOrArray = (value) =>
+  Array.isArray(value) || Object.getPrototypeOf(value) === Object.prototype;
+
 /**
  * Wrapper for creating a deep proxy that triggers onChange when a property is set
  * @type {(target: Object, root: AppRoot, onChange: () => void) => Object} */
@@ -585,8 +588,19 @@ const createDeepOnChangeProxy = function (target, root, onChange) {
         root.__proxyCache.set(item, proxy);
         return proxy;
       }
-      if (typeof item === "function") {
-        return item.bind(target);
+      // Arrays and plain objects keep the proxy as `this`, so push or splice go through the set trap
+      if (typeof item === "function" && !isPlainOrArray(target)) {
+        const bound = item.bind(target);
+        // Map and Set keep their data in internal slots, so their mutating methods report the change themselves
+        const mutates =
+          (target instanceof Map || target instanceof Set) &&
+          ["set", "add", "delete", "clear"].includes(String(property));
+        if (!mutates) return bound;
+        return (...args) => {
+          const result = bound(...args);
+          onChange();
+          return result;
+        };
       }
       return item;
     },
@@ -594,6 +608,11 @@ const createDeepOnChangeProxy = function (target, root, onChange) {
       target[property] = newValue;
       onChange();
       return true;
+    },
+    deleteProperty(target, property) {
+      const deleted = delete target[property];
+      onChange();
+      return deleted;
     },
   });
 };
@@ -621,7 +640,7 @@ const createNestedStateProxy = function (asRef, host) {
           if (typeof state.value === "object" && state.value !== null) {
             state.value = [
               createDeepOnChangeProxy(state.value, host.root, () => {
-                host.root.globalState[host.__componentKey][key]._notify?.();
+                host.root.globalState[host.__componentKey][prop]._notify?.();
                 sendToExtension(CONST.extension.state, host.root);
               }),
               nestedDeepProxyMarker,
