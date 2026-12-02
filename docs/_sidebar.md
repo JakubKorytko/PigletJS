@@ -79,6 +79,9 @@
 - [Production](Production#top)
 
   - [Development and production](Production#modes)
+  - [Build](Production#build)
+  - [Compression and caching](Production#caching)
+  - [Server settings](Production#server)
 
 - [Plans](Plans#top)
 

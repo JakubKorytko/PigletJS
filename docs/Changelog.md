@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Production docs list the one regex case the minifier misses and say that q=0 encodings are skipped
+- Plans lists only what is left of the production build, and Getting started no longer says there is no production build
 
 ### Fixed
 
