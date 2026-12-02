@@ -110,6 +110,7 @@
  *     attributesChange: (changes: AttributeChange[]) => Reason, // Attributes change reason
  *     parentUpdate: Reason, // Parent update reason
  *     herdUpdate: (changes: AttributeChange[]) => Reason, // Herd update reason
+ *     litterUpdate: (changes: AttributeChange[]) => Reason, // Litter update reason
  *     stateChange: (changes: AttributeChange[]) => Reason, // State change reason
  *     fragmentInjected: Reason, // Fragment injected reason
  *     WSReload: Reason

@@ -46,6 +46,8 @@
  *     $B: Record<string, any>, // Component refs
  *     $$: (initialValue: any) => {__piglet_use_marker: true, initialValue},  // State initialization
  *     $$P: Record<string, any>, // Component deep state
+ *     $L: Record<string, any>, // Subtree state, visible to this component and its descendants
+ *     $$L: Record<string, any>, // Subtree state with deep reactivity
  *     $: (strings: TemplateStringsArray, ...values: any[]) => HTMLElement, // Template literal for creating elements
  *     $navigate: Navigate // Navigate to a route
  *     $api: Api,  // API for making requests

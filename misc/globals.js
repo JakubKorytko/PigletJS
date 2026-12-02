@@ -148,6 +148,19 @@ let $H;
 let $$H;
 
 /**
+ * Litter: state shared with the descendants of the component that created it.
+ * A read walks up to the nearest ancestor that holds the key and re-renders the reader on change.
+ * @type {Record<string, any>}
+ */
+let $L;
+
+/**
+ * [This is the same interface as `$L` but supports deep reactivity]
+ * @type {Record<string, any>}
+ */
+let $$L;
+
+/**
  * A reason for the component script execution.
  * @type {Reason}
  */

@@ -370,15 +370,22 @@ class ReactiveComponent extends HTMLElement {
     }
   }
 
+  /**
+   * Picks the mount reason for the origin of a batch of state changes.
+   * @param {boolean | "litter" | undefined} isCalledByHerd
+   * @param {unknown[]} changes
+   */
+  #reasonFor(isCalledByHerd, changes) {
+    if (isCalledByHerd === "litter") return CONST.reason.litterUpdate(changes);
+    if (isCalledByHerd) return CONST.reason.herdUpdate(changes);
+    return CONST.reason.stateChange(changes);
+  }
+
   async #flushStateChanges(isCalledByHerd) {
     const changes = this.#batchedChanges;
     this.#batchedChanges = [];
     try {
-      await this.__mountCallback(
-        isCalledByHerd
-          ? CONST.reason.herdUpdate(changes)
-          : CONST.reason.stateChange(changes),
-      );
+      await this.__mountCallback(this.#reasonFor(isCalledByHerd, changes));
     } finally {
       this.#pendingStateUpdate = false;
       if (this.#batchedChanges.length) {

@@ -10,13 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Custom transition view animations
-- Context API
 - Better server status view
 - Customizable NotFound page
 - NPM & Chrome web store
 - A directory named after a component can hold `index.pig.html`, `index.pig.mjs`, and `index.pig.css`
 - `resolvePath` in component scripts turns `@/` paths into server URLs
 - NavLink can be reached with Tab, followed with Enter or Space, and marks the current page with aria-current
+- Context API: Litter (`$L`, `$$L`) is state shared with the descendants of the component that created it
 
 ### Fixed
 

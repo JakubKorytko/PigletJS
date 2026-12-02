@@ -65,6 +65,9 @@ class Herd {
   /** @type {HerdInterfaceMembers['__proxyCache']['Type']} */
   __proxyCache = new WeakMap();
 
+  /** Passed to `stateChange` so the re-render reason names the kind of shared state. */
+  updateOrigin = true;
+
   /** @type {HerdInterfaceMembers['shallow']['Type']} */
   shallow;
 
@@ -129,12 +132,12 @@ class Herd {
     const componentKey = componentInstance.__componentKey;
     const stateChange = componentInstance.stateChange.bind(componentInstance);
 
-    const observerKey = `${componentKey}${key}`;
+    const observerKey = `${componentKey}:${key}`;
     if (this.observers.has(observerKey) || !key) return;
 
     const callback = {
       stateChange: (value, prevValue) => {
-        stateChange(value, key, prevValue, true);
+        stateChange(value, key, prevValue, this.updateOrigin);
       },
     };
 
@@ -160,6 +163,11 @@ class Herd {
 
     addObserver(callback);
     this.observers.set(observerKey, () => removeObserver(callback));
+
+    // The component drops this observer when it unmounts
+    componentInstance.__observers?.set(`${this.__componentKey}.${key}`, () =>
+      this.unobserve(componentInstance, key),
+    );
   }
 
   /**
@@ -168,7 +176,7 @@ class Herd {
    */
   unobserve(componentInstance, property) {
     const { __componentKey: componentKey } = componentInstance;
-    const observerKey = `${componentKey}${property}`;
+    const observerKey = `${componentKey}:${property}`;
 
     const remover = this.observers.get(observerKey);
     if (remover) {

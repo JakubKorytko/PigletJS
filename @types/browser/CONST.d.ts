@@ -89,6 +89,7 @@ interface Constants {
     parentUpdate: Reason;
     onMount: Reason;
     herdUpdate: (changes: AttributeChange[]) => Reason;
+    litterUpdate: (changes: AttributeChange[]) => Reason;
     stateChange: (changes: AttributeChange[]) => Reason;
     fragmentInjected: Reason;
     WSReload: Reason;

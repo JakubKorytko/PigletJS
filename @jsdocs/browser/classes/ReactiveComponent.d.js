@@ -212,7 +212,7 @@ class BaseReactiveComponentInterface {
    * @param {T} value - The new value of the state
    * @param {string} property - The property that changed
    * @param {T} prevValue - The previous value of the state
-   * @param {boolean} [isCalledByHerd=false] - Whether the change was called by Herd
+   * @param {boolean|"litter"} [isCalledByHerd=false] - Whether the change was called by Herd (`true`) or by a Litter (`"litter"`)
    * @returns {void}
    */
   stateChange(value, property, prevValue, isCalledByHerd) {}

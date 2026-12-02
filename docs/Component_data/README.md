@@ -11,3 +11,5 @@ Click on the links below to learn more about each type of data and hot is is use
 - [Nested state](Component_data/Nested_state)
 - [Ref](Component_data/Ref)
 - [Before & after update](Component_data/Before_and_after_update)
+- [Herd](Component_data/Herd)
+- [Litter](Component_data/Litter)

@@ -193,6 +193,8 @@ const debounceTimers = {};
 
 /** @type {SendToExtension} */
 const sendToExtension = (requestType, root) => {
+  if (root.__componentName === "Litter") root = root.originalRoot;
+
   if (root.__componentName === "Herd") {
     root.config = root.originalRoot.config;
     root.extension = root.originalRoot.extension;

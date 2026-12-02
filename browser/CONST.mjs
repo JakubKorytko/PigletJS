@@ -124,6 +124,10 @@ const CONST = {
       name: "herdUpdate",
       data: changes,
     }),
+    litterUpdate: (changes) => ({
+      name: "litterUpdate",
+      data: changes,
+    }),
     stateChange: (changes) => ({
       name: "stateChange",
       data: changes,

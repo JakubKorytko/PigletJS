@@ -31,6 +31,8 @@ const parserValuesRef = {
     "$$P",
     "$H",
     "$$H",
+    "$L",
+    "$$L",
     "$this",
     "$document",
     "out",

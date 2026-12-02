@@ -11,6 +11,7 @@ import {
 } from "@Piglet/browser/helpers";
 import ReactiveComponent from "@Piglet/browser/classes/ReactiveComponent";
 import ReactiveDummyComponent from "@Piglet/browser/classes/ReactiveDummyComponent";
+import { createLitterProxy } from "@Piglet/browser/classes/Litter";
 import CONST from "@Piglet/browser/CONST";
 
 /**
@@ -331,6 +332,8 @@ const generateComponentData = function (hostElement) {
       $types: hostElement.root.types,
       $H: hostElement.root.herd.shallow(hostElement),
       $$H: hostElement.root.herd.deep(hostElement),
+      $L: createLitterProxy(false, hostElement),
+      $$L: createLitterProxy(true, hostElement),
     },
     callbacks: {
       $onBeforeUpdate: (callback) => {

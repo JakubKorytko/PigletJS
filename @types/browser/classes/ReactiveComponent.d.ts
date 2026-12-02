@@ -126,7 +126,7 @@ declare class ReactiveComponent extends HTMLElement {
     value: T,
     property: string,
     prevValue: T,
-    isCalledByHerd?: boolean,
+    isCalledByHerd?: boolean | "litter",
   ): void;
 
   /** Dynamically load the component script (can be overridden) */
