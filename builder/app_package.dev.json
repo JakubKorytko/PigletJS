@@ -1,0 +1,15 @@
+{
+  "name": "my-piglet-app",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node pig.mjs",
+    "start": "node pig.mjs --prod",
+    "build": "node pig.mjs build"
+  },
+  "web-types": "./web-types.json",
+  "engines": {
+    "node": ">=20.11"
+  }
+}

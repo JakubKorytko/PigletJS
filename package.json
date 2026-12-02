@@ -1,7 +1,30 @@
 {
-  "name": "piglet",
+  "name": "pigletjs",
   "version": "0.0.1",
   "description": "A lightweight, reactive, and component-based framework for building web applications.",
+  "bin": {
+    "pigletjs": "bin/pigletjs.mjs"
+  },
+  "files": [
+    "bin",
+    "browser",
+    "builder",
+    "controllers",
+    "extension",
+    "libs",
+    "misc",
+    "parser",
+    "templates",
+    "utils",
+    "watcher",
+    "@jsdocs",
+    "@types",
+    "pig.mjs",
+    "setup.mjs",
+    "web-types.json",
+    "README.md",
+    "LICENSE"
+  ],
   "author": "Jakub Korytko",
   "license": "MIT",
   "repository": {
@@ -26,5 +49,8 @@
   "engines": {
     "node": ">=20.11"
   },
-  "type": "module"
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  }
 }

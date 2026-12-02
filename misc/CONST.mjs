@@ -240,8 +240,10 @@ export default {
       ".git",
       ".idea",
       "@types",
+      "bin",
       "docs",
       "extension",
+      "ide",
       "templates",
     ]),
     files: new Set([
@@ -363,8 +365,11 @@ export default {
   wizardFilesToCopy: {
     built: [
       { src: "pig.mjs" },
-      { src: ".gitignore" },
-      { src: "package.json" },
+      { src: path.join("builder", "app_gitignore"), target: ".gitignore" },
+      {
+        src: path.join("builder", "app_package.json"),
+        target: "package.json",
+      },
       {
         src: path.join("builder", "app_jsconfig.json"),
         target: "jsconfig.json",
@@ -372,8 +377,11 @@ export default {
     ],
     source: [
       { src: "README.md" },
-      { src: ".gitignore" },
-      { src: "package.json" },
+      { src: path.join("builder", "app_gitignore"), target: ".gitignore" },
+      {
+        src: path.join("builder", "app_package.dev.json"),
+        target: "package.json",
+      },
       { src: "pig.mjs" },
       {
         src: path.join("builder", "app_jsconfig.json"),

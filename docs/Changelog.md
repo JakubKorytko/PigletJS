@@ -25,11 +25,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In production the server compresses text files with Brotli or gzip and answers 304 when a file did not change
 - In production the framework files are loaded with a version in the URL and cached for a year
 - In production PORT and HOST come from the environment, the server shuts down on SIGTERM and SIGINT, and responses carry security headers
+- The package is prepared for npm as `pigletjs` (`npx pigletjs`, `npx pigletjs --source`), not published yet
+- New apps get their own `package.json` and a `.gitignore` that does not hide `src`
 
 ### Changed
 
 - Production docs list the one regex case the minifier misses and say that q=0 encodings are skipped
 - Plans lists only what is left of the production build, and Getting started no longer says there is no production build
+- The example app images are reduced to 256 colors and unused Font Awesome files are removed, the npm package shrinks from 7.3 MB to 1.1 MB
 
 ### Fixed
 
