@@ -1,10 +1,8 @@
 {
   "name": "PigletJS Devtools",
-  "version": "0.1",
-  "description": "Piglet debugging tools",
+  "version": "0.1.0",
+  "description": "Inspect the component tree and live state of PigletJS apps in a DevTools panel.",
   "manifest_version": 3,
-  "host_permissions": ["*://*/*"],
-  "permissions": ["tabs", "activeTab", "debugger"],
   "background": {
     "service_worker": "src/background.js"
   },
@@ -18,12 +16,20 @@
   },
   "content_scripts": [
     {
-      "matches": ["*://*/*"],
-      "js": ["src/content.js"]
+      "matches": [
+        "*://*/*"
+      ],
+      "js": [
+        "src/content.js"
+      ]
     },
     {
-      "matches": ["*://*/*"],
-      "js": ["src/injected.js"],
+      "matches": [
+        "*://*/*"
+      ],
+      "js": [
+        "src/injected.js"
+      ],
       "world": "MAIN"
     }
   ],

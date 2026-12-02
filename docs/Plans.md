@@ -18,6 +18,10 @@ The production mode, the build command, minification, compression, caching and t
 3. **Minifying `Pig.html`, `public` and `src/modules`.** The build leaves them as they are.
 4. **Content Security Policy.** The server sets no CSP header.
 
+### Litter in the browser extension :id=extension-litter
+
+The [browser extension](Browser_extension) shows component state and Herd, but not Litter (`$L`). The plan is to read the `__litter` of the components in the tree and show it in the State tab, with editing.
+
 ### IDE support :id=ide
 
 PigletJS ships `web-types.json`, which gives component autocompletion in IDEs that read web-types. There is no dedicated IDE plugin yet, so linting, error checking, and

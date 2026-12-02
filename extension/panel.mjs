@@ -40,24 +40,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // The first data renders both panels and removes their loaders, so a loader left after 6s means no data came
   setTimeout(() => {
-    const loader = document.querySelector(".loader");
+    const loaders = document.querySelectorAll(".loader");
     const warning = document.querySelector("#warning");
+    if (loaders.length === 0) return;
 
-    if (
-      loader &&
-      loader instanceof HTMLElement &&
-      loader.offsetParent !== null
-    ) {
-      document.querySelectorAll(".loader").forEach((el) => {
-        if (el instanceof HTMLElement) {
-          el.style.display = "none";
-        }
-      });
+    loaders.forEach((el) => {
+      if (el instanceof HTMLElement) el.style.display = "none";
+    });
 
-      if (warning && warning instanceof HTMLElement) {
-        warning.style.display = "block";
-      }
+    if (warning && warning instanceof HTMLElement) {
+      warning.style.display = "block";
     }
   }, 6000);
 });

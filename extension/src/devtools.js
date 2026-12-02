@@ -5,7 +5,7 @@ const chromeExtension = globalThis.chrome;
 
 chromeExtension.devtools.panels.create(
   "🐷 PigletJS",
-  "assets/icon.png",
+  "assets/icon_16.png",
   "panel.html",
   function () {
     console.log("Components panel created.");

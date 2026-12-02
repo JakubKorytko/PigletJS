@@ -11,7 +11,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Better server status view
 - Customizable NotFound page
-- NPM & Chrome web store
 - A directory named after a component can hold `index.pig.html`, `index.pig.mjs`, and `index.pig.css`
 - `resolvePath` in component scripts turns `@/` paths into server URLs
 - NavLink can be reached with Tab, followed with Enter or Space, and marks the current page with aria-current
@@ -27,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In production PORT and HOST come from the environment, the server shuts down on SIGTERM and SIGINT, and responses carry security headers
 - The package is prepared for npm as `pigletjs` (`npx pigletjs`, `npx pigletjs --source`), not published yet
 - New apps get their own `package.json` and a `.gitignore` that does not hide `src`
+- The browser extension is prepared for the Chrome Web Store and Firefox Add-ons, with a build script for both zips, not submitted yet
 
 ### Changed
 

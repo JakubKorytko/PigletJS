@@ -86,6 +86,7 @@
 - [Plans](Plans#top)
 
   - [Fragment mode from .pass()](Plans#fragment-pass)
+  - [Litter in the extension](Plans#extension-litter)
   - [IDE support](Plans#ide)
   - [NPM package](Plans#npm)
   - [Chrome Web Store](Plans#chrome-web-store)
