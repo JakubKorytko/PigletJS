@@ -32,4 +32,7 @@ The command exits with code `1` and writes no manifest when any file fails to co
 
 `node pig.mjs --prod` loads the build when `build/manifest.json` exists, and compiles nothing on start. Without a build it compiles the components on start, like development mode does, and prints a note.
 
-The build does not copy `Pig.html`, the `public` directory or `src/modules`. The server reads them from your project.
+The build also minifies what it compiled: the component scripts, the `<style>` blocks of the components and layouts, and `paths.json`.
+The minifier removes comments and extra whitespace. It never touches the inside of strings, template literals and regex literals, and it keeps line breaks so code that relies on automatic semicolons still works.
+
+The build does not copy `Pig.html`, the `public` directory or `src/modules`, and it does not minify them. The server reads them from your project as they are.

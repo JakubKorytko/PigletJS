@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Production mode (`node pig.mjs --prod` or `NODE_ENV=production`) runs the server in one process, without the watcher, hot reload, its live reload WebSocket, debug tools and server status view, and prints one line when it is ready
 - `node pig.mjs` is the one entry for both modes and starts development mode, `node PigletJS/setup.mjs --source` keeps the framework source in `PigletJS/` instead of the minified copy, and `start.mjs` is gone
 - `node pig.mjs build` compiles the app into `build` ahead of time and fails with exit code 1 on errors, the production server then compiles nothing on start
+- The build minifies the compiled scripts, the style blocks of components and layouts, and paths.json
 
 ### Fixed
 
