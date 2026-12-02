@@ -18,8 +18,8 @@ function resolvePath(inputPath) {
     const aliasPath = modifiedPath.replace("@/", "");
 
     if (
-      !Object.keys(CONST.directories).some((alias) =>
-        aliasPath.startsWith(alias),
+      !Object.keys(CONST.directories).some(
+        (alias) => aliasPath.startsWith(`${alias}/`) || aliasPath === alias,
       )
     ) {
       return path.resolve(CONST.directories["@"], aliasPath);
@@ -68,4 +68,19 @@ const isInsideDir = (baseDir, filePath) => {
   );
 };
 
-export { resolvePath, getRootDirFromArgv, isInsideDir };
+/**
+ * Returns the path part of a request url with the percent escapes decoded, or null when it is malformed.
+ *
+ * @param {string} url - The url of a request.
+ * @returns {string|null}
+ */
+const decodeUrlPath = (url) => {
+  try {
+    const decoded = decodeURIComponent(url.split("?")[0]);
+    return decoded.includes("\u0000") ? null : decoded;
+  } catch {
+    return null;
+  }
+};
+
+export { resolvePath, getRootDirFromArgv, isInsideDir, decodeUrlPath };

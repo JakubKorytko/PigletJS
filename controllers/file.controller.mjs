@@ -1,4 +1,4 @@
-import { resolvePath, isInsideDir } from "@Piglet/utils/paths";
+import { resolvePath, isInsideDir, decodeUrlPath } from "@Piglet/utils/paths";
 import path from "path";
 import CONST from "@Piglet/misc/CONST";
 import fs from "fs";
@@ -12,9 +12,10 @@ export default (req, res) => {
     notFound(res, req.url);
     return;
   }
-  const filePath = resolvePath(`@${req.url.split("?")[0]}`);
+  const urlPath = decodeUrlPath(req.url);
+  const filePath = urlPath && resolvePath(`@${urlPath}`);
 
-  if (!isInsideDir(resolvePath("@/public"), filePath)) {
+  if (!filePath || !isInsideDir(resolvePath("@/public"), filePath)) {
     // noinspection JSIgnoredPromiseFromCall
     notFound(res, req.url);
     return;

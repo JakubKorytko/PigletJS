@@ -106,6 +106,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The package and the editor plugins describe the framework elements only, the root web-types.json that listed the example app components is gone
 - A failed hosts step ends the setup with an error, and the setup with `--source` tells when PigletJS/ is older than the package
 - Component styles keep the case of declaration values such as url(Img/Logo.png) and font-family names
+- Files in public/ and modules with spaces or non-ASCII characters in their names are served, and an alias like @/publicity is no longer read as @/public
 
 ## 0.0.1 (2025-06-09)
 
