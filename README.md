@@ -6,6 +6,17 @@
 
 # [Official documentation](https://jakubkorytko.github.io/PigletJS)
 
+## Quick start
+
+You need Node.js 20.11 or newer. In an empty project directory:
+
+```bash
+npx pigletjs
+node pig.mjs
+```
+
+`node pig.mjs` runs the app in development mode, `node pig.mjs --prod` in production mode. `npx pigletjs --yes` skips the questions and `npx pigletjs --source` keeps the framework source in `PigletJS/` instead of a minified copy, see [Getting started](https://jakubkorytko.github.io/PigletJS/#/Getting_started) for all the options.
+
 ## Why PigletJS?
 
 It is important to understand why PigletJS was created and what problems it solves but also when it is not the best choice for your project.

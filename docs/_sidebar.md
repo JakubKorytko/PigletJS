@@ -16,8 +16,7 @@
 
   - [src](Structure#web)
 
-    - [pages](Structure#components)
-    - [components](Structure#pages-components)
+    - [pages and components](Structure#pages-components)
     - [modules](Structure#modules)
     - [public](Structure#public)
     - [layouts](Structure#layouts)
