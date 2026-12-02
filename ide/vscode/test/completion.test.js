@@ -1,0 +1,117 @@
+"use strict";
+
+// Headless check: runs extension.js against a stub vscode module and exercises both providers.
+const Module = require("module");
+const assert = require("assert");
+const path = require("path");
+
+class Position {
+  constructor(line, character) { this.line = line; this.character = character; }
+  translate(dl, dc) { return new Position(this.line + dl, this.character + dc); }
+}
+class Range { constructor(start, end) { this.start = start; this.end = end; } }
+class CompletionItem { constructor(label, kind) { this.label = label; this.kind = kind; } }
+class SnippetString { constructor(value) { this.value = value; } }
+class MarkdownString { constructor(value) { this.value = value; } }
+class Hover { constructor(contents, range) { this.contents = contents; this.range = range; } }
+
+const providers = {};
+const stub = {
+  Position, Range, CompletionItem, SnippetString, MarkdownString, Hover,
+  CompletionItemKind: { Class: 1, Property: 2, Keyword: 3, Variable: 4 },
+  workspace: {},
+  languages: {
+    registerCompletionItemProvider: (lang, p) => { providers.completion = p; providers.lang = lang; return { dispose() {} }; },
+    registerHoverProvider: (lang, p) => { providers.hover = p; return { dispose() {} }; },
+  },
+};
+
+const origLoad = Module._load;
+Module._load = function (request, ...rest) {
+  return request === "vscode" ? stub : origLoad.call(this, request, ...rest);
+};
+
+function makeDoc(text) {
+  const lines = text.split("\n");
+  const offsetAt = (p) => lines.slice(0, p.line).reduce((n, l) => n + l.length + 1, 0) + p.character;
+  return {
+    getText: (r) => (r ? text.slice(offsetAt(r.start), offsetAt(r.end)) : text),
+    lineAt: (n) => ({ text: lines[typeof n === "number" ? n : n.line] }),
+    getWordRangeAtPosition(p, re) {
+      const line = lines[p.line];
+      const g = new RegExp(re.source, "g");
+      let m;
+      while ((m = g.exec(line)) !== null) {
+        if (p.character >= m.index && p.character <= m.index + m[0].length) {
+          return new Range(new Position(p.line, m.index), new Position(p.line, m.index + m[0].length));
+        }
+        if (m[0].length === 0) g.lastIndex++;
+      }
+      return undefined;
+    },
+  };
+}
+
+// "|" marks the cursor.
+function at(text) {
+  const idx = text.indexOf("|");
+  const clean = text.replace("|", "");
+  const before = clean.slice(0, idx).split("\n");
+  return [makeDoc(clean), new Position(before.length - 1, before[before.length - 1].length)];
+}
+
+const ext = require(path.join(__dirname, ".."));
+ext.activate({ subscriptions: [] });
+assert.strictEqual(providers.lang, "pig-html");
+
+const labels = (items) => items.map((i) => i.label);
+
+// Tag names after "<"
+let items = providers.completion.provideCompletionItems(...at("<content>\n  <|\n</content>"));
+assert(labels(items).includes("RenderIf") && labels(items).includes("NavLink") && labels(items).includes("div"));
+assert.strictEqual(items.find((i) => i.label === "NavLink").range.start.character, 3);
+
+// Partial tag name
+items = providers.completion.provideCompletionItems(...at("<content><Nav|"));
+assert(labels(items).includes("NavLink"));
+
+// Attributes of a known component
+items = providers.completion.provideCompletionItems(...at("<content>\n<NavLink |"));
+assert.deepStrictEqual(labels(items), ["to"]);
+assert.strictEqual(items[0].insertText.value, 'to="$1"');
+assert(items[0].detail.includes("required"));
+
+// Already present attribute is not offered again
+items = providers.completion.provideCompletionItems(...at('<RenderIf condition="x" |'));
+assert(!labels(items).includes("condition"));
+
+// Inside an attribute value: nothing
+items = providers.completion.provideCompletionItems(...at('<NavLink to="/a|'));
+assert.deepStrictEqual(items, []);
+
+// Inside script: no tag completion, helpers after "$"
+items = providers.completion.provideCompletionItems(...at("<script>\n  if (a <| b) {}\n</script>"));
+assert.deepStrictEqual(items, []);
+items = providers.completion.provideCompletionItems(...at("<script>\n  $|\n</script>"));
+assert(labels(items).includes("$P") && labels(items).includes("$element"));
+
+// After </script>, tags work again
+items = providers.completion.provideCompletionItems(...at("<script>let a;</script>\n<|"));
+assert(labels(items).includes("RenderIf"));
+
+// Hover on tag, attribute and helper
+let hover = providers.hover.provideHover(...at("<content><RenderI|f condition=\"x\" />"));
+assert(hover && hover.contents.value.includes("Conditional rendering"));
+hover = providers.hover.provideHover(...at("<NavLink t|o=\"/\" />"));
+assert(hover && hover.contents.value.includes("URL to navigate"));
+hover = providers.hover.provideHover(...at("<script>\n  $P.x = $$(0); $elem|ent('a');\n</script>"));
+assert(hover && hover.contents.value.includes("selects one element"));
+
+// Workspace component name resolution
+const { componentNameFromPath } = ext._internal;
+assert.strictEqual(componentNameFromPath("/x/ClickCounter/ClickCounter.pig.html"), "ClickCounter");
+assert.strictEqual(componentNameFromPath("/x/Navbar/index.pig.html"), "Navbar");
+assert.strictEqual(componentNameFromPath("/x/App.pig.html"), null);
+assert.strictEqual(componentNameFromPath("/x/Layout.pig.html"), null);
+
+console.log("completion/hover tests passed");

@@ -1,0 +1,86 @@
+{
+  "name": "pigletjs",
+  "displayName": "PigletJS",
+  "description": "Syntax highlighting, snippets, completion and hover for PigletJS components.",
+  "version": "0.0.2",
+  "publisher": "jakubkorytko",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Other"
+  ],
+  "keywords": [
+    "pigletjs",
+    "piglet",
+    "pig.html",
+    "web components"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JakubKorytko/PigletJS.git"
+  },
+  "homepage": "https://github.com/JakubKorytko/PigletJS",
+  "bugs": {
+    "url": "https://github.com/JakubKorytko/PigletJS/issues"
+  },
+  "main": "./extension.js",
+  "scripts": {
+    "sync": "node sync-web-types.mjs",
+    "vscode:prepublish": "node sync-web-types.mjs"
+  },
+  "activationEvents": [
+    "onLanguage:pig-html"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "pig-html",
+        "aliases": [
+          "Piglet HTML",
+          "pig-html"
+        ],
+        "extensions": [
+          ".pig.html"
+        ],
+        "filenamePatterns": [
+          "*.pig.html"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./images/icon.png",
+          "dark": "./images/icon.png"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "pig-html",
+        "scopeName": "text.html.pig",
+        "path": "./syntaxes/pig-html.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.javascript": "javascript",
+          "meta.embedded.block.css": "css",
+          "meta.embedded.block.json": "json",
+          "meta.embedded.expression.javascript": "javascript"
+        }
+      }
+    ],
+    "snippets": [
+      {
+        "language": "pig-html",
+        "path": "./snippets/pig-html.json"
+      }
+    ],
+    "configurationDefaults": {
+      "files.associations": {
+        "*.pig.mjs": "javascript",
+        "*.pig.css": "css"
+      }
+    }
+  }
+}

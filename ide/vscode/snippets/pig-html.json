@@ -1,0 +1,199 @@
+{
+  "Piglet component": {
+    "prefix": ["pig-component", "pigc"],
+    "body": [
+      "<content>",
+      "\t$1",
+      "</content>",
+      "",
+      "<script>",
+      "\t$2",
+      "</script>",
+      "",
+      "<style>",
+      "\t$3",
+      "</style>"
+    ],
+    "description": "Component skeleton with content, script and style"
+  },
+  "Piglet content only": {
+    "prefix": "pig-content",
+    "body": ["<content>", "\t$0", "</content>"],
+    "description": "Content section"
+  },
+  "Piglet script": {
+    "prefix": "pig-script",
+    "body": ["<script>", "\t$0", "</script>"],
+    "description": "Component script section"
+  },
+  "Piglet style": {
+    "prefix": "pig-style",
+    "body": ["<style>", "\t$0", "</style>"],
+    "description": "Component style section"
+  },
+  "Piglet metadata": {
+    "prefix": "pig-meta",
+    "body": [
+      "<script type=\"application/json\">",
+      "\t{",
+      "\t\t\"name\": \"${1:MyComponent}\",",
+      "\t\t\"description\": \"${2:Description}\",",
+      "\t\t\"attributes\": [",
+      "\t\t\t{",
+      "\t\t\t\t\"name\": \"${3:attribute}\",",
+      "\t\t\t\t\"type\": \"${4:string}\",",
+      "\t\t\t\t\"description\": \"${5:Description}\"",
+      "\t\t\t}",
+      "\t\t]",
+      "\t}",
+      "</script>"
+    ],
+    "description": "Web-types metadata for IDE completion"
+  },
+  "Piglet layout": {
+    "prefix": "pig-layout",
+    "body": ["<content>", "\t$1", "\t<AppContent />", "</content>", "", "<style>", "\t$0", "</style>"],
+    "description": "Layout.pig.html skeleton"
+  },
+  "Piglet routes": {
+    "prefix": "pig-routes",
+    "body": ["<routes>", "\t<route value=\"${1:/}\">", "\t\t<${2:HomePage} />", "\t</route>", "</routes>"],
+    "description": "App.pig.html routing table"
+  },
+  "Piglet route": {
+    "prefix": "pig-route",
+    "body": ["<route value=\"${1:/path}\">", "\t<${2:PageName} />", "</route>"],
+    "description": "Single route entry"
+  },
+  "Piglet RenderIf": {
+    "prefix": "pig-renderif",
+    "body": ["<RenderIf condition=\"${1:\\$state}\">", "\t$0", "</RenderIf>"],
+    "description": "Conditional rendering"
+  },
+  "Piglet NavLink": {
+    "prefix": "pig-navlink",
+    "body": "<NavLink to=\"${1:/}\">${2:Home}</NavLink>",
+    "description": "Navigation link"
+  },
+  "Piglet KinderGarten": {
+    "prefix": "pig-kindergarten",
+    "body": "<KinderGarten />",
+    "description": "Slot where children of the component are rendered"
+  },
+  "Piglet async script": {
+    "prefix": "pig-async",
+    "body": "\"use async\";",
+    "description": "Make the render function asynchronous"
+  },
+  "Piglet state ($P)": {
+    "prefix": ["pig-state", "pigp"],
+    "body": "\\$P.${1:name} = \\$\\$(${2:0});",
+    "description": "Reactive state with initial value"
+  },
+  "Piglet ref ($B)": {
+    "prefix": ["pig-ref", "pigb"],
+    "body": "\\$B.${1:name} = \\$\\$(${2:value});",
+    "description": "By-reference variable with initial value"
+  },
+  "Piglet first render flag": {
+    "prefix": "pig-firstrender",
+    "body": [
+      "\\$B.firstRender = \\$\\$(true);",
+      "",
+      "if (\\$B.firstRender) {",
+      "\t$0",
+      "\t\\$B.firstRender = false;",
+      "}"
+    ],
+    "description": "Run code only on the first render"
+  },
+  "Piglet herd ($H)": {
+    "prefix": ["pig-herd", "pigh"],
+    "body": "\\$H.${1:name} = \\$\\$(${2:value});",
+    "description": "Herd value that survives leaving the page"
+  },
+  "Piglet litter ($L)": {
+    "prefix": ["pig-litter", "pigl"],
+    "body": "\\$L.${1:name} = \\$\\$(${2:value});",
+    "description": "Litter value shared with descendants"
+  },
+  "Piglet attrs": {
+    "prefix": "pig-attrs",
+    "body": "const { ${1:name} } = \\$attrs;",
+    "description": "Read attributes passed to the component"
+  },
+  "Piglet pass attributes": {
+    "prefix": "pig-pass",
+    "body": ["\\$element(\"${1:selector}\").pass({", "\t${2:attribute}: ${3:value},", "});"],
+    "description": "Pass attributes to a child element"
+  },
+  "Piglet element": {
+    "prefix": "pig-element",
+    "body": "const ${1:el} = \\$element(\"${2:selector}\");",
+    "description": "Select an element in the component"
+  },
+  "Piglet elements": {
+    "prefix": "pig-elements",
+    "body": "const ${1:els} = \\$elements(\"${2:selector}\");",
+    "description": "Select multiple elements in the component"
+  },
+  "Piglet event listener": {
+    "prefix": ["pig-on", "pig-event"],
+    "body": ["\\$element(\"${1:selector}\").on(\"${2:click}\", (${3:event}) => {", "\t$0", "});"],
+    "description": "Add a tracked event listener"
+  },
+  "Piglet clear listeners": {
+    "prefix": "pig-clearlisteners",
+    "body": "\\$element(\"${1:selector}\").clearListeners();",
+    "description": "Remove all listeners added with .on()"
+  },
+  "Piglet onBeforeUpdate": {
+    "prefix": "pig-onbeforeupdate",
+    "body": ["\\$onBeforeUpdate(() => {", "\t$0", "});"],
+    "description": "Callback before the next script run (return false to skip it)"
+  },
+  "Piglet onAfterUpdate": {
+    "prefix": "pig-onafterupdate",
+    "body": ["\\$onAfterUpdate(() => {", "\t$0", "});"],
+    "description": "Callback right after the current script run"
+  },
+  "Piglet reason check": {
+    "prefix": "pig-reason",
+    "body": ["if (\\$reason.name === \"${1|Component rendered,stateChange,herdUpdate,litterUpdate,Attributes changed,WS Reload|}\") {", "\t$0", "}"],
+    "description": "Branch on why the script is running"
+  },
+  "Piglet navigate": {
+    "prefix": "pig-navigate",
+    "body": "\\$navigate(\"${1:/path}\");",
+    "description": "Navigate to another page"
+  },
+  "Piglet navigate with condition": {
+    "prefix": "pig-navigate-if",
+    "body": ["\\$navigate(\"${1:/admin}\", {", "\tcondition: ${2:isAllowed},", "\tfallback: \"${3:/login}\",", "});"],
+    "description": "Navigate with a fallback"
+  },
+  "Piglet api call": {
+    "prefix": "pig-api",
+    "body": "const ${1:data} = await \\$api(\"${2:/endpoint}\", { method: \"${3:GET}\" }, \"${4|json,text,blob,arrayBuffer,formData,raw|}\");",
+    "description": "Call a server/api endpoint"
+  },
+  "Piglet create element": {
+    "prefix": "pig-create",
+    "body": "const ${1:el} = \\$`<${2:CustomElement} \\${{ ${3:attribute}: ${4:value} }} />`;",
+    "description": "Create a component element with non-string attributes"
+  },
+  "Piglet module import": {
+    "prefix": "pig-import",
+    "body": "import { ${2:name} } from \"/modules/${1:module}.pig\";",
+    "description": "Import a module from src/modules"
+  },
+  "Piglet route event": {
+    "prefix": "pig-routeevent",
+    "body": [
+      "window.addEventListener(\"${1|piglet:beforeRouteChange,piglet:routeChanged,piglet:canceledByMiddleware|}\", (event) => {",
+      "\tconsole.log(event.detail.route);",
+      "});"
+    ],
+    "description": "Listen for a Piglet route event"
+  }
+}

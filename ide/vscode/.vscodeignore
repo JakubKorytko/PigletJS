@@ -1,0 +1,6 @@
+.vscode/**
+test/**
+sync-web-types.mjs
+.gitignore
+**/*.vsix
+**/*.map

@@ -1,0 +1,343 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Piglet HTML",
+  "scopeName": "text.html.pig",
+  "fileTypes": [
+    "pig.html"
+  ],
+  "patterns": [
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#script-json"
+    },
+    {
+      "include": "#script-js"
+    },
+    {
+      "include": "#style"
+    },
+    {
+      "include": "#piglet-close-tag"
+    },
+    {
+      "include": "#piglet-open-tag"
+    },
+    {
+      "include": "#piglet-interpolation"
+    },
+    {
+      "include": "text.html.basic"
+    }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.block.html",
+      "begin": "<!--",
+      "end": "-->",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.comment.html"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.comment.html"
+        }
+      }
+    },
+    "script-json": {
+      "begin": "(<)(script)\\b(?=[^>]*\\btype\\s*=\\s*[\"']?application/(?:ld\\+)?json)((?:[^>\"']|\"[^\"]*\"|'[^']*')*)(>)",
+      "end": "(</)(script)\\s*(>)",
+      "name": "meta.tag.metadata.script.html",
+      "contentName": "meta.embedded.block.json",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.html"
+        },
+        "2": {
+          "name": "entity.name.tag.html"
+        },
+        "3": {
+          "patterns": [
+            {
+              "include": "#piglet-tag-attributes"
+            }
+          ]
+        },
+        "4": {
+          "name": "punctuation.definition.tag.end.html"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.html"
+        },
+        "2": {
+          "name": "entity.name.tag.html"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.end.html"
+        }
+      },
+      "patterns": [
+        {
+          "include": "source.json"
+        }
+      ]
+    },
+    "script-js": {
+      "begin": "(<)(script)\\b((?:[^>\"']|\"[^\"]*\"|'[^']*')*)(>)",
+      "end": "(</)(script)\\s*(>)",
+      "name": "meta.tag.script.html",
+      "contentName": "meta.embedded.block.javascript",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.html"
+        },
+        "2": {
+          "name": "entity.name.tag.html"
+        },
+        "3": {
+          "patterns": [
+            {
+              "include": "#piglet-tag-attributes"
+            }
+          ]
+        },
+        "4": {
+          "name": "punctuation.definition.tag.end.html"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.html"
+        },
+        "2": {
+          "name": "entity.name.tag.html"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.end.html"
+        }
+      },
+      "patterns": [
+        {
+          "include": "source.js"
+        }
+      ]
+    },
+    "style": {
+      "begin": "(<)(style)\\b((?:[^>\"']|\"[^\"]*\"|'[^']*')*)(>)",
+      "end": "(</)(style)\\s*(>)",
+      "name": "meta.tag.style.html",
+      "contentName": "meta.embedded.block.css",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.html"
+        },
+        "2": {
+          "name": "entity.name.tag.html"
+        },
+        "3": {
+          "patterns": [
+            {
+              "include": "#piglet-tag-attributes"
+            }
+          ]
+        },
+        "4": {
+          "name": "punctuation.definition.tag.end.html"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.html"
+        },
+        "2": {
+          "name": "entity.name.tag.html"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.end.html"
+        }
+      },
+      "patterns": [
+        {
+          "include": "source.css"
+        }
+      ]
+    },
+    "piglet-close-tag": {
+      "match": "(</)(content|routes|route|[A-Z][A-Za-z0-9_.]*)(\\s*)(>)",
+      "name": "meta.tag.piglet.component.html",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.html"
+        },
+        "2": {
+          "name": "entity.name.tag.piglet.component.html support.class.component.html"
+        },
+        "4": {
+          "name": "punctuation.definition.tag.end.html"
+        }
+      }
+    },
+    "piglet-open-tag": {
+      "begin": "(<)(content|routes|route|[A-Z][A-Za-z0-9_.]*)(?=[\\s/>]|$)",
+      "end": "/?>",
+      "name": "meta.tag.piglet.component.html",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.html"
+        },
+        "2": {
+          "name": "entity.name.tag.piglet.component.html support.class.component.html"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.tag.end.html"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#piglet-tag-attributes"
+        }
+      ]
+    },
+    "piglet-attr-string-double": {
+      "begin": "\"",
+      "end": "\"",
+      "name": "string.quoted.double.html",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.html"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.html"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#piglet-expression"
+        }
+      ]
+    },
+    "piglet-attr-string-single": {
+      "begin": "'",
+      "end": "'",
+      "name": "string.quoted.single.html",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.html"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.html"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#piglet-expression"
+        }
+      ]
+    },
+    "piglet-expression": {
+      "patterns": [
+        {
+          "include": "#piglet-interpolation"
+        },
+        {
+          "match": "(?<![\\w$])H\\$[A-Za-z_][\\w]*(?:\\.[A-Za-z_$][\\w$]*)*",
+          "name": "variable.other.herd.piglet"
+        },
+        {
+          "match": "(?<![\\w$])\\$attrs(?:\\.[A-Za-z_$][\\w$]*)*",
+          "name": "variable.language.attrs.piglet"
+        },
+        {
+          "match": "(?<![\\w$])\\$[A-Za-z_][\\w]*(?:\\.[A-Za-z_$][\\w$]*)*",
+          "name": "variable.other.state.piglet"
+        }
+      ]
+    },
+    "piglet-interpolation": {
+      "begin": "\\$\\{",
+      "end": "\\}",
+      "name": "meta.embedded.expression.javascript",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.begin.piglet"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.end.piglet"
+        }
+      },
+      "patterns": [
+        {
+          "include": "source.js"
+        }
+      ]
+    },
+    "piglet-js": {
+      "patterns": [
+        {
+          "match": "^\\s*([\"'])use async\\1",
+          "name": "keyword.control.directive.piglet"
+        },
+        {
+          "match": "(?<![\\w$])\\$\\$?[PBHL](?![\\w$])",
+          "name": "variable.language.state.piglet"
+        },
+        {
+          "match": "(?<![\\w$])\\$\\$(?![\\w$])",
+          "name": "support.function.initial-value.piglet"
+        },
+        {
+          "match": "(?<![\\w$])\\$(?=\\s*`)",
+          "name": "support.function.template.piglet"
+        },
+        {
+          "match": "(?<![\\w$.])\\$(?:onBeforeUpdate|onAfterUpdate|element|elements|navigate|api|create)(?![\\w$])",
+          "name": "support.function.piglet"
+        },
+        {
+          "match": "(?<![\\w$.])(?:\\$(?:attrs|reason|this|document|types)|resolvePath)(?![\\w$])",
+          "name": "variable.language.piglet"
+        }
+      ]
+    },
+    "piglet-tag-attributes": {
+      "patterns": [
+        {
+          "match": "=",
+          "name": "punctuation.separator.key-value.html"
+        },
+        {
+          "include": "#piglet-attr-string-double"
+        },
+        {
+          "include": "#piglet-attr-string-single"
+        },
+        {
+          "match": "[^\\s\"'<>/=]+",
+          "name": "entity.other.attribute-name.html"
+        }
+      ]
+    }
+  },
+  "injections": {
+    "L:meta.embedded.block.javascript - (string | comment), L:meta.embedded.expression.javascript - (string | comment)": {
+      "patterns": [
+        {
+          "include": "#piglet-js"
+        }
+      ]
+    }
+  }
+}

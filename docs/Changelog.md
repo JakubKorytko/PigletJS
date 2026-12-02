@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The package is prepared for npm as `pigletjs` (`npx pigletjs`, `npx pigletjs --source`), not published yet
 - New apps get their own `package.json` and a `.gitignore` that does not hide `src`
 - The browser extension is prepared for the Chrome Web Store and Firefox Add-ons, with a build script for both zips, not submitted yet
+- VS Code extension in `ide/vscode`: `.pig.html` highlighting, snippets and component completion, install from a `.vsix`
 
 ### Changed
 
@@ -99,6 +100,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The version id of the cached framework files also changes when the code that rewrites them changes
 - Shutdown keeps closing idle keep-alive connections and a second signal exits at once, and HOST is also applied when the port is a numeric string
 - The production server exits with code 1 when the build manifest cannot be loaded, and HOST is only added to a numeric port
+- The package and the editor plugins describe the framework elements only, the root web-types.json that listed the example app components is gone
 
 ## 0.0.1 (2025-06-09)
 
