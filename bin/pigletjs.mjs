@@ -1,27 +1,17 @@
 #!/usr/bin/env node
-import fs from "fs";
-import path from "path";
-import { pathToFileURL } from "url";
+import { fileURLToPath } from "url";
 
-const fromSource = process.argv.slice(2).includes("--source");
-const packageRoot = path.resolve(import.meta.dirname, "..");
+const [major, minor] = process.versions.node.split(".").map(Number);
 
-let pigletDir = packageRoot;
-
-if (fromSource) {
-  // The source layout runs the framework from ./PigletJS of the project, so the package files are copied there
-  pigletDir = path.join(process.cwd(), "PigletJS");
-
-  if (!fs.existsSync(pigletDir) && pigletDir !== packageRoot) {
-    fs.cpSync(packageRoot, pigletDir, {
-      recursive: true,
-      filter: (src) => !src.split(path.sep).includes("node_modules"),
-    });
-  }
+// Checked before anything that uses import.meta.dirname, which older versions do not have
+if (major < 20 || (major === 20 && minor < 11)) {
+  console.error(
+    `PigletJS needs Node.js 20.11 or newer, this is ${process.versions.node}.`,
+  );
+  process.exit(1);
 }
 
-const builder = await import(
-  pathToFileURL(path.join(pigletDir, "builder", "index.mjs")).href
-);
+const packageRoot = fileURLToPath(new URL("..", import.meta.url));
+const { runCli } = await import("../builder/cli.mjs");
 
-builder.default(pigletDir, fromSource);
+await runCli(packageRoot, process.argv.slice(2));

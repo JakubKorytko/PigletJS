@@ -106,7 +106,7 @@ async function prepareProd(pigletPath, targetDir, logger) {
       path.join("builder", "index.mjs"),
       path.join("builder", "app_jsconfig.json"),
       path.join("builder", "app_package.json"),
-      path.join("builder", "app_package.dev.json"),
+      path.join("builder", "app_package.source.json"),
       path.join("builder", "app_gitignore"),
       path.join("builder", "host.mjs"),
     ],
@@ -230,16 +230,20 @@ function runAddHostAndStartApp(dirname) {
     console.log("");
     console.msg("hosts.adding");
 
-    const child = spawn("node", [path.join(dirname, "builder", "host.mjs")], {
-      cwd: dirname,
-      stdio: "inherit",
-    });
+    const child = spawn(
+      process.execPath,
+      [path.join(dirname, "builder", "host.mjs")],
+      {
+        cwd: dirname,
+        stdio: "inherit",
+      },
+    );
 
     child.on("exit", (code) => {
       if (code === 0) {
         resolve();
       } else {
-        reject(new Error(`Process exited with code ${code}`));
+        reject(new Error(`The hosts file was not changed (exit code ${code})`));
       }
     });
 
@@ -255,15 +259,17 @@ function runAddHostAndStartApp(dirname) {
  *
  * @param {string} dirname - Project root directory.
  * @param {boolean} fromSource - Keep the framework source in the project instead of a minified copy.
+ * @param {import("./cli.mjs").SetupPreset | null} [preset] - Answers that replace the questions.
  * @returns {Promise<void>}
  */
-async function start(dirname, fromSource) {
+async function start(dirname, fromSource, preset = null) {
   if (!fromSource) {
     const { host, extension, files, preLog, template, aborted } =
-      await runSetup();
+      await runSetup(preset);
 
     if (aborted) {
-      process.exit(0);
+      console.log("Setup cancelled.");
+      process.exit(130);
     }
 
     const logger = createStackedLogger({ preLog });
@@ -291,6 +297,8 @@ async function start(dirname, fromSource) {
 
     if (host) await runAddHostAndStartApp(dirname);
 
+    logger.stop();
+
     console.log(
       CONST.consoleCodes.colors.orange +
         "\nRun 'node pig.mjs' to start the app!\n" +
@@ -311,7 +319,14 @@ async function start(dirname, fromSource) {
       await copyFileSafe(src, dest, logger.log);
     }
 
-    await maybeUseTemplate(dirname, CURRENT_DIR, "exampleApp", logger.log);
+    await maybeUseTemplate(
+      dirname,
+      CURRENT_DIR,
+      preset?.template ?? "exampleApp",
+      logger.log,
+    );
+
+    logger.stop();
   }
 }
 

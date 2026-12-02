@@ -379,7 +379,7 @@ export default {
       { src: "README.md" },
       { src: path.join("builder", "app_gitignore"), target: ".gitignore" },
       {
-        src: path.join("builder", "app_package.dev.json"),
+        src: path.join("builder", "app_package.source.json"),
         target: "package.json",
       },
       { src: "pig.mjs" },

@@ -304,9 +304,20 @@ async function runWizard(steps) {
 /**
  * Runs the setup process by executing the wizard and processing the results.
  *
+ * @param {import("./cli.mjs").SetupPreset | null} [preset] - Answers that replace the questions.
  * @returns {Promise<SetupResult>} The result of the setup process.
  */
-async function runSetup() {
+async function runSetup(preset = null) {
+  if (preset) {
+    return {
+      host: preset.host,
+      template: preset.template,
+      extension: preset.extension,
+      files: preset.files,
+      preLog: "",
+    };
+  }
+
   const { answers, wizardResult, aborted } = await runWizard(wizardSteps);
 
   if (aborted) return { aborted: true };

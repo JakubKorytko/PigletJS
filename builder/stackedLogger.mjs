@@ -73,6 +73,8 @@ export function createStackedLogger({ limit = 10, preLog = "" } = {}) {
   /** @type {string[]} */
   const channelOrder = [];
   let isRunning = true;
+  // Redrawing is for terminals, a pipe or a CI log only gets the final lines from stop()
+  const redraw = Boolean(process.stdout.isTTY);
 
   const colorPool = Object.values(CONST.consoleCodes.colors);
   let colorIndex = 0;
@@ -81,7 +83,7 @@ export function createStackedLogger({ limit = 10, preLog = "" } = {}) {
    * Renders all log channels to the console.
    */
   function renderAll() {
-    if (!isRunning) return;
+    if (!isRunning || !redraw) return;
     console.cls();
 
     if (preLog) console.log(preLog);
@@ -92,7 +94,7 @@ export function createStackedLogger({ limit = 10, preLog = "" } = {}) {
     }
   }
 
-  console.hideCursor();
+  if (redraw) console.hideCursor();
 
   /** @type {Logger['create']} */
   const create = function (id, label, color = null) {
@@ -116,14 +118,14 @@ export function createStackedLogger({ limit = 10, preLog = "" } = {}) {
   /** @type {Logger['stop']} */
   const stop = function () {
     isRunning = false;
-    console.cls();
+    if (redraw) console.cls();
 
     if (preLog) console.log(preLog);
     for (const id of channelOrder) {
       const ch = channels.get(id);
       console.log(formatLine(ch));
     }
-    console.showCursor();
+    if (redraw) console.showCursor();
   };
 
   return { create, log, stop };

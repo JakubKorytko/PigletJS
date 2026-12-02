@@ -57,6 +57,7 @@ function modifyHosts() {
     hosts = fs.readFileSync(hostsPath, "utf8");
   } catch (err) {
     console.msg("hosts.couldntReadHostFile", err.message);
+    process.exitCode = 1;
     return;
   }
 
@@ -72,6 +73,7 @@ function modifyHosts() {
     console.msg("hosts.addedToHosts");
   } catch (err) {
     console.msg("hosts.failedToAddHost", err.message);
+    process.exitCode = 1;
   }
 }
 

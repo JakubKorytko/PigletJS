@@ -90,7 +90,28 @@ The package is also prepared for npm under the name `pigletjs`, but it is not pu
 npx pigletjs
 ```
 
-Add `--dev` (`npx pigletjs --dev`) for the development setup, which copies the framework into a `PigletJS` directory of your project and creates `start.mjs`.
+Add `--source` (`npx pigletjs --source`) to keep the framework source: it is copied into a `PigletJS` directory of your project and is not minified. By default the project gets a minified copy in `piglet/`. Both layouts start with `node pig.mjs`.
+
+### Setup options :id=setup-options
+
+The setup asks its questions in the terminal. For scripts and CI, give the answers as options and no question is asked:
+
+| Option | Effect |
+| --- | --- |
+| `--yes`, `-y` | no questions, use the defaults |
+| `--template=<name>` | `example` (default), `structure` or `none` |
+| `--extension` | copy the browser extension into the project |
+| `--hosts` | add `piglet.js` to the hosts file (needs admin rights) |
+| `--files=<list>` | config files to copy: `all` (default), `none` or a comma separated list of `jsconfig.json`, `package.json`, `.gitignore` |
+| `--cwd=<dir>` | set up the project in `<dir>` |
+| `--source` | keep the framework source in `PigletJS/`, no questions. `--template` also applies |
+| `--help`, `--version` | print the usage or the version |
+
+```bash
+npx pigletjs --yes --template=none --files=package.json,.gitignore
+```
+
+Without a terminal and without any of these options the setup prints the usage and exits with code `2`. Cancelling the questions (`Esc`) exits with code `130`, a failure with code `1`.
 
 ### Editor support :id=editors
 

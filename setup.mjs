@@ -1,4 +1,3 @@
-import setupPiglet from "./builder/index.mjs";
-const args = process.argv.slice(2);
+import { runCli } from "./builder/cli.mjs";
 
-setupPiglet(import.meta.dirname, args.includes("--source"));
+await runCli(import.meta.dirname, process.argv.slice(2));

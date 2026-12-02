@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The browser extension is prepared for the Chrome Web Store and Firefox Add-ons, with a build script for both zips, not submitted yet
 - VS Code extension in `ide/vscode`: `.pig.html` highlighting, snippets and component completion, install from a `.vsix`
 - JetBrains plugin in `ide/jetbrains`: `.pig.*` file types, live templates and component completion, install from a zip
+- The setup takes options (--yes, --template, --extension, --hosts, --files, --cwd, --help, --version) so it runs without a terminal, and it exits with a code that tells what happened
 
 ### Changed
 
@@ -102,6 +103,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Shutdown keeps closing idle keep-alive connections and a second signal exits at once, and HOST is also applied when the port is a numeric string
 - The production server exits with code 1 when the build manifest cannot be loaded, and HOST is only added to a numeric port
 - The package and the editor plugins describe the framework elements only, the root web-types.json that listed the example app components is gone
+- A failed hosts step ends the setup with an error, and the setup with `--source` tells when PigletJS/ is older than the package
 
 ## 0.0.1 (2025-06-09)
 
