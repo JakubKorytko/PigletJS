@@ -3,3 +3,14 @@
 !.idea/webResources.xml
 build/
 .playwright-mcp/
+node_modules/
+
+# Written into the project root when an app runs from here
+/web-types.json
+
+# Output of `typedoc`
+/docs-api/
+
+*.log
+.env
+.DS_Store

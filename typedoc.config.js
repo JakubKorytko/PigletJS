@@ -1,6 +1,6 @@
 const config = {
   entryPoints: ["./@jsdocs/index.d.js"],
-  out: "docs",
+  out: "docs-api",
   categorizeByGroup: true,
   favicon: "./docs/favicon.svg",
 };
