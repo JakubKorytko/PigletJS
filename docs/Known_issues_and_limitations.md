@@ -3,6 +3,5 @@
 <p id="top" style="position: absolute; top: -50px"></p>
 
 - **Browser Compatibility**: PigletJS is designed to work with modern browsers. It may not function correctly in older browsers or those that do not support ES6 features.
-- **Types**: Types are not fully implemented yet. This means that some features may not have type definitions, and you may encounter issues when using TypeScript or other type-checking tools.
 - **IDE Support**: PigletJS does not have full IDE support yet. This means that features like auto-completion, linting, and error checking may not work as expected in your development environment.
 - **Custom paths resolver**: The custom paths resolver (`@/src/`, `@/server/`) is not fully tested and implement in all places yet. You may encounter issues when using these paths in your project.

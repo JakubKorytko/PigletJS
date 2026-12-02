@@ -48,9 +48,27 @@ class AppRootInterface extends VirtualReactiveComponentInterface {
 
   /**
    * Deep state proxy cache
-   * @type {WeakMap<string, StateValue<unknown>>}
+   * @type {WeakMap<object, object>}
    */
   __proxyCache = new WeakMap();
+
+  /**
+   * Query string of the current route, by parameter
+   * @type {Record<string, string>}
+   */
+  __search = {};
+
+  /**
+   * Container of the current page
+   * @type {import("@Piglet/browser/classes/AppContent").default}
+   */
+  appContent;
+
+  /**
+   * True while the route attribute is set by the setter, so the attribute callback ignores it
+   * @type {boolean|undefined}
+   */
+  wasAttributeSetViaSetter;
 
   /**
    * The fetch cache
@@ -81,11 +99,7 @@ class AppRootInterface extends VirtualReactiveComponentInterface {
    * @type {Record<string, TreeNode>|Record<string, never>}
    */
   get tree() {
-    if (this.AppRoot) {
-      return buildComponentTree(this.AppRoot);
-    }
-
-    return {};
+    return buildComponentTree(/** @type {any} */ (this));
   }
 
   /**
@@ -215,7 +229,7 @@ class AppRootInterface extends VirtualReactiveComponentInterface {
    * @param {boolean} isReloaded - Indicates if the route is reloaded
    * @returns {Promise<{ base: typeof ReactiveComponent | undefined, layout: string, layoutKey?: string, html?: string }>}
    */
-  async preLoadRoute(route, isReloaded = false);
+  async preLoadRoute(route, isReloaded = false) {}
 
   /**
    * Extracts custom component tags from HTML source
@@ -238,7 +252,7 @@ class AppRootInterface extends VirtualReactiveComponentInterface {
    * Lets the child components know that the app root is connected
    * @returns {Promise<void>}
    */
-  async appRootConnected();
+  async appRootConnected() {}
 
   /**
    * Renders a component into the view

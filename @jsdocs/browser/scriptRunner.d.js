@@ -8,13 +8,13 @@
  *   off: (event: string, callback: Function) => ElementProxy,  // Remove an event listener
  *   clearListeners: () => ElementProxy,  // Clear all event listeners
  *   pass: (updates: Record<string, *>) => ElementProxy  // Pass updates to the element
- *   clone: () => ReactiveComponent | HTMLElement,  // Clone the element
+ *   clone: () => Node,  // Clone the element
  * }} ElementProxy
  * Represents a proxy for an element with event listener methods and updates.
  */
 
 /**
- * @typedef {(hostElement: ReactiveComponent, selectorOrNode: string|HTMLElement) => ElementProxy} QueryElement
+ * @typedef {(hostElement: ReactiveComponent, selectorOrNode: string|HTMLElement) => ElementProxy|undefined} QueryElement
  * Query for an element within a host component.
  */
 
@@ -34,7 +34,7 @@
  */
 
 /**
- * @typedef {(hostElement: ReactiveComponent, module: any, scriptReason: string) => void} ScriptRunner
+ * @typedef {(hostElement: ReactiveComponent, module: any, scriptReason: import("@jsdocs/browser/CONST.d").Reason) => void} ScriptRunner
  * Runs a script on a component, passing the reason for the script execution.
  */
 
@@ -48,11 +48,16 @@
  *     $$P: Record<string, any>, // Component deep state
  *     $L: Record<string, any>, // Subtree state, visible to this component and its descendants
  *     $$L: Record<string, any>, // Subtree state with deep reactivity
+ *     $H: Record<string, any>, // Herd, state shared by the whole application
+ *     $$H: Record<string, any>, // Herd with deep reactivity
+ *     $this: ReactiveComponent, // The component itself
+ *     $document: ShadowRoot, // The shadow root of the component
+ *     out: string, // Throw it to stop the script, for example `throw out`
  *     $: (strings: TemplateStringsArray, ...values: any[]) => HTMLElement, // Template literal for creating elements
  *     $navigate: Navigate // Navigate to a route
  *     $api: Api,  // API for making requests
  *     resolvePath: ResolvePath,  // Turns an @/ path into a server URL
- *     $types: ReactiveComponent["types"],  // Types for the component
+ *     $types: import("@Piglet/browser/classes/AppRoot").default["types"],  // Component base classes
  *   },
  *   callbacks: {
  *     $element: QueryElement,  // Element query method
@@ -67,6 +72,11 @@
  */
 
 /**
+ * @typedef {ComponentData["component"] & ComponentData["callbacks"] & { $reason: import("@jsdocs/browser/CONST.d").Reason }} ScriptArgs
+ * What the component script receives: the component data and callbacks in one flat object, plus the run reason.
+ */
+
+/**
  * @typedef {(hostElement: ReactiveComponent) => ComponentData} GetComponentData
  */
 
@@ -75,6 +85,7 @@ export /** @exports ComponentData */
 /** @exports QueryElement */
 /** @exports QueryElements */
 /** @exports ClearAllListenersForHost */
+/** @exports ScriptArgs */
 /** @exports GetComponentData */
 /** @exports ComponentMountCleanup */
 /** @exports ScriptRunner */ {};

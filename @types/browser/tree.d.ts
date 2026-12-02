@@ -1,4 +1,4 @@
-import { ReactiveComponent } from "./ReactiveComponent";
+import type ReactiveComponent from "./classes/ReactiveComponent.d.js";
 
 // Definition of mount data for a component
 interface MountData {
@@ -20,5 +20,8 @@ type GetNodeKey = (node: ReactiveComponent | Element) => string;
 
 // Recursively builds the tree
 type Recurse = (currentNode: ReactiveComponent | Element) => TreeNode | {};
+
+/** Builds a tree of components from a root component */
+export declare const buildComponentTree: BuildComponentTree;
 
 export type { MountData, TreeNode, BuildComponentTree, GetNodeKey, Recurse };

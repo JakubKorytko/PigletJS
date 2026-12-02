@@ -76,6 +76,24 @@ class BaseReactiveComponentInterface {
   attrs;
 
   /**
+   * The component that has this one in its template
+   * @type {ReactiveComponent|undefined}
+   */
+  _parent;
+
+  /**
+   * Increases on every mount and unmount, so an older asynchronous mount can notice it was replaced
+   * @type {number|undefined}
+   */
+  __mountGeneration;
+
+  /**
+   * Litter (`$L`) created by this component, if any
+   * @type {import("@Piglet/browser/classes/Litter").default|undefined}
+   */
+  __litter;
+
+  /**
    * The pending attributes update of the component
    * @type {Array<PassInfo>}
    */
@@ -167,16 +185,16 @@ class BaseReactiveComponentInterface {
 
   /**
    * Inject the fragment of the component
-   * @returns {void}
+   * @returns {Promise<void>}
    */
-  injectFragment() {}
+  async injectFragment() {}
 
   /**
    * Append _storedChildren or childNodes of the component to the fragment KinderGarten
    * @param {DocumentFragment} fragment - The fragment to append
    * @returns {void}
    */
-  appendChildren(fragment);
+  appendChildren(fragment) {}
 
   /**
    * Load the content of the component (HTML)
@@ -204,6 +222,21 @@ class BaseReactiveComponentInterface {
    */
   state(property, initialValue, asRef, avoidClone = false) {
     return { value: initialValue };
+  }
+
+  /**
+   * Removes all the event listeners that the script added through `$element`
+   * @returns {void}
+   */
+  clearListeners() {}
+
+  /**
+   * Events of the component are dispatched on the window
+   * @param {Event} event - The event to dispatch
+   * @returns {boolean}
+   */
+  dispatchEvent(event) {
+    return true;
   }
 
   /**

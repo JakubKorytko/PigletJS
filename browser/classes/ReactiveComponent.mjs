@@ -396,7 +396,7 @@ class ReactiveComponent extends HTMLElement {
   }
 
   dispatchEvent(event) {
-    window.dispatchEvent(event);
+    return window.dispatchEvent(event);
   }
 
   /**

@@ -73,6 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `$H.unobserve` and `$$H.unobserve` stop a component from observing a Herd value (they were documented but missing)
 - The docs load their CDN scripts and theme at exact versions with SRI hashes
 - `engines` field and docs name Node.js 20.11 as the minimum
+- Browser type declarations (`@types` and `@jsdocs`) were brought in line with the code: `@types` compiles with TypeScript, and `Litter`, `Socket`, `State`, `Herd`, the helpers, `window.location.route/params/candidate` and `ScriptArgs` are declared
 
 ## 0.0.1 (2025-06-09)
 

@@ -50,6 +50,11 @@ interface PigletLogs {
 interface Constants {
   coreLogsLevels: LogLevels;
   coreLogLevelsAliases: LogLevelsAliases;
+  componentNotFound: string;
+  fragmentRootTagName: string;
+  fragmentParentTagName: string;
+  reasonCache: (reason: Reason) => boolean;
+  cacheKey: () => string;
   routeAttribute: string;
   pigletLogs: PigletLogs;
   socket: {
@@ -64,7 +69,12 @@ interface Constants {
     unsupportedExpect: (expect: string) => Error;
     failedToParseFromURL: (expected: string, url: string) => Error;
     failedToFetchHTML: (componentName: string) => Error;
+    invalidMarkup: (html: string) => Error;
+    failedToFetch: (url: string) => Error;
+    unservedPath: (inputPath: string) => Error;
   };
+  /** `@/` path prefixes and the URL prefixes the server serves them under */
+  servedPathAliases: Array<[alias: string, url: string]>;
   warning: {
     expectedButGot: (expected: string, got: string) => string;
     failedToParseAs: (expected: string) => string;
@@ -77,6 +87,7 @@ interface Constants {
   };
   apiRoute: string;
   tagRegex: RegExp;
+  pascalCaseRegex: RegExp;
   pageNotFound: string;
   extension: {
     initialMessage: string;
@@ -100,8 +111,16 @@ interface Constants {
   appRootName: string;
   appRootTag: string;
   stopComponentScriptExecution: string;
-  symbols: Record<string, unique symbol>;
-  pigletEvents: Record<string, `piglet:${string}`>;
+  symbols: {
+    nestedDeepProxyMarker: symbol;
+    setViaGetterMarker: symbol;
+    popStateMarker: symbol;
+  };
+  pigletEvents: {
+    routeChanged: "piglet:routeChanged";
+    beforeRouteChange: "piglet:beforeRouteChange";
+    canceledByMiddleware: "piglet:canceledByMiddleware";
+  };
 }
 
 declare const CONST: Constants;

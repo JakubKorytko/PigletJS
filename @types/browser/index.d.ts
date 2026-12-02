@@ -1,7 +1,11 @@
-export * from "./config";
-export * from "./CONST";
-export * from "./helpers";
-export * from "./hooks";
-export * from "./scriptRunner";
-export * from "./tree";
-export * from "./classes";
+export { default as config } from "./config.d.js";
+export type { Config } from "./config.d.js";
+export { default as CONST } from "./CONST.d.js";
+export * from "./CONST.d.js";
+export * from "./helpers.d.js";
+export { componentSourceName } from "./sharedHelpers.d.js";
+export * from "./hooks.d.js";
+export { default as scriptRunner } from "./scriptRunner.d.js";
+export * from "./scriptRunner.d.js";
+export * from "./tree.d.js";
+export * from "./classes/index.d.js";

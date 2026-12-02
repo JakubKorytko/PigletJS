@@ -105,6 +105,7 @@ class AppRoot extends ReactiveComponent {
   /** Counts route assignments, so a slow response of an earlier one cannot override a later one. */
   __routeAttempt = 0;
 
+  /** @type {Record<string, string>} */
   __search = {};
 
   static get observedAttributes() {
@@ -128,7 +129,7 @@ class AppRoot extends ReactiveComponent {
       candidate: {
         get: () => this.__routeCandidate,
       },
-      /** @type {Record<string, string>} */
+      /** @type {PropertyDescriptor} */
       params: {
         get: () => this.__search,
       },

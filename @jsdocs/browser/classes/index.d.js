@@ -8,3 +8,4 @@ export * from "./AppContent.d.js";
 export * from "./KinderGarten.d.js";
 export * from "./NavLink.d.js";
 export * from "./Herd.d.js";
+export * from "./Litter.d.js";

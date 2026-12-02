@@ -67,6 +67,18 @@ class HerdInterface {
   root;
 
   /**
+   * The application root that created it
+   * @type {import("@Piglet/browser/classes/AppRoot").default}
+   */
+  originalRoot;
+
+  /**
+   * Value passed to `stateChange`: `true` for a Herd, "litter" for a Litter
+   * @type {boolean|"litter"}
+   */
+  updateOrigin = true;
+
+  /**
    * Creates or retrieves a state at the specified path
    * @template T
    * @param {string|string[]} path - Key or path array for the state

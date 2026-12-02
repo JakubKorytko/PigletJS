@@ -1,4 +1,5 @@
 /** @import ReactiveComponent from "@Piglet/browser/classes/ReactiveComponent" */
+/** @import {LitterInterface, CreateLitterProxy} from "@jsdocs/browser/classes/Litter.d" */
 
 import Herd from "@Piglet/browser/classes/Herd";
 
@@ -19,7 +20,7 @@ const litterOf = (component) => {
 
 /**
  * Proxy for the script of `reader`: reads walk up to the nearest ancestor litter that holds the key.
- * @type {(deep: boolean, reader: ReactiveComponent) => Record<string, any>}
+ * @type {CreateLitterProxy}
  */
 const createLitterProxy = (deep, reader) =>
   new Proxy(
@@ -41,7 +42,10 @@ const createLitterProxy = (deep, reader) =>
     },
   );
 
-/** State owned by one component and visible to that component and its descendants. */
+/**
+ * State owned by one component and visible to that component and its descendants.
+ * @implements {LitterInterface}
+ */
 class Litter extends Herd {
   /** @param {import("@Piglet/browser/classes/AppRoot").default} root @param {ReactiveComponent} owner */
   constructor(root, owner) {

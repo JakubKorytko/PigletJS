@@ -1,6 +1,8 @@
-import { ReactiveDummyComponent } from "@Piglet/browser/classes/index";
+import type ReactiveDummyComponent from "./ReactiveDummyComponent.d.js";
 
-/** Interface for the KinderGarten component */
-declare class KinderGartenInterface extends ReactiveDummyComponent {}
+/** Holds the children that a component receives, until it places them */
+declare class KinderGarten extends ReactiveDummyComponent {
+  disconnectedCallback(): void;
+}
 
-export default KinderGartenInterface;
+export default KinderGarten;

@@ -1,5 +1,7 @@
-import { ReactiveComponent } from "@Piglet/browser/classes/ReactiveComponent";
-import type { Navigate, api, ResolvePath } from "./helpers.d";
+import type ReactiveComponent from "./classes/ReactiveComponent.d.js";
+import type AppRoot from "./classes/AppRoot.d.js";
+import type { Reason } from "./CONST.d.js";
+import type { Navigate, Api, ResolvePath } from "./helpers.d.js";
 
 // Proxy for an element with event listener methods and updates
 export interface ElementProxy {
@@ -11,14 +13,14 @@ export interface ElementProxy {
   off(event: string, callback: Function): ElementProxy; // Remove an event listener
   clearListeners(): ElementProxy; // Clear all event listeners
   pass(updates: Record<string, any>): ElementProxy; // Pass updates to the element
-  clone(): ReactiveComponent | HTMLElement; // Clone the element
+  clone(): Node; // Clone the element
 }
 
 // Query for an element within a host component
 export type QueryElement = (
   hostElement: ReactiveComponent,
   selectorOrNode: string | HTMLElement,
-) => ElementProxy;
+) => ElementProxy | undefined;
 
 // Query for multiple elements within a host component
 export type QueryElements = (
@@ -31,18 +33,18 @@ export declare function clearAllListenersForHost(
   hostElement: ReactiveComponent,
 ): void;
 
-// Cleans up after a component is mounted, including removing event listeners
-export function componentMountCleanup(
+// Runs the script of a component on every mount and update, passing the reason for the run
+declare function scriptRunner(
   hostElement: ReactiveComponent,
-  callbacks: ComponentData["callbacks"],
+  module: Function,
+  scriptReason: Reason,
 ): void;
 
-// Runs a script on a component, passing the reason for the script execution
-export function scriptRunner(
-  hostElement: ReactiveComponent,
-  module: any,
-  scriptReason: string,
-): void;
+export default scriptRunner;
+
+// What the component script receives: the component data and callbacks in one flat object, plus the run reason
+export type ScriptArgs = ComponentData["component"] &
+  ComponentData["callbacks"] & { $reason: Reason };
 
 // Contains the data related to a component's state, attributes, and lifecycle callbacks
 export interface ComponentData {
@@ -54,11 +56,16 @@ export interface ComponentData {
     $$P: Record<string, any>; // Component deep state
     $L: Record<string, any>; // Subtree state, visible to this component and its descendants
     $$L: Record<string, any>; // Subtree state with deep reactivity
+    $H: Record<string, any>; // Herd, state shared by the whole application
+    $$H: Record<string, any>; // Herd with deep reactivity
+    $this: ReactiveComponent; // The component itself
+    $document: ShadowRoot; // The shadow root of the component
+    out: string; // Throw it to stop the script, for example `throw out`
     $: (strings: TemplateStringsArray, ...values: any[]) => HTMLElement; // Template literal for creating elements
     $navigate: Navigate; // Navigate to a route
-    $api: api; // API for making requests
+    $api: Api; // API for making requests
     resolvePath: ResolvePath; // Turns an @/ path into a server URL
-    $types: ReactiveComponent["types"]; // Types for the component
+    $types: AppRoot["types"]; // Component base classes
   };
   callbacks: {
     $element: QueryElement; // Element query method
@@ -70,4 +77,3 @@ export interface ComponentData {
   };
 }
 
-export function getComponentData(hostElement: ReactiveComponent): ComponentData; // Retrieves component data for a given host element

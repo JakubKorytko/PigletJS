@@ -1,4 +1,4 @@
-import { AppRoot } from "./AppRoot.d";
+import type AppRoot from "./AppRoot.d.js";
 
 export interface SocketInterface {
   /** The active WebSocket instance */
@@ -22,3 +22,22 @@ export interface SocketInterface {
   /** Attempts to reconnect the WebSocket connection */
   tryReconnect(): void;
 }
+
+/** Hot reload connection to the development server. There is one instance per page. */
+declare class Socket implements SocketInterface {
+  /** The only instance, returned again by every `new Socket()` */
+  static instance: Socket | null;
+
+  ws: WebSocket | null;
+  root: AppRoot;
+  reconnectAttempts: number;
+  maxReconnectAttempts: number;
+  reconnectInterval: number;
+
+  constructor(root: AppRoot);
+
+  connect(): void;
+  tryReconnect(): void;
+}
+
+export default Socket;

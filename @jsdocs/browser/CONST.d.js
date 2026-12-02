@@ -44,7 +44,7 @@
  *     connected: string, // Connected log
  *     closed: string, // Closed log
  *     error: string, // Error log
- *     reconnecting: (attempt: number, max: number) => string, // Reconnecting log
+ *     reconnecting: (when: number, attempt: number) => string, // Reconnecting log
  *     maxReconnectAttempts: string, // Max reconnect attempts log
  *     serverRestarted: string // Server restarted log
  *   },
@@ -84,9 +84,13 @@
  *   error: {
  *     failedToFetchAPI: (url: string, error: { message: string }) => Error, // Failed to fetch API error
  *     unsupportedExpect: (type: string) => Error, // Unsupported expect error
- *     failedToParseFromURL: (url: string, type: string) => Error, // Failed to parse from URL error
- *     failedToFetchHTML: (componentName: string) => Error // Failed to fetch HTML error
+ *     failedToParseFromURL: (expected: string, url: string) => Error, // Failed to parse from URL error
+ *     failedToFetchHTML: (componentName: string) => Error, // Failed to fetch HTML error
+ *     invalidMarkup: (html: string) => Error, // Invalid component markup error
+ *     failedToFetch: (url: string) => Error, // Failed to fetch error
+ *     unservedPath: (inputPath: string) => Error // resolvePath was given a path the server does not serve
  *   },
+ *   servedPathAliases: Array<[string, string]>, // `@/` path prefixes and the URL prefixes the server serves them under
  *   warning: {
  *     expectedButGot: (expected: string, got: string) => string, // Expected but got warning
  *     failedToParseAs: (type: string) => string // Failed to parse as warning
@@ -109,6 +113,7 @@
  *   reason: {
  *     attributesChange: (changes: AttributeChange[]) => Reason, // Attributes change reason
  *     parentUpdate: Reason, // Parent update reason
+ *     onMount: Reason, // Component rendered reason
  *     herdUpdate: (changes: AttributeChange[]) => Reason, // Herd update reason
  *     litterUpdate: (changes: AttributeChange[]) => Reason, // Litter update reason
  *     stateChange: (changes: AttributeChange[]) => Reason, // State change reason
@@ -121,8 +126,16 @@
  *   appRootName: string, // App root name
  *   appRootTag: string, // App root tag
  *   stopComponentScriptExecution: string, // Stop component script execution message
- *   symbols: Record<string, unique symbol>, // Symbols used in PigletJS
- *   pigletEvents: Record<string, `piglet:${string}`>, // PigletJS events
+ *   symbols: {
+ *     nestedDeepProxyMarker: symbol,
+ *     setViaGetterMarker: symbol,
+ *     popStateMarker: symbol
+ *   }, // Symbols used in PigletJS
+ *   pigletEvents: {
+ *     routeChanged: "piglet:routeChanged",
+ *     beforeRouteChange: "piglet:beforeRouteChange",
+ *     canceledByMiddleware: "piglet:canceledByMiddleware"
+ *   }, // PigletJS events
  * }} Constants
  * PigletJS constants object, used to store widely used values.
  */

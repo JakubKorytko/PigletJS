@@ -1,4 +1,4 @@
-import { AppRoot } from "./classes/index.d";
+import type AppRoot from "./classes/AppRoot.d.js";
 
 /** A path representing a state in a component. Can be a single string or an array of strings. */
 export type StatePath = string | string[];
@@ -23,9 +23,9 @@ export type ObserverTuple<T> = [
 export declare function useState<T>(
   componentName: string,
   path: StatePath,
-  initialValue?: T,
-  asRef?: boolean,
-  avoidClone?: boolean,
+  initialValue: T | undefined,
+  asRef: boolean,
+  avoidClone: boolean,
   root: AppRoot,
 ): StateValue<T>;
 

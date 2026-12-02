@@ -3,16 +3,17 @@
 /** @import {ElementProxy} from "@jsdocs/browser/scriptRunner.d" */
 /** @import CONST from "@Piglet/browser/CONST" */
 /** @import {Navigate, ResolvePath} from "@jsdocs/browser/helpers.d" */
+/** @import {Reason} from "@jsdocs/browser/CONST.d" */
 
 /**
  * @template T
  * @param {string|HTMLElement|ReactiveComponent|ReactiveDummyComponent} nodeOrSelector
  * @param {T & Element} [expect] - The expected type of the element. If not provided, defaults to `HTMLElement`.
- * @returns {(ElementProxy & T & HTMLElement | null)}
+ * @returns {(ElementProxy & T & HTMLElement | undefined)}
  */
 function $element(nodeOrSelector, expect) {}
 
-/** @type {(selector: string) => (ElementProxy & HTMLElement | null)[]} */
+/** @type {(selector: string) => (ElementProxy & HTMLElement)[]} */
 let $elements;
 
 /**
@@ -185,7 +186,7 @@ let $onAfterUpdate;
 /**
  * A reference to the document object, typically the shadow DOM of the component.
  * This is used to access the component's DOM elements and perform operations on them.
- * @type {Document} $document
+ * @type {ShadowRoot} $document
  */
 let $document;
 

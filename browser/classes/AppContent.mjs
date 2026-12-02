@@ -1,4 +1,4 @@
-/** @import { AppContentInterface, AppContentMembers } from "@jsdocs/browser/classes/KinderGartenInterface.d"; */
+/** @import { AppContentInterface, AppContentMembers } from "@jsdocs/browser/classes/AppContent.d"; */
 import ReactiveDummyComponent from "@Piglet/browser/classes/ReactiveDummyComponent";
 
 const transitionParts = {

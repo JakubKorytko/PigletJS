@@ -1,8 +1,12 @@
-import ReactiveComponent from "./ReactiveComponent.d";
-import ReactiveDummyComponent from "./ReactiveDummyComponent.d";
-import type { api, Navigate } from "../helpers.d";
-import type { HerdInterface } from "./Herd.d";
-import type { RouteChangeEventDetail } from "./NavLink.d";
+import ReactiveComponent from "./ReactiveComponent.d.js";
+import ReactiveDummyComponent from "./ReactiveDummyComponent.d.js";
+import type AppContent from "./AppContent.d.js";
+import type { Api, Navigate } from "../helpers.d.js";
+import type { HerdInterface } from "./Herd.d.js";
+import type { RouteChangeEventDetail } from "./NavLink.d.js";
+import type { StateInterface } from "./State.d.js";
+import type { StateValue } from "../hooks.d.js";
+import type { TreeNode } from "../tree.d.js";
 
 type Navigator = {
   id: number; // Unique identifier for the navigation
@@ -19,17 +23,15 @@ declare class AppRoot extends ReactiveComponent {
 
   /** Component layout paths */
   _layoutPaths: {
-    [key: string]: {
-      layout: string;
-    };
-    layouts: Record<string, string>;
+    layouts?: Record<string, string>;
+    [key: string]: unknown;
   };
 
   /** Previous layout path */
   __previousLayout: string;
 
   /** Deep state proxy cache */
-  __proxyCache: Map<string, StateValue<unknown>>;
+  __proxyCache: WeakMap<object, object>;
 
   /** The fetch cache */
   __fetchCache: Map<string, string>;
@@ -44,7 +46,7 @@ declare class AppRoot extends ReactiveComponent {
   globalState: Record<string, StateInterface<unknown>> | {};
 
   /** Tree of components in the application */
-  tree: Record<string, TreeNode<ReactiveComponent | Element>> | {};
+  readonly tree: Record<string, TreeNode> | {};
 
   /** Extension communication methods */
   extension: {
@@ -80,7 +82,7 @@ declare class AppRoot extends ReactiveComponent {
   navigate: Navigate;
 
   /** API instance for making requests */
-  api: api;
+  api: Api;
 
   /** Herd instance for state management */
   herd: HerdInterface;
@@ -100,11 +102,20 @@ declare class AppRoot extends ReactiveComponent {
   /** Candidate route for navigation */
   __routeCandidate: string;
 
+  /** Query string of the current route, by parameter */
+  __search: Record<string, string>;
+
+  /** Container of the current page */
+  appContent: AppContent;
+
+  /** True while the route attribute is set by the setter, so the attribute callback ignores it */
+  wasAttributeSetViaSetter?: boolean;
+
   /** Resets the application state and component counter */
   reset: (layoutComponents?: ReactiveComponent[]) => void;
 
   /** Fetches layout paths from the server */
-  async getLayoutPaths(): Promise<void>;
+  getLayoutPaths(): Promise<void>;
 
   /** Adds popstate event listener for handling browser navigation */
   addPopStateListener(): void;
@@ -113,11 +124,11 @@ declare class AppRoot extends ReactiveComponent {
   resolveRoutePath(route: string): string;
 
   /** Preloads layout and base for a given route */
-  async preLoadRoute(
+  preLoadRoute(
     route: string,
-    isReloaded = false,
+    isReloaded?: boolean,
   ): Promise<{
-    base: ReactiveComponent | undefined;
+    base: typeof ReactiveComponent | undefined;
     layout: string;
     layoutKey?: string;
     html?: string;
@@ -130,11 +141,11 @@ declare class AppRoot extends ReactiveComponent {
   loadCustomComponents(tags: string[], seen?: Set<string>): Promise<void>;
 
   /** Lets the child components know that the app root is connected */
-  async appRootConnected(): Promise<void>;
+  appRootConnected(): Promise<void>;
 
   /** Renders a component into the view */
   renderComponent(
-    component: typeof HTMLElement | undefined,
+    component: typeof ReactiveComponent | undefined,
     layout: string,
   ): void;
 
@@ -173,9 +184,29 @@ declare class AppRoot extends ReactiveComponent {
   /** Creates a new navigator instance for handling route changes */
   createNavigator(route: string): Navigator;
 
+  /** Called when the `route` attribute changes */
+  attributeChangedCallback(
+    name?: string,
+    oldValue?: string | null,
+    newValue?: string,
+  ): void;
+
   /** Reloads the route and its components */
   reload(): void;
 
   /** Force a full reload of the application */
   __forceFullReload: () => void;
 }
+
+declare global {
+  interface Location {
+    /** Route of the application */
+    readonly route: string;
+    /** Route being loaded */
+    readonly candidate: string;
+    /** Query string of the current route, by parameter */
+    readonly params: Record<string, string>;
+  }
+}
+
+export default AppRoot;

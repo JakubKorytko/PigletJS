@@ -15,10 +15,9 @@ declare global {
         severity?: "info" | "warn" | "error",
         ...args: unknown[]
       ) => void;
-      msg: (message: string, ...args: unknown[]) => void;
-      printPigAscii: () => Promise<void>;
     };
   }
 }
 
-export const config: Config;
+declare const config: Config;
+export default config;

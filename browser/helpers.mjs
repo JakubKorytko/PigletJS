@@ -440,7 +440,7 @@ const $create = function (strings, ...values) {
  * componentName: string,
  * types: string[],
  * root: AppRoot,
- * shouldCache?: boolean) => Promise<{ html?: string, script?: Function, base?: ReactiveComponent }>} */
+ * shouldCache?: boolean) => Promise<{ html?: string, script?: Function, layout?: string, base?: typeof ReactiveComponent }>} */
 const fetchComponentData = async (
   componentName,
   types,

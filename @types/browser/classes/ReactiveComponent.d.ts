@@ -1,6 +1,8 @@
-import { Reason } from "../CONST";
-import { AppRoot } from "./AppRoot.d";
-import { AttributeChange } from "../CONST";
+import type { Reason, AttributeChange } from "../CONST.d.js";
+import type AppRoot from "./AppRoot.d.js";
+import type Litter from "./Litter.d.js";
+import type { MountData } from "../tree.d.js";
+import type { StateValue } from "../hooks.d.js";
 
 type Internal = {
   owner: ReactiveComponent | undefined;
@@ -28,21 +30,14 @@ type PassInfo = {
  * Handles state management, lifecycle hooks, and component tree tracking.
  */
 declare class ReactiveComponent extends HTMLElement {
-  /** Called when the component is before updating, can return a boolean to prevent the update */
-  abstract onBeforeUpdate(): boolean | void;
+  /** Called when the component is before updating, can return `false` to prevent the update */
+  onBeforeUpdate(): boolean | void;
 
   /** Called when the component is after updating */
-  abstract onAfterUpdate(): void;
+  onAfterUpdate(): void;
 
-  /** Optional callback executed on mount */
-  abstract __mountCallback?: (reason: Reason) => void;
-
-  /** Called when the attribute of the component changes */
-  abstract attributeChangedCallback(
-    name?: string,
-    oldValue?: string | null,
-    newValue?: string,
-  ): void;
+  /** Runs the component script and renders; replaced by the script runner after the first mount */
+  __mountCallback(reason: Reason): void | Promise<void>;
 
   /** The name of the component */
   protected __componentName: string;
@@ -56,11 +51,20 @@ declare class ReactiveComponent extends HTMLElement {
   /** The mount data of the component */
   protected __mountData: MountData;
 
-  /** Map of state observers */
+  /** Observers of the states that the component reads, by property; they are removed on unmount */
   protected __observers: Map<string, (component: ReactiveComponent) => void>;
 
+  /** Increases on every mount and unmount, so an older asynchronous mount can notice it was replaced */
+  __mountGeneration?: number;
+
+  /** The component that has this one in its template */
+  _parent: ReactiveComponent | undefined;
+
+  /** Litter (`$L`) created by this component, if any */
+  __litter?: Litter;
+
   /** Attributes tracked by the component */
-  protected attrs: Record<string, string>;
+  attrs: Record<string, any>;
 
   /** The pending attributes update of the component */
   forwardedQueue: Array<PassInfo>;
@@ -80,11 +84,10 @@ declare class ReactiveComponent extends HTMLElement {
   /** All the data for manipulating the tree and reactivity */
   internal: Internal;
 
-  /** Set properties of the component */
-  initialSetup(attrs) {}
+  constructor(attrs?: Record<string, any>, root?: AppRoot);
 
-  /** Called internally when the component is mounted */
-  protected async _mount(reason: Reason): Promise<boolean>;
+  /** Set properties of the component */
+  initialSetup(attrs?: Record<string, any>): void;
 
   /** Web Components lifecycle: called when the element is inserted into the DOM */
   connectedCallback(): void;
@@ -92,23 +95,23 @@ declare class ReactiveComponent extends HTMLElement {
   /** Web Components lifecycle: called when the element is removed from the DOM */
   disconnectedCallback(): void;
 
-  /** Mount the component */
-  async _mount(reason: Reason): Promise<Awaited<boolean>[]>;
+  /** Mount the component: run the script, render the content, then mount the waiting children */
+  _mount(reason: Reason): Promise<boolean | Awaited<boolean>[]>;
 
   /** Called internally when the component is unmounted */
-  protected unmount(): void;
+  unmount(): void;
 
   /** Disable HMR for the component */
   disableHMR(): void;
 
   /** Inject the fragment of the component */
-  injectFragment(): void;
+  injectFragment(): Promise<void>;
 
   /** Append _storedChildren or childNodes of the component to the fragment KinderGarten */
   appendChildren(fragment: DocumentFragment): void;
 
   /** Load the content of the component (HTML) */
-  async loadContent(canUseMemoized?: boolean): Promise<boolean>;
+  loadContent(canUseMemoized?: boolean): Promise<boolean>;
 
   /** Observe changes to a specific state property */
   observeState(property: string): void;
@@ -116,10 +119,13 @@ declare class ReactiveComponent extends HTMLElement {
   /** Define or access a reactive state property */
   state<T>(
     property: string,
-    initialValue?: T,
+    initialValue: T,
     asRef?: boolean,
-    avoidClone = false,
+    avoidClone?: boolean,
   ): { value: T };
+
+  /** Removes all the event listeners that the script added through `$element` */
+  clearListeners(): void;
 
   /** Internal hook called when a state value changes */
   stateChange<T>(
@@ -128,6 +134,9 @@ declare class ReactiveComponent extends HTMLElement {
     prevValue: T,
     isCalledByHerd?: boolean | "litter",
   ): void;
+
+  /** Events of the component are dispatched on the window */
+  dispatchEvent(event: Event): boolean;
 
   /** Dynamically load the component script (can be overridden) */
   runScript(reason: Reason): Promise<void>;

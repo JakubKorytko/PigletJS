@@ -1,4 +1,4 @@
-/** @import { KinderGartenInterface } from "@jsdocs/browser/classes/KinderGartenInterface.d"; */
+/** @import { KinderGartenInterface } from "@jsdocs/browser/classes/KinderGarten.d"; */
 import ReactiveDummyComponent from "@Piglet/browser/classes/ReactiveDummyComponent";
 
 /** @implements {KinderGartenInterface} */
