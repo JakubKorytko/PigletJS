@@ -1,0 +1,27 @@
+<idea-plugin>
+    <id>com.jakubkorytko.pigletjs</id>
+    <name>PigletJS</name>
+    <version>0.0.2</version>
+    <vendor>Jakub Korytko</vendor>
+    <description><![CDATA[
+        Support for the PigletJS framework: <code>.pig.html</code> components open as HTML (with embedded JS and CSS),
+        <code>.pig.mjs</code> as JavaScript and <code>.pig.css</code> as CSS. Includes live templates and
+        Web-Types for the built-in Piglet components.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.lang</depends>
+    <depends>JavaScript</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- Same names as the built-in types, so this only adds file name patterns to them -->
+        <fileType name="HTML" patterns="*.pig.html"/>
+        <fileType name="JavaScript" patterns="*.pig.mjs"/>
+        <fileType name="CSS" patterns="*.pig.css"/>
+
+        <defaultLiveTemplates file="/liveTemplates/PigletJS"/>
+    </extensions>
+
+    <!-- The Web-Types extension point exists only in recent platform builds, so it lives in an optional config -->
+    <depends optional="true" config-file="pigletjs-webtypes.xml">JavaScript</depends>
+</idea-plugin>

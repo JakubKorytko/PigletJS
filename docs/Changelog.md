@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New apps get their own `package.json` and a `.gitignore` that does not hide `src`
 - The browser extension is prepared for the Chrome Web Store and Firefox Add-ons, with a build script for both zips, not submitted yet
 - VS Code extension in `ide/vscode`: `.pig.html` highlighting, snippets and component completion, install from a `.vsix`
+- JetBrains plugin in `ide/jetbrains`: `.pig.*` file types, live templates and component completion, install from a zip
 
 ### Changed
 

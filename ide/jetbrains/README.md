@@ -1,0 +1,35 @@
+# PigletJS for JetBrains IDEs
+
+Minimal plugin for WebStorm and IntelliJ IDEA Ultimate (needs the bundled JavaScript plugin).
+
+- `*.pig.html` is treated as HTML (embedded JS and CSS work), `*.pig.mjs` as JavaScript, `*.pig.css` as CSS.
+- Live templates (group PigletJS): `pigc` component skeleton, `pigp` `$P` state, `pigb` `$B` state, `pigel` click handler.
+- Web-Types for the built-in Piglet components are bundled (`polySymbols.webTypes` extension, 2026.x builds). The build copies them from `web-types.json` in the repository root, so build the plugin from inside the repository.
+
+## Build
+
+```
+set JAVA_HOME=C:\Program Files\Java\jdk-21
+gradlew buildPlugin --no-daemon -PideDir="C:\path	o\WebStorm"
+```
+
+Output: `build/distributions/pigletjs-jetbrains-0.0.2.zip`. `-PideDir` (or the `IDE_DIR` environment variable) points
+at an installed WebStorm or IntelliJ IDEA to compile against, which avoids a platform download. Without it the build
+downloads WebStorm 2025.2 (this path was not tested).
+
+## Install
+
+Settings > Plugins > gear icon > Install Plugin from Disk, pick the zip, restart.
+
+## Web-Types fallback
+
+If component autocomplete does not show up (for example on 2025.x, where the extension point has another name),
+add this to your project `package.json`, with `web-types.json` from the PigletJS repo next to it:
+
+```json
+{ "web-types": "./web-types.json" }
+```
+
+## Status
+
+Built and structure-checked only. It was not loaded into a running IDE.

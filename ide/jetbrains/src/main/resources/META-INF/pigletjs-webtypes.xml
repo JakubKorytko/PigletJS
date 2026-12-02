@@ -1,0 +1,5 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <polySymbols.webTypes source="web-types/piglet.web-types.json" enableByDefault="true"/>
+    </extensions>
+</idea-plugin>

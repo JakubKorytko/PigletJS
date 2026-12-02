@@ -1,0 +1,31 @@
+<templateSet group="PigletJS">
+  <template name="pigc" value="&lt;content&gt;&#10;  $CONTENT$&#10;&lt;/content&gt;&#10;&#10;&lt;style&gt;&#10;  $STYLE$&#10;&lt;/style&gt;&#10;&#10;&lt;script&gt;&#10;  $SCRIPT$&#10;&lt;/script&gt;&#10;" description="PigletJS component skeleton" toReformat="false" toShortenFQNames="true">
+    <variable name="CONTENT" expression="" defaultValue="" alwaysStopAt="true" />
+    <variable name="STYLE" expression="" defaultValue="" alwaysStopAt="true" />
+    <variable name="SCRIPT" expression="" defaultValue="" alwaysStopAt="true" />
+    <context>
+      <option name="HTML" value="true" />
+      <option name="HTML_TEXT" value="true" />
+    </context>
+  </template>
+  <template name="pigp" value="$$P.$NAME$ = $VALUE$;" description="PigletJS regular state ($P)" toReformat="false" toShortenFQNames="true">
+    <variable name="NAME" expression="" defaultValue="&quot;count&quot;" alwaysStopAt="true" />
+    <variable name="VALUE" expression="" defaultValue="0" alwaysStopAt="true" />
+    <context>
+      <option name="JAVA_SCRIPT" value="true" />
+    </context>
+  </template>
+  <template name="pigb" value="$$B.$NAME$ = $$$$($VALUE$);" description="PigletJS by-reference state ($B)" toReformat="false" toShortenFQNames="true">
+    <variable name="NAME" expression="" defaultValue="&quot;value&quot;" alwaysStopAt="true" />
+    <variable name="VALUE" expression="" defaultValue="true" alwaysStopAt="true" />
+    <context>
+      <option name="JAVA_SCRIPT" value="true" />
+    </context>
+  </template>
+  <template name="pigel" value="$$element(&quot;$SEL$&quot;).onclick = () =&gt; {&#10;  $END$&#10;};" description="PigletJS element click handler" toReformat="true" toShortenFQNames="true">
+    <variable name="SEL" expression="" defaultValue="&quot;button&quot;" alwaysStopAt="true" />
+    <context>
+      <option name="JAVA_SCRIPT" value="true" />
+    </context>
+  </template>
+</templateSet>
