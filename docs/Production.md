@@ -19,4 +19,17 @@ The mode does not depend on how you ran the setup. The setup only picks the layo
 
 `--prod` and `NODE_ENV=production` do the same. `pig.mjs` sets `NODE_ENV` to `production` before anything else is loaded, and the server sends the same flag to the browser with the framework files, so the page does not try to open the live reload WebSocket.
 
-The server still compiles your components when it starts and prints one line when it is ready. Nothing is rebuilt after that, a change to a file needs a restart.
+Nothing is rebuilt while the server runs, a change to a file needs a new build and a restart. The server prints one line when it is ready.
+
+### Build :id=build
+
+```bash
+node pig.mjs build
+```
+
+compiles the components, pages and layouts into the `build` directory and writes `build/manifest.json` with the routes. The `build` directory is removed first, so a deleted component does not stay in it.
+The command exits with code `1` and writes no manifest when any file fails to compile (a component without a `<content>` tag, for example), so it can stop a deploy.
+
+`node pig.mjs --prod` loads the build when `build/manifest.json` exists, and compiles nothing on start. Without a build it compiles the components on start, like development mode does, and prints a note.
+
+The build does not copy `Pig.html`, the `public` directory or `src/modules`. The server reads them from your project.

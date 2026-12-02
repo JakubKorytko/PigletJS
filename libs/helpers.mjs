@@ -3,6 +3,7 @@
 import CONST from "@Piglet/misc/CONST";
 import fs from "fs";
 import { processAllComponents } from "@Piglet/parser/component";
+import { loadBuild } from "@Piglet/libs/build";
 import { watchDirectory } from "@Piglet/watcher/methods";
 import { routes } from "@Piglet/libs/routes";
 import { mergeWebTypes } from "@Piglet/builder/webTypes";
@@ -48,7 +49,10 @@ const getRouteFromRequest = (req) => {
   if (startsWithExact(CONST.customRouteAliases.piglet))
     return routeNames.piglet;
 
-  if (fs.existsSync(routes[path])) return routeNames.page;
+  // The routes of a build are known up front, the source files may not even be there
+  if (CONST.isProd ? routes[path] : fs.existsSync(routes[path])) {
+    return routeNames.page;
+  }
   return routeNames.file;
 };
 
@@ -73,7 +77,7 @@ function convertSelectorsPascalToSnake(cssText) {
 /**
  * Runs the component watcher. It compiles all components,
  * merges web types, and watches for file system changes.
- * In production it only compiles the components, there is nothing to watch.
+ * In production it loads the build, or compiles the components when there is none. There is nothing to watch.
  *
  * Also handles restart logs and error reporting.
  *
@@ -82,7 +86,10 @@ function convertSelectorsPascalToSnake(cssText) {
 async function runWatcher() {
   if (CONST.isProd) {
     try {
-      await processAllComponents();
+      if (!(await loadBuild())) {
+        console.msg("server.noBuild");
+        await processAllComponents();
+      }
       console.msg("server.runningProduction", CONST.PORT);
     } catch (err) {
       console.msg("server.initError", err);

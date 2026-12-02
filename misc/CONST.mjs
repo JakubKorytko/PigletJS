@@ -110,6 +110,13 @@ export default {
       initError: (err) => ["❌ Error during server initialization:", err],
       missingComponentName: "❌ Component name is missing",
       controllerError: (err) => err,
+      noBuild:
+        "No build found, compiling components on start. Run 'node pig.mjs build' to build ahead of time.",
+    },
+    build: {
+      started: "Building the app...",
+      done: (dir) => `Build finished: ${dir}`,
+      failed: (count) => `Build failed, ${count} file(s) with errors.`,
     },
     consoleMsg: {
       invalidMessageType: (path) =>

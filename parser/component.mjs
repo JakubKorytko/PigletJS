@@ -336,6 +336,7 @@ async function buildComponent(filePath) {
     const content = getContentTag(html);
 
     if (!content) {
+      buildErrors.push(filePath);
       console.msg("components.missingContent", filePath);
     }
 
@@ -385,6 +386,7 @@ async function buildComponent(filePath) {
     Component content: ${html}${content}
     External data: ${externalCSS}${externalJS}`;
   } catch (err) {
+    buildErrors.push(filePath);
     if (err.message === "components.outputGenerationError") {
       console.msg(err.message, err);
     } else {
@@ -504,6 +506,7 @@ async function processAllComponents(dir = resolvePath("@/components")) {
       }
     }
   } catch (err) {
+    buildErrors.push(dir);
     console.msg("components.processingError", err);
   }
 
@@ -511,7 +514,11 @@ async function processAllComponents(dir = resolvePath("@/components")) {
   return descriptions;
 }
 
+// Files that failed to build, the build command fails when this is not empty
+const buildErrors = [];
+
 export {
+  buildErrors,
   buildComponent,
   processAllComponents,
   getContentTag,
