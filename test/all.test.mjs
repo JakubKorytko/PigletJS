@@ -1,0 +1,7 @@
+// One entry for `npm test`: node --test cannot expand globs on every Node version and shell
+import "./minify.test.mjs";
+import "./minify.behavior.test.mjs";
+import "./cli.test.mjs";
+import "./pack.test.mjs";
+import "./ide.test.mjs";
+import "./e2e.test.mjs";

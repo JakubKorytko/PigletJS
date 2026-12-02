@@ -22,6 +22,8 @@ const HELPERS = {
   $$H: "Herd that is reactive at all depths. `$H` and `$$H` use the same data, only the way a herd is created differs.",
   $$L: "Litter that is reactive at all depths. `$L` and `$$L` use the same data, only the way a value is created differs.",
   $$: "Sets the initial value of a state: `$P.name = $$(value)`. The initializer only applies on first read.",
+  $: "Tagged template that creates a component element with non-string attributes: $`<Tag ${{ attr: value }} />`.",
+  out: "`throw out;` stops the component script early. It works like a top-level `return`, which IDEs may flag.",
   $attrs: "Attributes passed to this component, for example `const { title } = $attrs;`.",
   $reason: "Why the script is running, for example `Component rendered`, `stateChange`, `herdUpdate`, `litterUpdate`, `Attributes changed`, `WS Reload`.",
   $this: "The current component instance (preferred over `this` at the top level of a component script).",

@@ -1,0 +1,138 @@
+import { describe, test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { spawn, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import net from "node:net";
+import os from "node:os";
+import path from "node:path";
+
+const root = path.resolve(import.meta.dirname, "..");
+const app = fs.mkdtempSync(path.join(os.tmpdir(), "piglet-e2e-"));
+let server;
+let port;
+
+const freePort = () =>
+  new Promise((resolve) => {
+    const probe = net.createServer().listen(0, () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
+  });
+
+// A raw request, so the path reaches the server exactly as written
+const raw = (requestPath, headers = {}) =>
+  new Promise((resolve, reject) => {
+    const request = http.get(
+      { host: "127.0.0.1", port, path: requestPath, headers },
+      (res) => {
+        const chunks = [];
+        res.on("data", (chunk) => chunks.push(chunk));
+        res.on("end", () =>
+          resolve({ res, body: Buffer.concat(chunks).toString() }),
+        );
+      },
+    );
+    request.on("error", reject);
+  });
+
+const waitForServer = async () => {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    try {
+      return await raw("/");
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  }
+  throw new Error("The server did not start in 30 seconds");
+};
+
+describe("end to end", () => {
+  before(async () => {
+    const setup = spawnSync(
+      process.execPath,
+      [
+        path.join(root, "setup.mjs"),
+        "--yes",
+        "--template=example",
+        `--cwd=${app}`,
+      ],
+      { stdio: "ignore" },
+    );
+    assert.equal(setup.status, 0, "setup failed");
+
+    const build = spawnSync(process.execPath, ["pig.mjs", "build"], {
+      cwd: app,
+      stdio: "ignore",
+    });
+    assert.equal(build.status, 0, "build failed");
+
+    port = await freePort();
+    server = spawn(process.execPath, ["pig.mjs", "--prod"], {
+      cwd: app,
+      env: { ...process.env, PORT: String(port), HOST: "127.0.0.1" },
+      stdio: "ignore",
+    });
+    await waitForServer();
+  });
+
+  after(async () => {
+    if (server && server.exitCode === null) {
+      const exited = new Promise((resolve) => server.once("exit", resolve));
+      server.kill();
+      await exited;
+    }
+    // The retries cover Windows, where a just stopped process may still hold its directory
+    fs.rmSync(app, { recursive: true, force: true, maxRetries: 10 });
+  });
+
+  test("setup, build and start give a working app", async () => {
+    assert.ok(fs.existsSync(path.join(app, "build", "manifest.json")));
+    const { res, body } = await raw("/");
+    assert.equal(res.statusCode, 200);
+    assert.match(body, /<app-root/);
+  });
+
+  test("responses carry the security headers", async () => {
+    const { res } = await raw("/");
+    assert.equal(res.headers["x-content-type-options"], "nosniff");
+    assert.equal(res.headers["x-frame-options"], "SAMEORIGIN");
+  });
+
+  test("framework files are compressed, cached and revalidated", async () => {
+    const { res } = await raw("/Piglet/helpers", { "Accept-Encoding": "br" });
+    assert.equal(res.headers["content-encoding"], "br");
+
+    const again = await raw("/Piglet/helpers", {
+      "Accept-Encoding": "br",
+      "If-None-Match": res.headers.etag,
+    });
+    assert.equal(again.res.statusCode, 304);
+
+    const refused = await raw("/Piglet/helpers", {
+      "Accept-Encoding": "br;q=0, gzip",
+    });
+    assert.equal(refused.res.headers["content-encoding"], "gzip");
+  });
+
+  test("an unknown path answers 404", async () => {
+    const { res } = await raw("/definitely/not/here");
+    assert.equal(res.statusCode, 404);
+  });
+
+  test("the component route cannot read files outside the build", async () => {
+    // Backslashes only separate directories on Windows, so Linux gets the encoded slash form
+    const requestPaths =
+      process.platform === "win32"
+        ? ["/component/script/..\..\server\index", "/component/html/..\..\Pig"]
+        : [
+            "/component/script/..%2f..%2fserver%2findex",
+            "/component/html/..%2f..%2fPig",
+          ];
+    for (const requestPath of requestPaths) {
+      const { body } = await raw(requestPath);
+      assert.ok(!body.includes("server.listen"), requestPath);
+      assert.ok(!body.includes("<!doctype html"), requestPath);
+    }
+  });
+});

@@ -30,9 +30,9 @@ intellijPlatform {
     }
 }
 
-// The bundled Web-Types are the ones PigletJS generates, taken from the repository root so they cannot fall behind.
+// The bundled Web-Types are the framework ones, taken from the repository so they cannot fall behind.
 tasks.processResources {
-    from(layout.projectDirectory.file("../../web-types.json")) {
+    from(layout.projectDirectory.file("../../builder/native-web-types.json")) {
         into("web-types")
         rename { "piglet.web-types.json" }
     }

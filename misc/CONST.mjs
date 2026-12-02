@@ -245,6 +245,7 @@ export default {
       "extension",
       "ide",
       "templates",
+      "test",
     ]),
     files: new Set([
       ".gitignore",

@@ -85,20 +85,34 @@ function parseCli(argv) {
       preset.host = true;
     } else if (flag === "--template") {
       asked = true;
-      if (value && value in TEMPLATES) preset.template = TEMPLATES[value];
-      else result.errors.push(`--template must be one of: ${Object.keys(TEMPLATES).join(", ")}`);
+      if (value && Object.hasOwn(TEMPLATES, value))
+        preset.template = TEMPLATES[value];
+      else
+        result.errors.push(
+          `--template must be one of: ${Object.keys(TEMPLATES).join(", ")}`,
+        );
     } else if (flag === "--files") {
       asked = true;
-      const list = value === "all" ? CONFIG_FILES : value === "none" ? [] : (value ?? "").split(",");
+      const list =
+        value === "all"
+          ? CONFIG_FILES
+          : value === "none"
+            ? []
+            : (value ?? "").split(",");
       const unknown = list.filter((name) => !CONFIG_FILES.includes(name));
       if (value === undefined || value === "" || unknown.length) {
-        result.errors.push(`--files must be all, none or a list of: ${CONFIG_FILES.join(", ")}`);
+        result.errors.push(
+          `--files must be all, none or a list of: ${CONFIG_FILES.join(", ")}`,
+        );
       } else {
         preset.files = [...list];
       }
     } else if (flag === "--cwd") {
       if (value) result.cwd = value;
-      else result.errors.push("--cwd needs a directory, for example --cwd=./my-app");
+      else
+        result.errors.push(
+          "--cwd needs a directory, for example --cwd=./my-app",
+        );
     } else {
       result.errors.push(`Unknown option: ${arg}`);
     }
@@ -124,7 +138,9 @@ async function runCli(packageRoot, argv) {
   }
 
   if (opts.version) {
-    const pkg = JSON.parse(fs.readFileSync(path.join(packageRoot, "package.json"), "utf8"));
+    const pkg = JSON.parse(
+      fs.readFileSync(path.join(packageRoot, "package.json"), "utf8"),
+    );
     console.log(pkg.version);
     process.exit(0);
   }
@@ -136,15 +152,17 @@ async function runCli(packageRoot, argv) {
 
   if (opts.cwd) {
     const dir = path.resolve(opts.cwd);
-    if (!fs.existsSync(dir)) {
-      console.error(`--cwd directory does not exist: ${dir}`);
+    if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) {
+      console.error(`--cwd is not an existing directory: ${dir}`);
       process.exit(2);
     }
     process.chdir(dir);
   }
 
   if (!opts.source && !opts.preset && !process.stdin.isTTY) {
-    console.error(`There is no terminal to ask questions in. Pass --yes or any of the options below.\n\n${USAGE}`);
+    console.error(
+      `There is no terminal to ask questions in. Pass --yes or any of the options below.\n\n${USAGE}`,
+    );
     process.exit(2);
   }
 
@@ -179,7 +197,9 @@ async function runCli(packageRoot, argv) {
     }
   }
 
-  const builder = await import(pathToFileURL(path.join(pigletDir, "builder", "index.mjs")).href);
+  const builder = await import(
+    pathToFileURL(path.join(pigletDir, "builder", "index.mjs")).href
+  );
 
   try {
     await builder.default(pigletDir, opts.source, opts.preset);

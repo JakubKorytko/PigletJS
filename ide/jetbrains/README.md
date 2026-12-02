@@ -4,7 +4,7 @@ Minimal plugin for WebStorm and IntelliJ IDEA Ultimate (needs the bundled JavaSc
 
 - `*.pig.html` is treated as HTML (embedded JS and CSS work), `*.pig.mjs` as JavaScript, `*.pig.css` as CSS.
 - Live templates (group PigletJS): `pigc` component skeleton, `pigp` `$P` state, `pigb` `$B` state, `pigel` click handler.
-- Web-Types for the built-in Piglet components are bundled (`polySymbols.webTypes` extension, 2026.x builds). The build copies them from `web-types.json` in the repository root, so build the plugin from inside the repository.
+- Web-Types for the built-in Piglet components are bundled (`polySymbols.webTypes` extension, 2026.x builds). The build copies them from `builder/native-web-types.json`, so build the plugin from inside the repository.
 
 ## Build
 
@@ -24,7 +24,7 @@ Settings > Plugins > gear icon > Install Plugin from Disk, pick the zip, restart
 ## Web-Types fallback
 
 If component autocomplete does not show up (for example on 2025.x, where the extension point has another name),
-add this to your project `package.json`, with `web-types.json` from the PigletJS repo next to it:
+add this to your project `package.json`, with the `web-types.json` that the PigletJS development server writes into your project:
 
 ```json
 { "web-types": "./web-types.json" }

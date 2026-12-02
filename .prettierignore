@@ -1,0 +1,14 @@
+# Files with @Parser markers are not valid JavaScript before the server writes the values
+browser/config.mjs
+browser/classes/AppRoot.mjs
+
+# Not source code
+docs/
+ide/
+templates/
+@jsdocs/
+@types/
+web-types.json
+package-lock.json
+build/
+piglet/

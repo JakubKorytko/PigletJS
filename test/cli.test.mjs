@@ -1,0 +1,56 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { parseCli } from "../builder/cli.mjs";
+
+test("no options means the questions are asked", () => {
+  const result = parseCli([]);
+  assert.equal(result.preset, null);
+  assert.equal(result.source, false);
+  assert.deepEqual(result.errors, []);
+});
+
+test("--yes uses the defaults", () => {
+  const { preset } = parseCli(["--yes"]);
+  assert.deepEqual(preset, {
+    template: "exampleApp",
+    extension: false,
+    host: false,
+    files: ["jsconfig.json", "package.json", ".gitignore"],
+  });
+});
+
+test("options set their part of the preset", () => {
+  const { preset, errors } = parseCli([
+    "--template=structure",
+    "--extension",
+    "--hosts",
+    "--files=package.json",
+  ]);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(preset, {
+    template: "structureOnly",
+    extension: true,
+    host: true,
+    files: ["package.json"],
+  });
+});
+
+test("--files accepts none and all", () => {
+  assert.deepEqual(parseCli(["--files=none"]).preset.files, []);
+  assert.equal(parseCli(["--files=all"]).preset.files.length, 3);
+});
+
+test("wrong values are reported", () => {
+  assert.equal(parseCli(["--template=nope"]).errors.length, 1);
+  assert.equal(parseCli(["--files=readme.md"]).errors.length, 1);
+  assert.equal(parseCli(["--files="]).errors.length, 1);
+  assert.equal(parseCli(["--cwd"]).errors.length, 1);
+  assert.equal(parseCli(["--bogus"]).errors.length, 1);
+});
+
+test("--help, --version, --source and --cwd are read", () => {
+  assert.equal(parseCli(["-h"]).help, true);
+  assert.equal(parseCli(["--version"]).version, true);
+  assert.equal(parseCli(["--source"]).source, true);
+  assert.equal(parseCli(["--cwd=app"]).cwd, "app");
+});

@@ -21,7 +21,6 @@
     "@types",
     "pig.mjs",
     "setup.mjs",
-    "web-types.json",
     "README.md",
     "LICENSE"
   ],
@@ -43,9 +42,12 @@
     "component-based"
   ],
   "scripts": {
-    "setup": "node setup.mjs"
+    "setup": "node setup.mjs",
+    "test": "node --test test/all.test.mjs",
+    "format": "npx --yes prettier@3 --write .",
+    "format:check": "npx --yes prettier@3 --check ."
   },
-  "web-types": "./web-types.json",
+  "web-types": "./builder/native-web-types.json",
   "engines": {
     "node": ">=20.11"
   },

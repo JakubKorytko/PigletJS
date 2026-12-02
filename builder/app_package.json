@@ -8,6 +8,7 @@
     "start": "node pig.mjs --prod",
     "build": "node pig.mjs build"
   },
+  "web-types": "./web-types.json",
   "engines": {
     "node": ">=20.11"
   }

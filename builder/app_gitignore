@@ -3,3 +3,4 @@ build/
 .idea/*
 !.idea/inspectionProfiles
 !.idea/webResources.xml
+/web-types.json

@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - VS Code extension in `ide/vscode`: `.pig.html` highlighting, snippets and component completion, install from a `.vsix`
 - JetBrains plugin in `ide/jetbrains`: `.pig.*` file types, live templates and component completion, install from a zip
 - The setup takes options (--yes, --template, --extension, --hosts, --files, --cwd, --help, --version) so it runs without a terminal, and it exits with a code that tells what happened
+- The repository has automated tests (`npm test`), a CI workflow for Linux and Windows on Node 20.11 and 22, and `.editorconfig` and prettier settings (`npm run format:check`)
 
 ### Changed
 

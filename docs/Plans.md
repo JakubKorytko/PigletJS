@@ -24,7 +24,7 @@ The [browser extension](Browser_extension) shows component state and Herd, but n
 
 ### IDE support :id=ide
 
-PigletJS ships `web-types.json`, which gives component autocompletion in IDEs that read web-types.
+PigletJS ships `builder/native-web-types.json` (the `web-types` field of its `package.json`), which describes the framework elements for IDEs that read web-types. Your own components are added to the `web-types.json` of your project when the development server starts.
 The repository also holds a VS Code extension (`ide/vscode`) and a JetBrains plugin (`ide/jetbrains`) that you can install from a file, see [Editor support](Getting_started#editors). Neither is published to a marketplace yet.
 They give syntax highlighting, snippets and component completion. Linting, error checking and completion inside component scripts for the data available there are still planned.
 

@@ -94,7 +94,11 @@ export function createStackedLogger({ limit = 10, preLog = "" } = {}) {
     }
   }
 
-  if (redraw) console.hideCursor();
+  if (redraw) {
+    console.hideCursor();
+    // A failed setup exits without stop(), so the cursor is restored here too
+    process.once("exit", () => console.showCursor());
+  }
 
   /** @type {Logger['create']} */
   const create = function (id, label, color = null) {
