@@ -334,6 +334,9 @@ async function buildComponent(filePath) {
       console.msg("components.missingContent", filePath);
     }
 
+    // Without a <content> tag there is nothing to build, and "undefined" would be written into the output
+    if (content === undefined) return;
+
     const fileBase = path.basename(filePath, ".pig.html");
     const directoryBase = path.basename(path.dirname(filePath));
     const baseName = componentSourceName(fileBase, directoryBase);

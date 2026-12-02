@@ -221,18 +221,27 @@ const transformIntoReadableRequest = (routeName, req) => {
  */
 const serverHandler = async (req, res) => {
   if (isRequestFromServer(req)) {
-    const routeName = getRouteFromRequest(req);
-    const route = req.socket.server.customRoutes[routeName];
-    req.pigDescription = transformIntoReadableRequest(routeName, req);
+    try {
+      const routeName = getRouteFromRequest(req);
+      const route = req.socket.server.customRoutes[routeName];
+      req.pigDescription = transformIntoReadableRequest(routeName, req);
 
-    if (typeof req.socket.server.customRoutes.middleware === "function") {
-      const middleware = req.socket.server.customRoutes.middleware;
-      await middleware(req, res);
-    }
+      if (typeof req.socket.server.customRoutes.middleware === "function") {
+        const middleware = req.socket.server.customRoutes.middleware;
+        await middleware(req, res);
+      }
 
-    if (!res.writableEnded && !res.headersSent) {
-      return route(req, res);
+      if (!res.writableEnded && !res.headersSent) {
+        return await route(req, res);
+      }
+    } catch (err) {
+      console.msg("server.controllerError", err);
+      if (!res.headersSent) res.writeHead(500);
+      if (!res.writableEnded) res.end("Internal Server Error");
     }
+  } else {
+    res.writeHead(500);
+    res.end("Internal Server Error");
   }
 };
 

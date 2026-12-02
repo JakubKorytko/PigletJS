@@ -42,6 +42,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Building two pages at once no longer loses entries in `paths.json`
 - A `Layout.pig.html` without a `<content>` block is skipped instead of building a page with the text `undefined`
 - Pig.html tags that only start with `App` (for example `<AppNavbar />`) are no longer turned into a second `app-root`
+- Files in public/ such as fonts, WebP images, video and source maps are served with their real content type
+- A missing or failing API controller answers with a short JSON error (404 or 500) instead of the HTML of the not found page, and a component file without a <content> tag is reported and skipped instead of building a file with 'undefined' in it
+- The component route could read files outside the build directories on Windows (for example server/index.mjs) with a name that contains backslashes
+- API routes work when the project path contains `#` or `%`
+- A request line with an invalid URL answers 500 instead of stopping the server
+- `/modules` and `/Piglet` requests with `..` segments cannot read files outside `src/modules` and `browser` (for example server API controllers)
+- A route controller or middleware that throws or rejects answers with 500 instead of crashing the server
+- Static file requests cannot leave `src/public` with `..` segments
 
 ## 0.0.1 (2025-06-09)
 

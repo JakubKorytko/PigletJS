@@ -53,4 +53,21 @@ const getRootDirFromArgv = (processArgvArray) => {
   return arg ? arg.replace("--rootDir=", "") : null;
 };
 
-export { resolvePath, getRootDirFromArgv };
+/**
+ * Checks that a resolved path stays inside a base directory (the directory itself does not count).
+ *
+ * @param {string} baseDir - The directory that must contain the path.
+ * @param {string} filePath - The resolved path to check.
+ * @returns {boolean}
+ */
+const isInsideDir = (baseDir, filePath) => {
+  const relative = path.relative(baseDir, filePath);
+  return (
+    relative !== "" &&
+    relative !== ".." &&
+    !relative.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(relative)
+  );
+};
+
+export { resolvePath, getRootDirFromArgv, isInsideDir };

@@ -1,4 +1,4 @@
-import { resolvePath } from "@Piglet/utils/paths";
+import { resolvePath, isInsideDir } from "@Piglet/utils/paths";
 import path from "path";
 import CONST from "@Piglet/misc/CONST";
 import fs from "fs";
@@ -14,6 +14,12 @@ export default (req, res) => {
   }
 
   const filePath = resolvePath(`@/browser/${pathWithoutPiglet}.mjs`);
+  if (!isInsideDir(resolvePath("@/browser"), filePath)) {
+    // noinspection JSIgnoredPromiseFromCall
+    notFound(res, req.url);
+    return;
+  }
+
   const ext = path.extname(filePath);
   const contentType = CONST.mimeTypes[ext] || "application/javascript";
 

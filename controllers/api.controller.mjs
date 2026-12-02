@@ -1,7 +1,7 @@
 import path from "path";
+import { pathToFileURL } from "url";
 import fs from "fs/promises";
-import { resolvePath } from "@Piglet/utils/paths";
-import notFound from "@Piglet/libs/notfound";
+import { resolvePath, isInsideDir } from "@Piglet/utils/paths";
 import console from "@Piglet/utils/console";
 
 export default async (req, res) => {
@@ -14,19 +14,32 @@ export default async (req, res) => {
   const controllerPath = path.join(...segments, "controller.mjs");
   const filePath = resolvePath(`@/server/api/${controllerPath}`);
 
-  try {
-    await fs.access(filePath);
+  /** API clients get a short JSON error, not the HTML of the not found page. */
+  const fail = (status, message) => {
+    if (res.headersSent) return;
+    res.writeHead(status, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error: message }));
+  };
 
-    const controller = (await import(`file://${filePath}`)).default;
+  const exists = isInsideDir(resolvePath("@/server/api"), filePath)
+    ? await fs.access(filePath).then(
+        () => true,
+        () => false,
+      )
+    : false;
+
+  if (!exists) return fail(404, "Not found");
+
+  try {
+    const controller = (await import(pathToFileURL(filePath).href)).default;
 
     if (typeof controller === "function") {
-      return controller(req, res);
+      return await controller(req, res);
     } else {
-      res.writeHead(500);
-      res.end("Controller must export a default function");
+      fail(500, "Controller must export a default function");
     }
   } catch (err) {
     console.msg("server.controllerError", err);
-    await notFound(res, req.url);
+    fail(500, "Internal Server Error");
   }
 };

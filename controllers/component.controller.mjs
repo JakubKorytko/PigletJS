@@ -1,7 +1,20 @@
 import CONST from "@Piglet/misc/CONST";
 import fs from "fs";
-import { resolvePath } from "@Piglet/utils/paths";
+import { resolvePath, isInsideDir } from "@Piglet/utils/paths";
 import { getLayoutFilePath, getPaths } from "@Piglet/libs/helpers";
+
+/**
+ * Names the build directory that holds the files of a component route.
+ *
+ * @param {string} url
+ * @returns {string}
+ */
+const buildDirFor = (url) => {
+  const { html, script } = CONST.customRouteSubAliases.component;
+  if (url.startsWith(html)) return "builtHTML";
+  if (url.startsWith(script)) return "builtScript";
+  return "builtLayouts";
+};
 
 export default (req, res) => {
   const { html, script, layout } = CONST.customRouteSubAliases.component;
@@ -47,7 +60,11 @@ export default (req, res) => {
     return;
   }
 
-  if (!filePath || !fs.existsSync(filePath)) {
+  if (
+    !filePath ||
+    !isInsideDir(resolvePath(`@/${buildDirFor(req.url)}`), filePath) ||
+    !fs.existsSync(filePath)
+  ) {
     res.writeHead(200, { "Content-Type": "application/javascript" });
     res.end(CONST.browser.componentNotFound);
     return;

@@ -1,4 +1,4 @@
-import { resolvePath } from "@Piglet/utils/paths";
+import { resolvePath, isInsideDir } from "@Piglet/utils/paths";
 import path from "path";
 import CONST from "@Piglet/misc/CONST";
 import fs from "fs";
@@ -12,7 +12,14 @@ export default (req, res) => {
     return;
   }
   const filePath = resolvePath(`@${req.url.split("?")[0]}`);
-  const ext = path.extname(filePath);
+
+  if (!isInsideDir(resolvePath("@/public"), filePath)) {
+    // noinspection JSIgnoredPromiseFromCall
+    notFound(res, req.url);
+    return;
+  }
+
+  const ext = path.extname(filePath).toLowerCase();
   const contentType = CONST.mimeTypes[ext] || "application/octet-stream";
 
   fs.readFile(filePath, (err, data) => {
