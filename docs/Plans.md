@@ -24,16 +24,17 @@ The [browser extension](Browser_extension) shows component state and Herd, but n
 
 ### IDE support :id=ide
 
-PigletJS ships `web-types.json`, which gives component autocompletion in IDEs that read web-types. There is no dedicated IDE plugin yet, so linting, error checking, and
-autocompletion inside component scripts may not work as expected in your development environment.
-The goal is an IDE plugin that understands PigletJS components, their scripts, and the data available in them.
+PigletJS ships `web-types.json`, which gives component autocompletion in IDEs that read web-types.
+The repository also holds a VS Code extension (`ide/vscode`) and a JetBrains plugin (`ide/jetbrains`) that you can install from a file, see [Editor support](Getting_started#editors). Neither is published to a marketplace yet.
+They give syntax highlighting, snippets and component completion. Linting, error checking and completion inside component scripts for the data available there are still planned.
 
 ### NPM package :id=npm
 
-The only way to install PigletJS right now is to clone the repository and build it yourself.
-In the future, PigletJS will be available on NPM, making it easier to install and update.
+The package is prepared as `pigletjs` (`npx pigletjs`, see [Installation](Getting_started#installation)) but it is not published yet. Until then, clone the repository.
+Publishing is `npm publish` from the repository root, the `files` list in `package.json` decides what goes into the package.
 
 ### Chrome Web Store :id=chrome-web-store
 
 The [browser extension](Browser_extension) is loaded as an unpacked extension from the `extension` directory of the repository.
-In the future, it will be available on the Chrome Web Store.
+It is prepared for the Chrome Web Store and Firefox Add-ons (`node ide/store/build.mjs` builds a zip for each, `ide/store/LISTING.md` has the listing text and the permission reasons), but it is not submitted yet.
+Submitting needs a developer account in each store, a public privacy policy URL and final screenshots.

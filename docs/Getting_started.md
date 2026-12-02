@@ -84,6 +84,21 @@ Since PigletJS do not require any node modules nor npm at all, you only need Nod
 
 1. Finish the setup by following the instructions in the terminal.
 
+The package is also prepared for npm under the name `pigletjs`, but it is not published yet. Once it is, the same setup runs without cloning, in an empty project directory:
+
+```bash
+npx pigletjs
+```
+
+Add `--dev` (`npx pigletjs --dev`) for the development setup, which copies the framework into a `PigletJS` directory of your project and creates `start.mjs`.
+
+### Editor support :id=editors
+
+The repository has a VS Code extension (`ide/vscode`) and a JetBrains plugin (`ide/jetbrains`). Neither is published, both install from a file:
+
+- VS Code: `code --install-extension ide/vscode/pigletjs-0.0.2.vsix` (build it with `npx @vscode/vsce package --no-dependencies` in `ide/vscode`).
+- WebStorm and IntelliJ IDEA: build with `./gradlew buildPlugin` in `ide/jetbrains` (needs JDK 21 and a local IDE, see its README), then Settings, Plugins, Install Plugin from Disk, and pick `build/distributions/pigletjs-jetbrains-0.0.2.zip`.
+
 ## Configuration :id=configuration
 
 PigletJS has a simple configuration for enabling or disabling debugging features.
