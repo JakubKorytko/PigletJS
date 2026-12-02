@@ -1,5 +1,4 @@
 import http from "http";
-import console from "@Piglet/utils/console";
 import CONST from "@Piglet/misc/CONST";
 import { proxyHandler, serverHandler } from "@Piglet/libs/helpers";
 import {

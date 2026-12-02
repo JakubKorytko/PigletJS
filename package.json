@@ -44,6 +44,7 @@
   "scripts": {
     "setup": "node setup.mjs",
     "test": "node --test test/all.test.mjs",
+    "lint": "npx --yes eslint@9 .",
     "format": "npx --yes prettier@3 --write .",
     "format:check": "npx --yes prettier@3 --check ."
   },
