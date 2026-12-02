@@ -36,3 +36,12 @@ The build also minifies what it compiled: the component scripts, the `<style>` b
 The minifier removes comments and extra whitespace. It never touches the inside of strings, template literals and regex literals, and it keeps line breaks so code that relies on automatic semicolons still works.
 
 The build does not copy `Pig.html`, the `public` directory or `src/modules`, and it does not minify them. The server reads them from your project as they are.
+
+### Compression and caching :id=caching
+
+In production the server compresses text files (HTML, JavaScript, CSS, JSON, SVG) with Brotli when the browser sends `Accept-Encoding: br`, or with gzip when it sends `gzip`. Files under 1 KB are sent as they are. Each file is compressed once and kept in memory.
+
+Every file also gets an `ETag` and `Cache-Control: no-cache`. The browser may keep the file, but it asks the server before using it, and the server answers `304 Not Modified` with no body when the file did not change.
+This applies to the framework files, the compiled components, `public`, `src/modules` and the HTML page. It does not apply to your API routes, those answer with whatever your controllers write.
+
+Development mode sends every file as it is.

@@ -4,6 +4,7 @@ import CONST from "@Piglet/misc/CONST";
 import fs from "fs";
 import { routeAliases } from "@Piglet/libs/routes";
 import notFound from "@Piglet/libs/notfound";
+import { sendBody } from "@Piglet/libs/respond";
 import Parser from "@Piglet/parser/values";
 
 export default (req, res) => {
@@ -52,8 +53,7 @@ export default (req, res) => {
 
       code = routesInjection + code;
 
-      res.writeHead(200, { "Content-Type": contentType });
-      res.end(code);
+      sendBody(req, res, code, contentType);
     }
   });
 };

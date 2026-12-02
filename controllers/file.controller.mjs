@@ -3,6 +3,7 @@ import path from "path";
 import CONST from "@Piglet/misc/CONST";
 import fs from "fs";
 import notFound from "@Piglet/libs/notfound";
+import { sendBody } from "@Piglet/libs/respond";
 import { convertSelectorsPascalToSnake } from "@Piglet/libs/helpers";
 
 export default (req, res) => {
@@ -34,8 +35,7 @@ export default (req, res) => {
       ) {
         result = convertSelectorsPascalToSnake(data.toString());
       }
-      res.writeHead(200, { "Content-Type": contentType });
-      res.end(result);
+      sendBody(req, res, result, contentType);
     }
   });
 };

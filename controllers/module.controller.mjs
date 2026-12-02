@@ -3,6 +3,7 @@ import path from "path";
 import CONST from "@Piglet/misc/CONST";
 import fs from "fs";
 import notFound from "@Piglet/libs/notfound";
+import { sendBody } from "@Piglet/libs/respond";
 
 export default (req, res) => {
   const pathWithoutModule = req.url
@@ -24,8 +25,7 @@ export default (req, res) => {
       // noinspection JSIgnoredPromiseFromCall
       notFound(res, req.url);
     } else {
-      res.writeHead(200, { "Content-Type": contentType });
-      res.end(data);
+      sendBody(req, res, data, contentType);
     }
   });
 };

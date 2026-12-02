@@ -2,6 +2,7 @@ import CONST from "@Piglet/misc/CONST";
 import fs from "fs";
 import { resolvePath, isInsideDir } from "@Piglet/utils/paths";
 import { getLayoutFilePath, getPaths } from "@Piglet/libs/helpers";
+import { sendBody } from "@Piglet/libs/respond";
 
 /**
  * Names the build directory that holds the files of a component route.
@@ -84,8 +85,7 @@ export default (req, res) => {
         contentType = "application/javascript";
       }
 
-      res.writeHead(200, { "Content-Type": contentType });
-      res.end(data);
+      sendBody(req, res, data, contentType);
     }
   });
 };
