@@ -105,6 +105,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The production server exits with code 1 when the build manifest cannot be loaded, and HOST is only added to a numeric port
 - The package and the editor plugins describe the framework elements only, the root web-types.json that listed the example app components is gone
 - A failed hosts step ends the setup with an error, and the setup with `--source` tells when PigletJS/ is older than the package
+- Component styles keep the case of declaration values such as url(Img/Logo.png) and font-family names
 
 ## 0.0.1 (2025-06-09)
 

@@ -4,4 +4,5 @@ import "./minify.behavior.test.mjs";
 import "./cli.test.mjs";
 import "./pack.test.mjs";
 import "./ide.test.mjs";
+import "./css.test.mjs";
 import "./e2e.test.mjs";

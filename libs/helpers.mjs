@@ -63,14 +63,17 @@ const getRouteFromRequest = (req) => {
  * @returns {string} - The CSS text with PascalCase selectors converted to snake-case.
  */
 function convertSelectorsPascalToSnake(cssText) {
-  return cssText.replace(/([^{]+){/g, (match, selectorGroup) => {
+  return cssText.replace(/([^{]+){/g, (match, group) => {
+    // The group also holds the declarations of the previous rule, only the text after them is a selector
+    const start = Math.max(group.lastIndexOf("}"), group.lastIndexOf(";")) + 1;
+    const selectorGroup = group.slice(start);
     const converted = selectorGroup.replace(
       /(?<![#.:\-\w])([A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+)*)(?![\w-])/g,
       (_, name) => {
         return name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
       },
     );
-    return converted + "{";
+    return group.slice(0, start) + converted + "{";
   });
 }
 
