@@ -6,25 +6,11 @@ import fs from "fs";
 import { spawn } from "child_process";
 import CONST from "../misc/CONST.mjs";
 import console from "../utils/console.mjs";
+import { minifyJS } from "../utils/minify.mjs";
 import runSetup from "./wizard.mjs";
 import { createStackedLogger } from "./stackedLogger.mjs";
 
 const CURRENT_DIR = process.cwd();
-
-/**
- * Minifies the given code by removing comments and whitespace.
- *
- * @param {string} code - The code to minify.
- * @returns {string} The minified code.
- */
-function safeMinify(code) {
-  return code
-    .replace(/^[ \t]*\/\/.*$/gm, "")
-    .replace(/\/\*\*[\s\S]*?\*\/|\/\*[^*][\s\S]*?\*\//g, "")
-    .replace(/[ \t]{2,}/g, " ")
-    .replace(/[\r\n]{2,}/g, "\n")
-    .trim();
-}
 
 /**
  * Minifies all MJS files in the given directory.
@@ -43,7 +29,7 @@ async function minifyMjsFiles(dir, logger) {
       await minifyMjsFiles(fullPath, logger);
     } else if (entry.isFile() && entry.name.endsWith(".mjs")) {
       const content = await fsp.readFile(fullPath, "utf-8");
-      const minified = safeMinify(content);
+      const minified = minifyJS(content);
       await fsp.writeFile(fullPath, minified, "utf-8");
       logger("minify", entry.name);
     }

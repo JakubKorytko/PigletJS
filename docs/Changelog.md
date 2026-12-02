@@ -74,6 +74,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The docs load their CDN scripts and theme at exact versions with SRI hashes
 - `engines` field and docs name Node.js 20.11 as the minimum
 - Browser type declarations (`@types` and `@jsdocs`) were brought in line with the code: `@types` compiles with TypeScript, and `Litter`, `Socket`, `State`, `Herd`, the helpers, `window.location.route/params/candidate` and `ScriptArgs` are declared
+- The minifier no longer reads a slash after a string, a template literal or a postfix ++ or -- as the start of a regex
+- The minifier keeps the space in `a < !--b`, which would turn into an HTML comment start
+- The minifier used for the production copy no longer changes spaces, comment-like text or regexes inside strings and template literals
 
 ## 0.0.1 (2025-06-09)
 
