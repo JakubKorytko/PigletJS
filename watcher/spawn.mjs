@@ -14,11 +14,11 @@ import CONST from "../misc/CONST.mjs";
  * @param {boolean} prod - Whether the production build is being run.
  */
 const runApplication = (rootDir, prod) => {
-  spawn(
-    "node",
+  const child = spawn(
+    process.execPath,
     [
       "--import",
-      `"data:text/javascript,${encodeURIComponent(
+      `data:text/javascript,${encodeURIComponent(
         fs
           .readFileSync(
             `./${CONST.dirPath(prod)}/watcher/loader-arg.mjs`,
@@ -26,18 +26,29 @@ const runApplication = (rootDir, prod) => {
           )
           .toString()
           .replace("__dirname", `./${CONST.dirPath(prod)}/watcher/loader.mjs`),
-      )}"`,
+      )}`,
       `./${CONST.dirPath(prod)}/watcher/index.mjs`,
-      `--rootDir="${pathToFileURL(rootDir)}"`,
+      `--rootDir=${pathToFileURL(rootDir)}`,
     ],
     {
       env: {
+        ...process.env,
         NODE_ENV: prod ? "production" : "development",
       },
       stdio: "inherit",
-      shell: true,
     },
   );
+
+  // The launcher ends with the watcher and with its exit code, so scripts and process managers see the real result
+  child.on("error", (err) => {
+    console.error(`Could not start the watcher: ${err.message}`);
+    process.exit(1);
+  });
+  child.on("exit", (code, signal) => process.exit(code ?? (signal ? 1 : 0)));
+
+  for (const signal of ["SIGINT", "SIGTERM"]) {
+    process.on(signal, () => child.kill(signal));
+  }
 };
 
 export default runApplication;

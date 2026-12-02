@@ -472,7 +472,7 @@ const fetchComponentData = async (
     const res = await fetch(
       `${CONST.componentRoute.html}/${componentName}${!shouldCache ? cacheKey : previousCache.html}`,
     );
-    const html = await res.text();
+    const html = res.ok ? await res.text() : "";
 
     if (html !== CONST.componentNotFound && html !== "") {
       data.html = html;
@@ -487,7 +487,7 @@ const fetchComponentData = async (
     const res = await fetch(
       `${CONST.componentRoute.layout}/${componentName}${!shouldCache ? cacheKey : previousCache.layout}`,
     );
-    const layout = await res.text();
+    const layout = res.ok ? await res.text() : "";
 
     if (layout !== CONST.componentNotFound && layout !== "") {
       data.layout = layout;

@@ -46,6 +46,12 @@ for (const directory of directoriesToWatch) {
   }
 }
 
+/** Sends to the server subprocess unless it already exited, so the watcher survives a crashed server. */
+const sendToServer = (payload) => {
+  const child = subprocessRef.instance;
+  if (child && child.connected) child.send(payload, () => {});
+};
+
 process.stdin.setEncoding("utf-8");
 if (process.stdin.isTTY) process.stdin.setRawMode(true);
 process.stdin.resume();
@@ -69,14 +75,14 @@ process.stdin.on("data", async (key) => {
       const descriptions = await processAllComponents();
       await mergeWebTypes(descriptions);
       console.msg("components.regenerated");
-      subprocessRef.instance.send({ type: "reload" });
+      sendToServer({ type: "reload" });
     } catch (err) {
       console.msg("components.regeneratingError", err);
     }
   }
 
   if (typeof key === "string" && key === "s") {
-    subprocessRef.instance.send({ type: "serverRestart" });
+    sendToServer({ type: "serverRestart" });
     console.msg("server.restarting");
     resetServerOnButtonClick();
   }

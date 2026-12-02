@@ -50,6 +50,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `/modules` and `/Piglet` requests with `..` segments cannot read files outside `src/modules` and `browser` (for example server API controllers)
 - A route controller or middleware that throws or rejects answers with 500 instead of crashing the server
 - Static file requests cannot leave `src/public` with `..` segments
+- Quick file changes never start two servers at once
+- The development socket opens one new connection after a restart, uses wss:// on https pages, ignores a message that is not JSON, and a failed component request is treated as missing
+- A value with a dollar sign survives the @Parser replacement
+- The app and the setup host script are started without a shell, so special characters in the project path are no longer expanded
+- The live reload WebSocket refuses connections that come from a page of another origin
+- The server process keeps the environment variables of the shell that started it (they were replaced by `NODE_ENV` only)
+- A live reload connection that is reset by the browser no longer stops the dev server
+- Saving two components or pages within 500 ms rebuilds both instead of only the last one
+- Pressing `r` or `s` after the server process crashed no longer kills the dev watcher
 
 ## 0.0.1 (2025-06-09)
 

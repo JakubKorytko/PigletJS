@@ -42,6 +42,20 @@ function createWsMessage(payload) {
  * @param {import("net").Socket} socket - The socket object representing the WebSocket connection.
  */
 const socketHandler = (req, socket) => {
+  // Only pages served by this server may open the live reload socket
+  const { origin, host } = req.headers;
+  let originHost;
+  try {
+    originHost = origin ? new URL(origin).host : host;
+  } catch {
+    originHost = undefined;
+  }
+
+  if (originHost !== host) {
+    socket.end("HTTP/1.1 403 Forbidden\r\n\r\n");
+    return;
+  }
+
   const key = req.headers["sec-websocket-key"];
   const acceptKey = crypto
     .createHash("sha1")
@@ -58,6 +72,9 @@ const socketHandler = (req, socket) => {
   socket.write(headers.join("\r\n") + "\r\n\r\n");
   clientsRef.instance.push(socket);
   setConnectedClients(clientsRef.instance.length);
+
+  // An upgraded socket has no error listener of its own, an unhandled reset would stop the server
+  socket.on("error", () => socket.destroy());
 
   socket.on("close", () => {
     const i = clientsRef.instance.indexOf(socket);

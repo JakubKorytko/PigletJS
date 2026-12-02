@@ -24,6 +24,9 @@ class Socket {
   /** @type {SocketInterfaceMembers["reconnectInterval"]["Type"]} */
   reconnectInterval = 2000;
 
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  reconnectTimer = null;
+
   constructor(root) {
     if (Socket.instance) {
       return Socket.instance;
@@ -52,7 +55,8 @@ class Socket {
       this.ws.close();
     }
 
-    this.ws = new WebSocket("ws://" + location.host);
+    const protocol = location.protocol === "https:" ? "wss://" : "ws://";
+    this.ws = new WebSocket(protocol + location.host);
 
     this.ws.onopen = () => {
       console.pig(CONST.pigletLogs.socket.connected);
@@ -60,7 +64,12 @@ class Socket {
     };
 
     this.ws.onmessage = (event) => {
-      const message = JSON.parse(event.data);
+      let message;
+      try {
+        message = JSON.parse(event.data);
+      } catch {
+        return;
+      }
       if (message.type === CONST.socket.messageTypes.reload && message.data) {
         if (message.data === "layout") {
           this.root.reload();
@@ -111,6 +120,9 @@ class Socket {
    * @returns {SocketInterfaceMembers["tryReconnect"]["ReturnType"]}
    */
   tryReconnect() {
+    // A restart message and the close of the socket both ask for a reconnect, one of them is enough
+    if (this.reconnectTimer) return;
+
     if (this.reconnectAttempts >= this.maxReconnectAttempts) {
       console.pig(
         CONST.pigletLogs.socket.maxReconnectAttempts,
@@ -127,7 +139,8 @@ class Socket {
       ),
     );
 
-    setTimeout(() => {
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
       this.connect();
     }, this.reconnectInterval);
   }

@@ -82,10 +82,21 @@ let debounceTimeout;
 const resetSubprocess = (eventType, filename, forced = false) => {
   if (forced || (filename && filename.endsWith(".mjs"))) {
     clearTimeout(debounceTimeout);
-    debounceTimeout = setTimeout(() => {
+    debounceTimeout = setTimeout(async () => {
       setServerInfoForward(null);
-      subprocessRef.instance.kill("SIGINT");
+      const old = subprocessRef.instance;
       subprocessRef.instance = null;
+      // The new server starts after the old one released the port
+      if (old && old.exitCode === null && old.signalCode === null) {
+        await new Promise((resolve) => {
+          const forced = setTimeout(() => old.kill("SIGKILL"), 5000);
+          old.once("exit", () => {
+            clearTimeout(forced);
+            resolve();
+          });
+          old.kill("SIGINT");
+        });
+      }
       subprocessRef.instance = createSubprocess(["--restart"]);
     }, 500);
   }
@@ -104,61 +115,66 @@ const pigSourceName = (htmlFilename, isPage = false) => {
  * Watches the components directory for changes and rebuilds modified components.
  */
 const watchDirectory = () => {
-  let debounceTimeout;
+  /** Debounces per file, so changes to two files within the delay both rebuild. */
+  const timeouts = new Map();
+  const debounce = (key, callback) => {
+    clearTimeout(timeouts.get(key));
+    timeouts.set(key, setTimeout(callback, 500));
+  };
 
-  fs.watch(
-    resolvePath("@/components"),
-    { recursive: true },
-    (eventType, filename) => {
-      if (filename && filename.includes(".pig.")) {
-        const htmlFilename = path.format({
-          ...path.parse(filename),
-          base: "",
-          ext: ".html",
-        });
+  if (fs.existsSync(resolvePath("@/components")))
+    fs.watch(
+      resolvePath("@/components"),
+      { recursive: true },
+      (eventType, filename) => {
+        if (filename && filename.includes(".pig.")) {
+          const htmlFilename = path.format({
+            ...path.parse(filename),
+            base: "",
+            ext: ".html",
+          });
 
-        const socketData = toKebabCase(pigSourceName(htmlFilename));
+          const socketData = toKebabCase(pigSourceName(htmlFilename));
 
-        clearTimeout(debounceTimeout);
-        debounceTimeout = setTimeout(() => {
-          const filePath = resolvePath(`@/components/${htmlFilename}`);
-          console.msg("components.changed", htmlFilename);
-          buildComponent(filePath)
-            .catch((err) => console.msg("components.generatingError", err))
-            .then(() => reloadClients(socketData));
-        }, 500);
-      }
-    },
-  );
+          debounce(`components/${htmlFilename}`, () => {
+            const filePath = resolvePath(`@/components/${htmlFilename}`);
+            console.msg("components.changed", htmlFilename);
+            buildComponent(filePath)
+              .catch((err) => console.msg("components.generatingError", err))
+              .then(() => reloadClients(socketData));
+          });
+        }
+      },
+    );
 
   console.msg("components.watchingForChanges", resolvePath("@/components"));
 
-  fs.watch(
-    resolvePath("@/pages"),
-    { recursive: true },
-    (eventType, filename) => {
-      if (filename && filename.includes(".pig.")) {
-        const htmlFilename = path.format({
-          ...path.parse(filename),
-          base: "",
-          ext: ".html",
-        });
+  if (fs.existsSync(resolvePath("@/pages")))
+    fs.watch(
+      resolvePath("@/pages"),
+      { recursive: true },
+      (eventType, filename) => {
+        if (filename && filename.includes(".pig.")) {
+          const htmlFilename = path.format({
+            ...path.parse(filename),
+            base: "",
+            ext: ".html",
+          });
 
-        const fileName = path.basename(htmlFilename, ".pig.html");
-        const isLayout = fileName.toLowerCase() === "layout";
-        const socketData = toKebabCase(pigSourceName(htmlFilename, true));
+          const fileName = path.basename(htmlFilename, ".pig.html");
+          const isLayout = fileName.toLowerCase() === "layout";
+          const socketData = toKebabCase(pigSourceName(htmlFilename, true));
 
-        clearTimeout(debounceTimeout);
-        debounceTimeout = setTimeout(() => {
-          const filePath = resolvePath(`@/pages/${htmlFilename}`);
-          console.msg("components.changed", htmlFilename);
-          buildComponent(filePath)
-            .catch((err) => console.msg("pages.generatingError", err))
-            .then(() => reloadClients(isLayout ? "layout" : socketData));
-        }, 500);
-      }
-    },
-  );
+          debounce(`pages/${htmlFilename}`, () => {
+            const filePath = resolvePath(`@/pages/${htmlFilename}`);
+            console.msg("components.changed", htmlFilename);
+            buildComponent(filePath)
+              .catch((err) => console.msg("components.generatingError", err))
+              .then(() => reloadClients(isLayout ? "layout" : socketData));
+          });
+        }
+      },
+    );
 
   console.msg("components.watchingForChanges", resolvePath("@/pages"));
 
@@ -166,7 +182,7 @@ const watchDirectory = () => {
 
   for (const file of filesForFullReload) {
     fs.watchFile(file, { interval: 500 }, (curr, prev) => {
-      if (curr.mtime !== prev.mtime) {
+      if (curr.mtimeMs !== prev.mtimeMs) {
         console.msg("components.fullReloadTriggered", file);
         fullReload();
       }

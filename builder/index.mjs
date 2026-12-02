@@ -248,7 +248,6 @@ function runAddHostAndStartApp(dirname) {
     const child = spawn("node", [path.join(dirname, "builder", "host.mjs")], {
       cwd: dirname,
       stdio: "inherit",
-      shell: true,
     });
 
     child.on("exit", (code) => {
