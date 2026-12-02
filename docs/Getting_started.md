@@ -68,7 +68,7 @@ The tutorial below assumes that you have selected `No template at all`, so you w
 
 ## Installation :id=installation
 
-Since PigletJS do not require any node modules nor npm at all, you can simply:
+Since PigletJS do not require any node modules nor npm at all, you only need Node.js 20.11 or newer, and then you can simply:
 
 1. Clone the repository into your project directory:
 

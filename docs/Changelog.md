@@ -70,6 +70,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Map and Set changes in deep state re-render the component
 - Changing a $$P array or object with push, splice or delete re-runs the component script, as assignments already did
 - `$H.unobserve` and `$$H.unobserve` stop a component from observing a Herd value (they were documented but missing)
+- The docs load their CDN scripts and theme at exact versions with SRI hashes
+- `engines` field and docs name Node.js 20.11 as the minimum
 
 ## 0.0.1 (2025-06-09)
 

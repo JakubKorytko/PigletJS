@@ -23,5 +23,8 @@
     "setup": "node setup.mjs"
   },
   "web-types": "./web-types.json",
+  "engines": {
+    "node": ">=20.11"
+  },
   "type": "module"
 }

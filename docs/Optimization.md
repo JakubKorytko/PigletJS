@@ -51,17 +51,6 @@ This is one-time operation, so you can call it only once for each component in y
 
 The attribute can be used with any component, but not with native HTML elements.
 
-You can also pass `fragment` attribute using the `.pass()` method in your component's script, which will have the same effect as adding the `fragment` attribute to the component in your template.
-
-```html
-<script>
-  // Your component code here
-  $element("CustomComponent").pass({
-    fragment: true,
-  });
-</script>
-```
-
 ## Early return
 
 PigletJS allows you to optimize your components by using early returns.

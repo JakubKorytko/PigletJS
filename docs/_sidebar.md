@@ -72,7 +72,6 @@
 
 - [Unreleased](Unreleased#top)
 
-  - [Asynchronous render callbacks](Unreleased#asynchronous-render-callbacks)
   - [Custom transition view animations](Unreleased#custom-transition-view-animations)
   - [NPM & Chrome web store](Unreleased#npm-amp-chrome-web-store)
 
@@ -81,5 +80,10 @@
 - [Known issues & limitations](Known_issues_and_limitations)
 
 - [PigletJS in depth](PigletJS_in_depth)
+
+  - [How components are built, rendered, and updated](PigletJS_in_depth#components-lifecycle)
+  - [Watcher](PigletJS_in_depth#watcher)
+  - [Parser](PigletJS_in_depth#parser)
+  - [Routing & SPA](PigletJS_in_depth#routing)
 
 - [Changelog](Changelog)
