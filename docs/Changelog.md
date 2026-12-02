@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The build minifies the compiled scripts, the style blocks of components and layouts, and paths.json
 - In production the server compresses text files with Brotli or gzip and answers 304 when a file did not change
 - In production the framework files are loaded with a version in the URL and cached for a year
+- In production PORT and HOST come from the environment, the server shuts down on SIGTERM and SIGINT, and responses carry security headers
 
 ### Changed
 
@@ -92,6 +93,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The production server no longer sends an encoding the client refused with q=0, and the compressed body cache is capped
 - The build id does not depend on the locale of the machine
 - The version id of the cached framework files also changes when the code that rewrites them changes
+- Shutdown keeps closing idle keep-alive connections and a second signal exits at once, and HOST is also applied when the port is a numeric string
+- The production server exits with code 1 when the build manifest cannot be loaded, and HOST is only added to a numeric port
 
 ## 0.0.1 (2025-06-09)
 

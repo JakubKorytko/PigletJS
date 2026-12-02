@@ -48,3 +48,18 @@ Development mode sends every file as it is.
 
 The framework files are the exception to `no-cache`. In production the page loads them as `/Piglet?v=<id>` and every import inside them carries the same `v`, where the id is a hash of the framework files and of the route values the server writes into them. A request with the matching `v` gets `Cache-Control: public, max-age=31536000, immutable`, so the browser reuses the files without asking the server. A new framework version or a new route set gives a new id, so old copies are never used. A request with a different `v` is answered with `no-cache`.
 Compiled components and your own files stay on `ETag` revalidation, their URLs do not change when the content does.
+
+### Server settings :id=server
+
+In production the server reads two environment variables:
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `PORT` | `2137` | the port `CONST.PORT` holds, so `server.listen(CONST.PORT, ...)` in your `server/index.mjs` uses it |
+| `HOST` | all interfaces | the address to listen on, for example `127.0.0.1` behind a reverse proxy. Ignored when you pass a host to `server.listen` yourself |
+
+On `SIGTERM` and `SIGINT` the server stops accepting connections, lets running requests finish, and exits with code `0`. If it is still running after 10 seconds it exits with code `1`.
+On Windows a process cannot handle `SIGTERM` (the system ends it at once), only `SIGINT` (Ctrl+C) reaches the handler.
+
+Every response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN` and `Referrer-Policy: strict-origin-when-cross-origin`.
+There is no `Content-Security-Policy` header, because your pages may use inline scripts and styles. Add one in your `server.middleware` if you need it.

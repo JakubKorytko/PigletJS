@@ -92,7 +92,9 @@ async function runWatcher() {
       }
       console.msg("server.runningProduction", CONST.PORT);
     } catch (err) {
+      // A server without its routes would only answer 404, so it must not start
       console.msg("server.initError", err);
+      process.exit(1);
     }
     return;
   }
@@ -137,7 +139,14 @@ const proxyHandler = {
       return (...args) => {
         runWatcher()
           .then(() => {
+            if (!CONST.isProd) return target.listen(...args);
+
+            const host = process.env.HOST;
+            const isPort = /^\d+$/.test(String(args[0]));
+            if (host && isPort && typeof args[1] !== "string")
+              args.splice(1, 0, host);
             target.listen(...args);
+            closeOnSignal(target);
           })
           .catch((err) => {
             console.msg("watcher.errorInRunWatcher", err);
@@ -150,6 +159,27 @@ const proxyHandler = {
       return Reflect.get(target, prop, receiver);
     }
   },
+};
+
+/**
+ * Stops accepting connections on SIGTERM and SIGINT, lets running requests finish, then exits.
+ *
+ * @param {import("http").Server} server
+ * @returns {void}
+ */
+const closeOnSignal = (server) => {
+  let closing = false;
+  const close = () => {
+    // A second signal ends the process at once
+    if (closing) process.exit(1);
+    closing = true;
+    server.close(() => process.exit(0));
+    // A keep-alive socket becomes idle only after its last response, so idle sockets are closed repeatedly
+    setInterval(() => server.closeIdleConnections(), 250).unref();
+    setTimeout(() => process.exit(1), 10_000).unref();
+  };
+  process.on("SIGTERM", close);
+  process.on("SIGINT", close);
 };
 
 /**
@@ -238,6 +268,12 @@ const transformIntoReadableRequest = (routeName, req) => {
  * @returns {Promise<*>}
  */
 const serverHandler = async (req, res) => {
+  if (CONST.isProd) {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "SAMEORIGIN");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  }
+
   if (isRequestFromServer(req)) {
     try {
       const routeName = getRouteFromRequest(req);

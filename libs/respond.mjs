@@ -41,7 +41,7 @@ const compress = (encoding, hash, buffer) => {
   const cached = compressedBodies.get(key);
   if (cached) return cached;
 
-  // Bodies that depend on the URL (pages with a query string) must not fill the memory
+  // Bounds the number of kept bodies, pages with a query string give a new body for every URL
   if (compressedBodies.size >= MAX_CACHED_BODIES) compressedBodies.clear();
 
   const compressed =

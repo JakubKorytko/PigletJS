@@ -11,8 +11,6 @@ const rootDir = rootDirArg
   ? fileURLToPath(rootDirArg.replace("--rootDir=", ""))
   : process.cwd();
 
-const PORT = 2137;
-
 const isProd = process.env.NODE_ENV === "production";
 
 // Directory name of the framework in the project: the one this file lives in
@@ -20,6 +18,8 @@ const frameworkDir = path.basename(path.resolve(import.meta.dirname, ".."));
 
 // Directory the setup builds the minified framework copy into
 const builtDir = "piglet";
+
+const PORT = (isProd && Number(process.env.PORT)) || 2137;
 
 // noinspection HttpUrlsUsage
 export default {
