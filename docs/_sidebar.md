@@ -5,6 +5,7 @@
   - [Installation](Getting_started#installation)
   - [Configuration](Getting_started#configuration)
   - [Your first PigletJS app](Getting_started#your-first-pigletjs-app)
+    - [Server status](Getting_started#server-status)
 
 - [Structure](Structure#top)
 
@@ -74,7 +75,6 @@
   - [Asynchronous render callbacks](Unreleased#asynchronous-render-callbacks)
   - [Extension styling](Unreleased#extension-styling)
   - [Custom transition view animations](Unreleased#custom-transition-view-animations)
-  - [Better server status view](Unreleased#better-server-status-view)
   - [Customizable NotFound page](Unreleased#customizable-notfound-page)
   - [NPM & Chrome web store](Unreleased#npm-amp-chrome-web-store)
 

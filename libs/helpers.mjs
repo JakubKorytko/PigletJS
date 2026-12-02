@@ -15,6 +15,7 @@ import {
 } from "@Piglet/browser/sharedHelpers";
 import { resolvePath } from "@Piglet/utils/paths";
 import Parser from "@Piglet/parser/values";
+import { startServerInfo } from "@Piglet/builder/serverInfo";
 
 /**
  * Symbolic representation of route names defined in the application.
@@ -78,13 +79,14 @@ function convertSelectorsPascalToSnake(cssText) {
  * @returns {Promise<void>}
  */
 async function runWatcher() {
+  startServerInfo();
   if ([...process.argv].includes("--restart")) {
     console.msg("server.restarted");
   } else {
     console.msg("server.running", CONST.PORT);
-    console.msg("server.pressReload");
-    console.msg("server.pressRestart");
   }
+  console.msg("server.pressReload");
+  console.msg("server.pressRestart");
 
   try {
     const descriptions = await processAllComponents();
@@ -120,7 +122,7 @@ const proxyHandler = {
             target.listen(...args);
           })
           .catch((err) => {
-            console.msg("server.errorInRunWatcher", err);
+            console.msg("watcher.errorInRunWatcher", err);
           });
       };
     }

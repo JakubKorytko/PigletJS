@@ -1,8 +1,13 @@
 import fs from "fs";
 import { resolvePath } from "@Piglet/utils/paths";
 import { processAllComponents } from "@Piglet/parser/component";
-import { createSubprocess, resetSubprocess } from "@Piglet/watcher/methods";
+import {
+  createSubprocess,
+  noteMissingWatchDir,
+  resetSubprocess,
+} from "@Piglet/watcher/methods";
 import console from "@Piglet/utils/console";
+import { setServerInfoForward } from "@Piglet/builder/serverInfo";
 import { subprocessRef } from "@Piglet/watcher/subprocessRef";
 import { mergeWebTypes } from "@Piglet/builder/webTypes";
 
@@ -36,7 +41,8 @@ for (const directory of directoriesToWatch) {
       resetServer(...args);
     });
   } else {
-    console.msg("server.directoryDoNotExist", fullPath);
+    noteMissingWatchDir(fullPath);
+    console.msg("components.directoryDoNotExist", fullPath);
   }
 }
 
@@ -76,9 +82,12 @@ process.stdin.on("data", async (key) => {
   }
 
   if (typeof key === "string" && key === "\u0003") {
+    setServerInfoForward(null);
     console.msg("server.shuttingDown");
-    subprocessRef.instance.kill("SIGINT");
-    subprocessRef.instance = null;
+    if (subprocessRef.instance) {
+      subprocessRef.instance.kill("SIGINT");
+      subprocessRef.instance = null;
+    }
     process.exit();
   }
 });

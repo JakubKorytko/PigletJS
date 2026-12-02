@@ -1,6 +1,7 @@
 import CONST from "../misc/CONST.mjs";
 import fs from "fs/promises";
 import path from "path";
+import { publishConsoleMessage } from "../builder/serverInfo.mjs";
 
 /**
  * @typedef ExtendedConsole
@@ -42,10 +43,12 @@ console.msg = function (path, ...args) {
   }
 
   if (typeof current === "string") {
+    if (publishConsoleMessage(path, current, args)) return;
     console.log(current, ...args);
   } else if (typeof current === "function") {
     try {
       const result = current(...args);
+      if (publishConsoleMessage(path, result, args)) return;
       console.log(result);
     } catch (err) {
       console.msg("consoleMsg.evaluatingError", path, err);

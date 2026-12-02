@@ -8,6 +8,7 @@ import { reloadClients, fullReload } from "@Piglet/libs/socket";
 import { toKebabCase } from "@Piglet/libs/helpers";
 import { componentSourceName } from "@Piglet/browser/sharedHelpers";
 import console from "@Piglet/utils/console";
+import { setServerInfoForward } from "@Piglet/builder/serverInfo";
 /**
  * Creates a subprocess for running the server.
  *
@@ -25,16 +26,48 @@ const createSubprocess = (args = []) => {
       return null;
     }
 
-    return fork(
+    const child = fork(
       entryPath,
       [`--rootDir=${getRootDirFromArgv(process.argv)}`, ...args],
       {},
     );
+    child.on("message", (msg) => {
+      if (!msg || msg.type !== "serverInfoReady") return;
+      if (subprocessRef.instance !== child) return;
+      if (!msg.enabled) {
+        setServerInfoForward(null);
+        return;
+      }
+      setServerInfoForward((payload) => {
+        const current = subprocessRef.instance;
+        if (!current || !current.connected) {
+          throw new Error("detached");
+        }
+        current.send(payload, () => {});
+      });
+      for (const fullPath of missingWatchDirs) {
+        console.msg("components.directoryDoNotExist", fullPath);
+      }
+    });
+    return child;
   } catch (error) {
     console.msg("watcher.errorInCreateSubprocess", error);
     return null;
   }
 };
+
+const missingWatchDirs = [];
+
+/**
+ * Remembers a watch path that is not on disk.
+ * The status view clears the terminal, so the warning is sent again once
+ * the child screen is up, including after a restart.
+ *
+ * @param {string} fullPath
+ */
+function noteMissingWatchDir(fullPath) {
+  missingWatchDirs.push(fullPath);
+}
 
 let debounceTimeout;
 
@@ -49,6 +82,7 @@ const resetSubprocess = (eventType, filename, forced = false) => {
   if (forced || (filename && filename.endsWith(".mjs"))) {
     clearTimeout(debounceTimeout);
     debounceTimeout = setTimeout(() => {
+      setServerInfoForward(null);
       subprocessRef.instance.kill("SIGINT");
       subprocessRef.instance = null;
       subprocessRef.instance = createSubprocess(["--restart"]);
@@ -138,4 +172,9 @@ const watchDirectory = () => {
   }
 };
 
-export { watchDirectory, resetSubprocess, createSubprocess };
+export {
+  watchDirectory,
+  resetSubprocess,
+  createSubprocess,
+  noteMissingWatchDir,
+};

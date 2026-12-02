@@ -40,15 +40,6 @@ passing `appContent` as a parameter to the `::view-transition-old` and `::view-t
 
 While this works it is not very flexible, as you have to define the animations in a pretty ugly way, and you cannot change the fallback animation for browsers that do not support the View Transition API.
 
-## Better server status view
-
-At the moment, after starting PigletJS app server statuses are displayed in the console one by one, which can quickly become overwhelming, especially for larger applications.
-While it is useful to see the status of each page, it would be better to have a more organized view.
-
-### New UI (Work in progress)
-
-![New server status view](new_server_status.png)
-
 ## Customizable NotFound Page
 
 PigletJS allows you to customize the NotFound page by creating a `NotFound.pig.html` file anywhere in your `src/pages` directory.

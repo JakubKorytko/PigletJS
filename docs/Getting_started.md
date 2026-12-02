@@ -237,6 +237,25 @@ node pig.mjs
 
 This will start the PigletJS server and serve your application on `http://localhost:2137` (or http://piglet.js:2137 if you have added the host entry during the setup script).
 
+### Server status :id=server-status
+
+In an interactive terminal the dev server keeps one status screen instead of scrolling a new line for every file.
+
+![Server status](new_server_status.png)
+
+| Column | What shows up |
+| --- | --- |
+| Watcher | Directories and files the server is watching |
+| Generated | Component name after a build |
+| Errors | Failed builds, missing files, and other server errors |
+| Updates | Address, reload hint, restart hint, and other status lines |
+
+The bottom line shows how many browsers are connected and the port the server is bound to. The picture above is only the layout. Those two values come from the running server (port `2137` by default).
+
+Press `r` to rebuild components and `s` to restart the server. Ctrl+C stops it. Those keys stay on the watcher process that `node pig.mjs` starts.
+
+`console.log` and `console.error` from the server process are drawn into Updates and Errors, so a later log does not paint over the screen. If stdout is not a terminal, or you pipe it, PigletJS prints the same messages as normal lines and does not draw the screen.
+
 ### Step 7: Celebrate!
 
 **Congratulations! You have created your first PigletJS application.**

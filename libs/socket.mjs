@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { clientsRef } from "@Piglet/libs/clientsRef";
+import { setConnectedClients } from "@Piglet/builder/serverInfo";
 
 /**
  * Creates a WebSocket message frame from a given payload.
@@ -56,10 +57,12 @@ const socketHandler = (req, socket) => {
 
   socket.write(headers.join("\r\n") + "\r\n\r\n");
   clientsRef.instance.push(socket);
+  setConnectedClients(clientsRef.instance.length);
 
   socket.on("close", () => {
     const i = clientsRef.instance.indexOf(socket);
     if (i !== -1) clientsRef.instance.splice(i, 1);
+    setConnectedClients(clientsRef.instance.length);
   });
 };
 
