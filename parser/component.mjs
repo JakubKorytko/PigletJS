@@ -15,6 +15,13 @@ import CONST from "@Piglet/misc/CONST";
 import console from "@Piglet/utils/console";
 import { generateLayoutFile } from "@Piglet/parser/layout";
 import Parser from "@Piglet/parser/values";
+import {
+  isNotFoundPage,
+  notFoundDirKey,
+  notFoundRegistryName,
+  registerNotFoundPage,
+  findNotFoundFiles,
+} from "@Piglet/parser/notfound";
 
 /**
  * Extracts @import statements from CSS code and returns the cleaned code.
@@ -330,18 +337,21 @@ async function buildComponent(filePath) {
     const fileBase = path.basename(filePath, ".pig.html");
     const directoryBase = path.basename(path.dirname(filePath));
     const baseName = componentSourceName(fileBase, directoryBase);
-    const componentName = toPascalCase(baseName);
-    const isIndexFile = fileBase === "index";
+    const notFoundPage = isNotFoundPage(filePath);
+    const componentName = notFoundPage
+      ? notFoundRegistryName(filePath)
+      : toPascalCase(baseName);
+    const hasOwnFiles = fileBase === "index" || notFoundPage;
 
-    const externalCSSPath = isIndexFile
-      ? path.join(path.dirname(filePath), "index.pig.css")
+    const externalCSSPath = hasOwnFiles
+      ? path.join(path.dirname(filePath), `${fileBase}.pig.css`)
       : await findMatchingExternalFile(
           resolvePath("@/src"),
           baseName,
           ".pig.css",
         );
-    const externalJSPath = isIndexFile
-      ? path.join(path.dirname(filePath), "index.pig.mjs")
+    const externalJSPath = hasOwnFiles
+      ? path.join(path.dirname(filePath), `${fileBase}.pig.mjs`)
       : await findMatchingExternalFile(
           resolvePath("@/src"),
           baseName,
@@ -360,6 +370,7 @@ async function buildComponent(filePath) {
     }
 
     await generateLayoutFile(filePath, componentName);
+    if (notFoundPage) registerNotFoundPage(filePath);
 
     await generateOutput`
     Component name: ${componentName}
@@ -432,6 +443,7 @@ async function processAllComponents(dir = resolvePath("@/components")) {
     if (fs.existsSync(appPath) && Object.values(arguments).length === 0) {
       console.msg("components.generatingFrom", "App.pig.html");
       const appHtml = await fsp.readFile(appPath, "utf-8");
+      Parser.notFoundPages = {};
       parseRoutes(appHtml, pagesDir);
       for (const route of Object.values(routes)) {
         if (await indexFileShadowedByNamed(route)) continue;
@@ -441,6 +453,19 @@ async function processAllComponents(dir = resolvePath("@/components")) {
           descriptions.push(CONST.defaultWebType(route));
         } else {
           descriptions.push(...pageDescriptions);
+        }
+      }
+
+      for (const notFoundFile of findNotFoundFiles(pagesDir)) {
+        if (Object.values(routes).includes(notFoundFile)) continue;
+        await buildComponent(notFoundFile);
+        if (notFoundDirKey(notFoundFile) !== "") continue;
+        const notFoundDescriptions =
+          await extractDescriptionsFromFile(notFoundFile);
+        if (notFoundDescriptions.length === 0) {
+          descriptions.push(CONST.defaultWebType(notFoundFile));
+        } else {
+          descriptions.push(...notFoundDescriptions);
         }
       }
     }

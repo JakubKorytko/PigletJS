@@ -7,6 +7,12 @@ import {
   toPascalCase,
 } from "@Piglet/browser/sharedHelpers";
 
+import {
+  isNotFoundPage,
+  notFoundDirKey,
+  notFoundRegistryName,
+} from "@Piglet/parser/notfound";
+
 const { routes, routeAliases } = Parser;
 
 /**
@@ -49,12 +55,16 @@ export function parseRoutes(html, pagesDir) {
     const componentName = match[2];
 
     const wanted = componentName.toLowerCase();
+    const namedFiles = componentFiles.filter((file) => {
+      const fileBase = path.basename(file, ".pig.html");
+      if (fileBase === "index") return false;
+      return fileBase.toLowerCase() === wanted;
+    });
+    const rootNotFound = namedFiles.find(
+      (file) => isNotFoundPage(file) && notFoundDirKey(file) === "",
+    );
     const componentFile =
-      componentFiles.find((file) => {
-        const fileBase = path.basename(file, ".pig.html");
-        if (fileBase === "index") return false;
-        return fileBase.toLowerCase() === wanted;
-      }) ||
+      (rootNotFound ?? namedFiles[0]) ||
       componentFiles.find((file) => {
         const fileBase = path.basename(file, ".pig.html");
         if (fileBase !== "index") return false;
@@ -67,8 +77,9 @@ export function parseRoutes(html, pagesDir) {
 
     if (componentFile) {
       const fileBase = path.basename(componentFile, ".pig.html");
-      const routeAlias =
-        fileBase === "index"
+      const routeAlias = isNotFoundPage(componentFile)
+        ? notFoundRegistryName(componentFile)
+        : fileBase === "index"
           ? toPascalCase(
               componentSourceName(
                 fileBase,

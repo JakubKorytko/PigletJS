@@ -20,7 +20,7 @@ export default (req, res) => {
   fs.readFile(filePath, (err, data) => {
     if (err) {
       // noinspection JSIgnoredPromiseFromCall
-      notFound(res);
+      notFound(res, req.url);
     } else {
       let code = data.toString();
 

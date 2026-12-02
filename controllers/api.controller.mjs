@@ -27,6 +27,6 @@ export default async (req, res) => {
     }
   } catch (err) {
     console.msg("server.controllerError", err);
-    await notFound(res);
+    await notFound(res, req.url);
   }
 };

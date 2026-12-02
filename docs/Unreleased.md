@@ -40,18 +40,6 @@ passing `appContent` as a parameter to the `::view-transition-old` and `::view-t
 
 While this works it is not very flexible, as you have to define the animations in a pretty ugly way, and you cannot change the fallback animation for browsers that do not support the View Transition API.
 
-## Customizable NotFound Page
-
-PigletJS allows you to customize the NotFound page by creating a `NotFound.pig.html` file anywhere in your `src/pages` directory.
-This file will be used as the 404 page when a user tries to access a route that does not exist in your application.
-
-It works fine, but there are some limitations:
-
-- You can't have multiple NotFound pages for different routes. PigletJS will always use the first `NotFound.pig.html` file it finds in the `src/pages` directory.
-- You can't set custom name for the NotFound page. For it to work, the file must be named `NotFound.pig.html`.
-
-It is a simple solution that works well for most cases, but it would be nice to have more flexibility in the future.
-
 ## NPM & Chrome Web Store
 
 The only way to install PigletJS right now is to clone the repository and build it yourself.

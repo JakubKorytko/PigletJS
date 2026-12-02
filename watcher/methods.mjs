@@ -9,6 +9,7 @@ import { toKebabCase } from "@Piglet/libs/helpers";
 import { componentSourceName } from "@Piglet/browser/sharedHelpers";
 import console from "@Piglet/utils/console";
 import { setServerInfoForward } from "@Piglet/builder/serverInfo";
+import { isNotFoundPage, notFoundRegistryName } from "@Piglet/parser/notfound";
 /**
  * Creates a subprocess for running the server.
  *
@@ -90,11 +91,14 @@ const resetSubprocess = (eventType, filename, forced = false) => {
   }
 };
 
-const pigSourceName = (htmlFilename) =>
-  componentSourceName(
+const pigSourceName = (htmlFilename, isPage = false) => {
+  const fullPath = resolvePath(`@/pages/${htmlFilename}`);
+  if (isPage && isNotFoundPage(fullPath)) return notFoundRegistryName(fullPath);
+  return componentSourceName(
     path.basename(htmlFilename, ".pig.html"),
     path.basename(path.dirname(htmlFilename)),
   );
+};
 
 /**
  * Watches the components directory for changes and rebuilds modified components.
@@ -142,7 +146,7 @@ const watchDirectory = () => {
 
         const fileName = path.basename(htmlFilename, ".pig.html");
         const isLayout = fileName.toLowerCase() === "layout";
-        const socketData = toKebabCase(pigSourceName(htmlFilename));
+        const socketData = toKebabCase(pigSourceName(htmlFilename, true));
 
         clearTimeout(debounceTimeout);
         debounceTimeout = setTimeout(() => {

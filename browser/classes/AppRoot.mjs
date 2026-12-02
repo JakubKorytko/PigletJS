@@ -24,6 +24,21 @@ const RouteEvent = function (detail, type) {
   });
 };
 
+/**
+ * Decodes one URL segment. A segment with an encoded slash stays encoded.
+ *
+ * @param {string} segment
+ * @returns {string}
+ */
+const decodeUrlSegment = (segment) => {
+  try {
+    const decoded = decodeURIComponent(segment);
+    return decoded.includes("/") ? segment : decoded;
+  } catch {
+    return segment;
+  }
+};
+
 // noinspection JSPotentiallyInvalidUsageOfClassThis
 /** @implements {AppRootInterface} */
 class AppRoot extends ReactiveComponent {
@@ -74,6 +89,9 @@ class AppRoot extends ReactiveComponent {
 
   /** @type {AppRootMembers["_routes"]["Type"]} */
   @Parser _routes = {};
+
+  /** @type {AppRootMembers["_notFoundPages"]["Type"]} */
+  @Parser _notFoundPages = {};
 
   /** @type {AppRootMembers["__navigationQueue"]["Type"]} */
   __navigationQueue = [];
@@ -358,12 +376,68 @@ class AppRoot extends ReactiveComponent {
   }
 
   /**
+   * Finds the page of the longest `*` route that covers the path.
+   *
+   * @param {string} pathname
+   * @returns {string | undefined}
+   */
+  findWildcardPage(pathname) {
+    let page;
+    let pageBaseLength = -1;
+    for (const [key, component] of Object.entries(this._routes)) {
+      if (!key.endsWith("*")) continue;
+      const base = key.slice(0, -1).replace(/\/$/, "");
+      const covers = pathname === base || pathname.startsWith(`${base}/`);
+      if (!covers || base.length <= pageBaseLength) continue;
+      page = component;
+      pageBaseLength = base.length;
+    }
+    return page;
+  }
+
+  /**
+   * Finds the nearest `NotFound.pig.html` in the URL directories, from the deepest one up to the root.
+   *
+   * @param {string} pathname
+   * @returns {string | undefined}
+   */
+  findNotFoundPage(pathname) {
+    const segments = pathname.split("/").filter(Boolean).map(decodeUrlSegment);
+    for (let depth = segments.length; depth >= 0; depth--) {
+      const key = segments.slice(0, depth).join("/");
+      if (Object.hasOwn(this._notFoundPages, key)) {
+        return this._notFoundPages[key];
+      }
+    }
+    return undefined;
+  }
+
+  /**
+   * Picks the page for a route: exact route, then the longest matching `*` route,
+   * then the nearest `NotFound.pig.html` up the URL directories, then `NotFound`.
+   *
+   * @param {string} route
+   * @returns {string}
+   */
+  resolveRoutePath(route) {
+    const exact = this._routes[route];
+    if (exact) return exact;
+
+    const pathname = route.split(/[?#]/)[0];
+    return (
+      this.findWildcardPage(pathname) ??
+      this.findNotFoundPage(pathname) ??
+      "NotFound"
+    );
+  }
+
+  /**
    * @type {AppRootMembers["preLoadRoute"]["Type"]}
    * @returns {AppRootMembers["preLoadRoute"]["ReturnType"]}
    */
   async preLoadRoute(route, isReloaded = false) {
     try {
-      const routePath = this._routes[route] ?? "NotFound";
+      const routePath = this.resolveRoutePath(route);
       const routeLayout = this._layoutPaths[routePath]?.layout;
       const isLayoutTheSame =
         routeLayout === this.__previousLayout && !isReloaded;
@@ -611,7 +685,9 @@ class AppRoot extends ReactiveComponent {
 
       const statusCode = String(testConnection.status)[0];
 
-      if (["4", "5"].includes(statusCode) && !native) {
+      const isNotFoundShell = routeData.isInitial && testConnection.status === 404;
+
+      if (["4", "5"].includes(statusCode) && !native && !isNotFoundShell) {
         this.dispatchEvent(
           new RouteEvent(routeData, CONST.pigletEvents.canceledByMiddleware),
         );

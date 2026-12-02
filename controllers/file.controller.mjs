@@ -8,7 +8,7 @@ import { convertSelectorsPascalToSnake } from "@Piglet/libs/helpers";
 export default (req, res) => {
   if (!req.url.startsWith(CONST.customRouteAliases.public)) {
     // noinspection JSIgnoredPromiseFromCall
-    notFound(res);
+    notFound(res, req.url);
     return;
   }
   const filePath = resolvePath(`@${req.url.split("?")[0]}`);
@@ -18,7 +18,7 @@ export default (req, res) => {
   fs.readFile(filePath, (err, data) => {
     if (err) {
       // noinspection JSIgnoredPromiseFromCall
-      notFound(res);
+      notFound(res, req.url);
     } else {
       let result = data;
       if (

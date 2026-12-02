@@ -75,7 +75,6 @@
   - [Asynchronous render callbacks](Unreleased#asynchronous-render-callbacks)
   - [Extension styling](Unreleased#extension-styling)
   - [Custom transition view animations](Unreleased#custom-transition-view-animations)
-  - [Customizable NotFound page](Unreleased#customizable-notfound-page)
   - [NPM & Chrome web store](Unreleased#npm-amp-chrome-web-store)
 
 - [Browser extension](Browser_extension)

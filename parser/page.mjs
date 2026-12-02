@@ -8,12 +8,17 @@ import CONST from "@Piglet/misc/CONST";
  * Transforms PascalCase 'App' component to 'app-root' with injected route
  */
 const transformAppTags = function (html, route) {
-  return html.replace(/<\/?App([^>]*)\/?>/g, (_, attrs = "") => {
+  return html.replace(/<\/?App(?=[\s/>])([^>]*)\/?>/g, (_, attrs = "") => {
     const isClosing = _.startsWith("</");
     const isSelfClosing = _.endsWith("/>");
 
     if (isClosing) return `</app-root>`;
-    const finalAttrs = `${attrs} route="${route}"`;
+    const safeRoute = route
+      .replaceAll("&", "&amp;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;");
+    const finalAttrs = `${attrs} route="${safeRoute}"`;
     return isSelfClosing
       ? `<app-root${finalAttrs}></app-root>`
       : `<app-root${finalAttrs}>`;

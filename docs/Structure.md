@@ -79,6 +79,8 @@ Inside the `<route>` component, you can define component that should be rendered
 </routes>
 ```
 
+A route value ending in `*` is a catch-all, for example `*` or `/docs/*`. See the [NotFound page](#notfound-page) for how it is picked.
+
 ## Web
 
 Everything for web purposes is located in the `src` directory, which is the main source directory for your PigletJS application.
@@ -280,14 +282,30 @@ Layout files are excluded from view transitions, so you can use them to define t
 
 ### NotFound page :id=notfound-page
 
-PigletJS allows you to customize the NotFound page by creating a `NotFound.pig.html` file anywhere in your `src/pages` directory.
-This file will be used as the 404 page when a user tries to access a route that does not exist in your application.
-It works fine, but there are some [limitations that will be fixed in the future](Unreleased#customizable-notfound-page):
+PigletJS shows a NotFound page when a user opens a path that no route matches. You can customize it in two ways.
+PigletJS picks the page in this order:
 
-- You can't have multiple NotFound pages for different routes. PigletJS will always use the first `NotFound.pig.html` file it finds in the `src/pages` directory.
-- You can't set custom name for the NotFound page. For it to work, the file must be named `NotFound.pig.html`.
+1. A `*` route in `App.pig.html`. `<route value="*">` catches every unknown path, and `<route value="/docs/*">` catches `/docs` and everything below it. When more than one `*` route matches, the longest prefix wins.
+2. The nearest `NotFound.pig.html` file, the same way layouts are found. PigletJS takes the URL path of the request and looks in the matching directory of `src/pages`, then in every parent directory up to `src/pages`. So `src/pages/docs/NotFound.pig.html` serves `/docs/missing`, and `src/pages/NotFound.pig.html` serves everything else.
+3. The built-in `NotFound` page, a plain "Page Not Found" heading, if no `*` route and no `NotFound.pig.html` file applies.
 
-Every other rule that applies to pages also applies to the NotFound page, such as the naming convention and structure of the page.
+```html
+<routes>
+  <route value="/">
+    <HomePage />
+  </route>
+  <route value="/docs/*">
+    <DocsNotFound />
+  </route>
+</routes>
+```
+
+The file must be named `NotFound.pig.html`. You can keep one in every directory of `src/pages`, each one is registered under its own name, so they never clash.
+A nested file is registered as `NotFound` plus its directories, for example `src/pages/docs/NotFound.pig.html` becomes `NotFoundDocs`.
+Its `NotFound.pig.css` and `NotFound.pig.mjs` are read from the same directory.
+A new `NotFound.pig.html` file is picked up after the server restarts (press `s` in the console).
+
+Every other rule that applies to pages also applies to the NotFound page, such as the structure of the page and the nearest `Layout.pig.html`.
 
 ```html
 <content>

@@ -39,6 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Back and Forward keep the query string of the route (`location.params`)
 - A failed fetch of a page during navigation keeps the current page instead of throwing in the route chain
 - Browser back and forward render a missing route instead of leaving the previous page on screen
+- Building two pages at once no longer loses entries in `paths.json`
+- A `Layout.pig.html` without a `<content>` block is skipped instead of building a page with the text `undefined`
+- Pig.html tags that only start with `App` (for example `<AppNavbar />`) are no longer turned into a second `app-root`
 
 ## 0.0.1 (2025-06-09)
 

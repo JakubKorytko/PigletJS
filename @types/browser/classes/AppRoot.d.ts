@@ -88,6 +88,9 @@ declare class AppRoot extends ReactiveComponent {
   /** Routes object containing route paths and their corresponding components */
   _routes: Record<string, string> | Record<string, never>;
 
+  /** NotFound pages by URL directory under src/pages ("" is the root), as component names */
+  _notFoundPages: Record<string, string> | Record<string, never>;
+
   /** Queue for handling navigation request */
   __navigationQueue: Array<AppRoot["route"]>;
 
@@ -105,6 +108,9 @@ declare class AppRoot extends ReactiveComponent {
 
   /** Adds popstate event listener for handling browser navigation */
   addPopStateListener(): void;
+
+  /** Picks the page component for a route: exact route, `*` route, nearest NotFound page, then NotFound */
+  resolveRoutePath(route: string): string;
 
   /** Preloads layout and base for a given route */
   async preLoadRoute(

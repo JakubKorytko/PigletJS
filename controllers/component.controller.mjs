@@ -37,6 +37,16 @@ export default (req, res) => {
     return;
   }
 
+  if (
+    req.url.startsWith(html) &&
+    componentName === "NotFound" &&
+    !fs.existsSync(filePath)
+  ) {
+    res.writeHead(200, { "Content-Type": "text/html" });
+    res.end(`<h1>${CONST.browser.pageNotFound}</h1>`);
+    return;
+  }
+
   if (!filePath || !fs.existsSync(filePath)) {
     res.writeHead(200, { "Content-Type": "application/javascript" });
     res.end(CONST.browser.componentNotFound);

@@ -166,6 +166,12 @@ class AppRootInterface extends VirtualReactiveComponentInterface {
   _routes;
 
   /**
+   * NotFound pages by URL directory under src/pages ("" is the root), as component names
+   * @type {Record<string, string> | Record<string, never>}
+   */
+  _notFoundPages;
+
+  /**
    * Queue for handling navigation requests
    * @type {Array<AppRootInterface['route']>}
    */
@@ -195,6 +201,13 @@ class AppRootInterface extends VirtualReactiveComponentInterface {
    */
   addPopStateListener() {}
 
+
+  /**
+   * Picks the page component for a route: exact route, `*` route, nearest NotFound page, then NotFound
+   * @param {string} route - Route path to resolve
+   * @returns {string}
+   */
+  resolveRoutePath(route) {}
 
   /**
    * Preloads layout and base for a given route

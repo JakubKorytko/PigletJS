@@ -8,6 +8,6 @@ export default async (req, res) => {
     res.writeHead(200, { "Content-Type": "text/html" });
     res.end(htmlContent);
   } else {
-    await notFound(res);
+    await notFound(res, req.url);
   }
 };

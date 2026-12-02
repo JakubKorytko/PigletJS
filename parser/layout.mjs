@@ -42,7 +42,7 @@ const getLayout = (layoutFilePath, componentName) => {
 
   const layoutString = fs.readFileSync(layoutFilePath, "utf-8");
   const contentTag = getContentTag(layoutString);
-  if (contentTag?.search(/<\s*AppContent\s*\/>/gm) !== -1) {
+  if (contentTag && contentTag.search(/<\s*AppContent\s*\/>/gm) !== -1) {
     return injectInnerHTMLToComponent(layoutString, contentTag, componentName);
   }
 };
@@ -63,7 +63,7 @@ const uniqueID = () =>
  * @param {string} componentName - The name of the component to inject into the layout.
  * @returns {Promise<void>} - Resolves when the layout file is generated.
  */
-async function generateLayoutFile(filePath, componentName) {
+async function writeLayoutFile(filePath, componentName) {
   const layoutContent = await searchForLayoutFile(filePath);
   if (!layoutContent) return;
 
@@ -107,5 +107,20 @@ async function generateLayoutFile(filePath, componentName) {
     "utf-8",
   );
 }
+
+let layoutQueue = Promise.resolve();
+
+/**
+ * Runs the layout builds one after another, because each one reads and rewrites `paths.json`.
+ *
+ * @param {string} filePath - The file path of the component.
+ * @param {string} componentName - The name of the component to inject into the layout.
+ * @returns {Promise<void>}
+ */
+const generateLayoutFile = (filePath, componentName) => {
+  const run = () => writeLayoutFile(filePath, componentName);
+  layoutQueue = layoutQueue.then(run, run);
+  return layoutQueue;
+};
 
 export { generateLayoutFile };
