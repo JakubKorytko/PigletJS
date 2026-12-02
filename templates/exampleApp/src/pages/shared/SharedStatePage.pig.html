@@ -1,0 +1,98 @@
+<content>
+  <main>
+    <h2>Shared state</h2>
+    <p>Where you keep a value decides who can see it.</p>
+
+    <section class="cards">
+      <article>
+        <img alt="" src="/public/images/favicon.svg" />
+        <h3>Own state <code>$P</code></h3>
+        <p>Seen only by the component that owns it. Every counter has its own.</p>
+      </article>
+      <article>
+        <img alt="" src="/public/images/favicon.svg" class="litter" />
+        <h3>Litter <code>$L</code></h3>
+        <p>
+          Seen by this page and everything below it. Both counters share one
+          number.
+        </p>
+        <p>Shared clicks: <strong id="clicks"></strong></p>
+      </article>
+      <article>
+        <img alt="" src="/public/images/favicon.svg" class="herd" />
+        <h3>Herd <code>$H</code></h3>
+        <p>
+          Seen by the whole app and kept when you leave the page. Go to another
+          page and come back.
+        </p>
+        <p>Visits of this page: <strong id="visits"></strong></p>
+      </article>
+    </section>
+
+    <h3>Try it</h3>
+    <section class="counters">
+      <SharedCounter />
+      <SharedCounter />
+    </section>
+  </main>
+</content>
+
+<style>
+  @import "/public/styles/page.css";
+
+  :host {
+    padding: 2rem;
+  }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    color: white;
+  }
+
+  .cards,
+  .counters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  article {
+    width: 16rem;
+    padding: 1rem;
+    border: 1px solid #555;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.35);
+  }
+
+  article img {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+
+  img.litter {
+    filter: hue-rotate(200deg);
+  }
+
+  img.herd {
+    filter: hue-rotate(110deg);
+  }
+</style>
+
+<script>
+  $L.clicks = $$(0);
+  $H.visits = $$(0);
+  $H.observe("visits");
+  $B.counted = $$(false);
+
+  if (!$B.counted) {
+    $B.counted = true;
+    $H.visits++;
+  }
+
+  $element("#clicks").textContent = $L.clicks;
+  $element("#visits").textContent = $H.visits;
+</script>

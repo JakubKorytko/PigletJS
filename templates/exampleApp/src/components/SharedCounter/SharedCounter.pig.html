@@ -1,0 +1,32 @@
+<content>
+  <div>
+    <p>
+      Own: <strong id="own"></strong>, shared: <strong id="shared"></strong>
+    </p>
+    <button id="addOwn">+1 own</button>
+    <button id="addShared">+1 shared</button>
+  </div>
+</content>
+
+<style>
+  div {
+    padding: 1rem;
+    border: 1px solid #555;
+    border-radius: 8px;
+    color: white;
+  }
+
+  button {
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+  }
+</style>
+
+<script>
+  $P.own = $$(0);
+
+  $element("#own").textContent = $P.own;
+  $element("#shared").textContent = $L.clicks;
+  $element("#addOwn").onclick = () => $P.own++;
+  $element("#addShared").onclick = () => $L.clicks++;
+</script>

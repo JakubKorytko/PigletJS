@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - NavLink can be reached with Tab, followed with Enter or Space, and marks the current page with aria-current
 - Context API: Litter (`$L`, `$$L`) is state shared with the descendants of the component that created it
 - Custom page transition animations, also for browsers without the View Transition API (`page-transition-out` and `page-transition-in` parts)
+- Example app: a `Shared state` page that shows Litter (`$L`) and Herd (`$H`)
 
 ### Fixed
 

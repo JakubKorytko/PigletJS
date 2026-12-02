@@ -25,6 +25,15 @@ AppRoot {
   &::part(app-content) {
     view-transition-name: appContent;
   }
+
+  /* Same animation for browsers without the View Transition API */
+  &::part(page-transition-out) {
+    animation: 200ms ease-in both move-out;
+  }
+
+  &::part(page-transition-in) {
+    animation: 200ms ease-out both move-in;
+  }
 }
 
 html,

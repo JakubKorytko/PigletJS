@@ -29,7 +29,7 @@ Define the animations with CSS keyframes and apply them to the old and new page,
 }
 ```
 
-The example app does the same with `move-out` and `move-in` in `src/public/styles/main.pig.css`.
+The example app does the same with `move-out` and `move-in` in `src/public/styles/main.pig.css`, and reuses them for the [fallback](#fallback).
 
 ### Fallback :id=fallback
 
