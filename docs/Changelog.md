@@ -59,6 +59,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A live reload connection that is reset by the browser no longer stops the dev server
 - Saving two components or pages within 500 ms rebuilds both instead of only the last one
 - Pressing `r` or `s` after the server process crashed no longer kills the dev watcher
+- Example crypto API rejects bodies over 1 MB (413), tolerates `null` bodies, and logs the text escaped and cut
+- Setup works when the project path contains spaces
 
 ## 0.0.1 (2025-06-09)
 
