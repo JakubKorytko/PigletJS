@@ -95,7 +95,7 @@ async function copyRecursive(srcDir, destDir, excludedPaths = [], logger) {
  * @param {Logger['log']} logger - Optional logger function to log messages.
  */
 async function prepareProd(pigletPath, targetDir, logger) {
-  const outputDir = path.join(targetDir, CONST.dirPath(true));
+  const outputDir = path.join(targetDir, CONST.builtDir);
 
   await fsp.rm(outputDir, { recursive: true, force: true });
   await copyRecursive(
@@ -110,10 +110,6 @@ async function prepareProd(pigletPath, targetDir, logger) {
     logger,
   );
   await minifyMjsFiles(outputDir, logger);
-  if (fs.existsSync(path.join(targetDir, "start.mjs")))
-    await fsp.rm(path.join(targetDir, "start.mjs"));
-  if (fs.existsSync(path.join(outputDir, "piglet.mjs")))
-    await fsp.rm(path.join(outputDir, "piglet.mjs"));
 }
 
 /**
@@ -255,11 +251,11 @@ function runAddHostAndStartApp(dirname) {
  * applying a template, copying extension files, and setting up host entries.
  *
  * @param {string} dirname - Project root directory.
- * @param {boolean} devMode - Whether to build dev mode.
+ * @param {boolean} fromSource - Keep the framework source in the project instead of a minified copy.
  * @returns {Promise<void>}
  */
-async function start(dirname, devMode) {
-  if (!devMode) {
+async function start(dirname, fromSource) {
+  if (!fromSource) {
     const { host, extension, files, preLog, template, aborted } =
       await runSetup();
 
@@ -273,13 +269,13 @@ async function start(dirname, devMode) {
     logger.create("skip", "Skipped files (existing)");
     logger.create("minify", "Minified files");
 
-    for (const file of CONST.wizardFilesToCopy.prod) {
+    for (const file of CONST.wizardFilesToCopy.built) {
       const src = path.join(dirname, file.src);
       const dest = path.join(CURRENT_DIR, file.target ?? file.src);
 
       if (
         (files && files.includes(file.target ?? file.src)) ||
-        file.target === "pig.mjs"
+        file.src === "pig.mjs"
       ) {
         await copyFileSafe(src, dest, logger.log);
       }
@@ -305,7 +301,7 @@ async function start(dirname, devMode) {
     logger.create("copy", "Copied files");
     logger.create("skip", "Skipped files (existing)");
 
-    for (const file of CONST.wizardFilesToCopy.dev) {
+    for (const file of CONST.wizardFilesToCopy.source) {
       const src = path.join(dirname, file.src);
       const dest = path.join(CURRENT_DIR, file.target ?? file.src);
 

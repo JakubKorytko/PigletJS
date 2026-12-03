@@ -81,9 +81,9 @@ function convertSelectorsPascalToSnake(cssText) {
  */
 async function runWatcher() {
   if (CONST.isProd) {
-    console.msg("server.running", CONST.PORT);
     try {
       await processAllComponents();
+      console.msg("server.runningProduction", CONST.PORT);
     } catch (err) {
       console.msg("server.initError", err);
     }

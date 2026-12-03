@@ -15,13 +15,18 @@ const PORT = 2137;
 
 const isProd = process.env.NODE_ENV === "production";
 
-const dirPath = (isProd) => (isProd ? "piglet" : "PigletJS");
+// Directory name of the framework in the project: the one this file lives in
+const frameworkDir = path.basename(path.resolve(import.meta.dirname, ".."));
+
+// Directory the setup builds the minified framework copy into
+const builtDir = "piglet";
 
 // noinspection HttpUrlsUsage
 export default {
   PORT,
   isProd,
-  dirPath,
+  frameworkDir,
+  builtDir,
   directories: {
     "@": rootDir,
     components: path.resolve(rootDir, "src", "components"),
@@ -30,7 +35,7 @@ export default {
     builtLayouts: path.resolve(rootDir, "build", "layouts"),
     pages: path.resolve(rootDir, "src", "pages"),
     public: path.resolve(rootDir, "src", "public"),
-    browser: path.resolve(rootDir, dirPath(isProd), "browser"),
+    browser: path.resolve(rootDir, frameworkDir, "browser"),
   },
   voidTags: [
     "area",
@@ -98,6 +103,8 @@ export default {
       restarted: "\n🔁 Server restarted",
       running: (port) =>
         `\n🚀 Server running at http://piglet.js:${port} if host exists and on http://localhost:${port}`,
+      runningProduction: (port) =>
+        `Production server running at http://localhost:${port}`,
       pressReload: '🔁 Press "r" to reload components.',
       pressRestart: '🔁 Press "s" to restart server.\n',
       initError: (err) => ["❌ Error during server initialization:", err],
@@ -194,8 +201,6 @@ export default {
         "Do you want to copy additional files? (README, jsconfig, IDE config, .gitignore) (y/n): ",
       copiedProfile: (file) => `✅ Copied ${file}`,
       profileExists: (file) => `⚠️ File ${file} already exists — skipping.`,
-      runningStart: "\nRunning start.mjs...\n",
-      startExitCode: (code) => `❌ start.mjs exited with code: ${code}`,
       start: "🔧 Running build script...\n",
       errorParsingDescription: (err) => ["❌ Error parsing description:", err],
       errorReadingFile: (err) => ["❌ Error reading file:", err],
@@ -241,7 +246,7 @@ export default {
       "tsconfig.json",
       "typedoc.config.js",
       "web-types.json",
-      "start.mjs",
+      "pig.mjs",
       "setup.mjs",
     ]),
   },
@@ -349,8 +354,8 @@ export default {
     arrowLeft: "\u001B\u005B\u0044",
   },
   wizardFilesToCopy: {
-    prod: [
-      { src: "piglet.mjs", target: "pig.mjs" },
+    built: [
+      { src: "pig.mjs" },
       { src: ".gitignore" },
       { src: "package.json" },
       {
@@ -358,11 +363,11 @@ export default {
         target: "jsconfig.json",
       },
     ],
-    dev: [
+    source: [
       { src: "README.md" },
       { src: ".gitignore" },
       { src: "package.json" },
-      { src: "start.mjs" },
+      { src: "pig.mjs" },
       {
         src: path.join("builder", "app_jsconfig.json"),
         target: "jsconfig.json",

@@ -1,8 +1,6 @@
 import CONST from "../misc/CONST.mjs";
 import path from "path";
 
-const isProd = process.env.NODE_ENV === "production";
-
 /**
  * Resolves an input path, replacing aliases with corresponding directory paths.
  * If the input path contains an alias (e.g., "@/src/index.html"), it is resolved
@@ -15,7 +13,7 @@ function resolvePath(inputPath) {
   if (inputPath.startsWith("@/") || inputPath.startsWith("@Piglet/")) {
     const modifiedPath = inputPath.replace(
       "@Piglet/",
-      `@/${CONST.dirPath(isProd)}/`,
+      `@/${CONST.frameworkDir}/`,
     );
     const aliasPath = modifiedPath.replace("@/", "");
 

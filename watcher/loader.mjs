@@ -8,8 +8,6 @@ let projectRoot = path.join(
   "../../",
 );
 
-const isProd = process.env.NODE_ENV === "production";
-
 /**
  * Resolves a module specifier to an absolute file path, handling aliases like "@/".
  * If the resolved path doesn't exist, attempts to append the ".mjs" extension
@@ -26,7 +24,7 @@ export function resolve(specifier, context, nextResolve) {
   if (specifier.startsWith("@/") || specifier.startsWith("@Piglet/")) {
     const modifiedSpecifier = specifier.replace(
       "@Piglet/",
-      `@/${CONST.dirPath(isProd)}/`,
+      `@/${CONST.frameworkDir}/`,
     );
     let targetPath = path.resolve(projectRoot, modifiedSpecifier.slice(2));
 

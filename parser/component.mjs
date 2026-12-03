@@ -23,6 +23,11 @@ import {
   findNotFoundFiles,
 } from "@Piglet/parser/notfound";
 
+// Per-component progress lines are only useful next to the dev status view
+const logProgress = (path, ...args) => {
+  if (!CONST.isProd) console.msg(path, ...args);
+};
+
 /**
  * Extracts @import statements from CSS code and returns the cleaned code.
  *
@@ -266,7 +271,7 @@ const generateOutput = async (_, ...args) => {
   });
   const outputPath = resolvePath(`@/builtHTML/${componentName}.html`);
   await fsp.writeFile(outputPath, innerHTML);
-  console.msg("components.generated", componentName);
+  logProgress("components.generated", componentName);
 };
 
 /**
@@ -444,7 +449,7 @@ async function processAllComponents(dir = resolvePath("@/components")) {
 
     // Process the App.pig.html file if it exists
     if (fs.existsSync(appPath) && Object.values(arguments).length === 0) {
-      console.msg("components.generatingFrom", "App.pig.html");
+      logProgress("components.generatingFrom", "App.pig.html");
       const appHtml = await fsp.readFile(appPath, "utf-8");
       Parser.notFoundPages = {};
       parseRoutes(appHtml, pagesDir);
@@ -484,7 +489,7 @@ async function processAllComponents(dir = resolvePath("@/components")) {
         descriptions.push(...nestedDescriptions); // Flatten the array
       } else if (file.name.endsWith(".pig.html")) {
         if (await indexFileShadowedByNamed(filePath)) continue;
-        console.msg("components.generatingFrom", file.name);
+        logProgress("components.generatingFrom", file.name);
         await buildComponent(filePath);
 
         // Extract descriptions from this component

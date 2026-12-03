@@ -11,9 +11,8 @@ import CONST from "../misc/CONST.mjs";
  * It sets the `rootDir` argument as a URL for the application to use.
  *
  * @param {string} rootDir - The root directory path for the application, which will be passed to the loader script.
- * @param {boolean} prod - Whether the production build is being run.
  */
-const runApplication = (rootDir, prod) => {
+const runApplication = (rootDir) => {
   const child = spawn(
     process.execPath,
     [
@@ -21,19 +20,19 @@ const runApplication = (rootDir, prod) => {
       `data:text/javascript,${encodeURIComponent(
         fs
           .readFileSync(
-            `./${CONST.dirPath(prod)}/watcher/loader-arg.mjs`,
+            `./${CONST.frameworkDir}/watcher/loader-arg.mjs`,
             "utf8",
           )
           .toString()
-          .replace("__dirname", `./${CONST.dirPath(prod)}/watcher/loader.mjs`),
+          .replace("__dirname", `./${CONST.frameworkDir}/watcher/loader.mjs`),
       )}`,
-      `./${CONST.dirPath(prod)}/watcher/index.mjs`,
+      `./${CONST.frameworkDir}/watcher/index.mjs`,
       `--rootDir=${pathToFileURL(rootDir)}`,
     ],
     {
       env: {
         ...process.env,
-        NODE_ENV: prod ? "production" : "development",
+        NODE_ENV: "development",
       },
       stdio: "inherit",
     },

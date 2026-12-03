@@ -18,7 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Context API: Litter (`$L`, `$$L`) is state shared with the descendants of the component that created it
 - Custom page transition animations, also for browsers without the View Transition API (`page-transition-out` and `page-transition-in` parts)
 - Example app: a `Shared state` page that shows Litter (`$L`) and Herd (`$H`)
-- Production mode (`node pig.mjs`) runs the server in one process, without the watcher, hot reload, WebSocket, debug tools and server status view
+- Production mode (`node pig.mjs --prod` or `NODE_ENV=production`) runs the server in one process, without the watcher, hot reload, its live reload WebSocket, debug tools and server status view, and prints one line when it is ready
+- `node pig.mjs` is the one entry for both modes and starts development mode, `node PigletJS/setup.mjs --source` keeps the framework source in `PigletJS/` instead of the minified copy, and `start.mjs` is gone
 
 ### Fixed
 
@@ -79,6 +80,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The minifier keeps the space in `a < !--b`, which would turn into an HTML comment start
 - The minifier used for the production copy no longer changes spaces, comment-like text or regexes inside strings and template literals
 - On Node 22.15 and newer the import aliases are registered with `module.registerHooks()`, so Node 26 no longer prints the `DEP0205` deprecation warning for `module.register()`
+- The dev launcher (`node pig.mjs`) ends with the exit code of the watcher and passes Ctrl+C and SIGTERM on; a server restart waits for the old server to stop, and a project without components or pages directories no longer crashes the watcher
 
 ## 0.0.1 (2025-06-09)
 

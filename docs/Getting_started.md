@@ -235,7 +235,7 @@ To do this, run the following command in your project directory:
 node pig.mjs
 ```
 
-This will start the PigletJS server and serve your application on `http://localhost:2137` (or http://piglet.js:2137 if you have added the host entry during the setup script).
+This will start the PigletJS server in development mode, with hot reload, and serve your application on `http://localhost:2137` (or http://piglet.js:2137 if you have added the host entry during the setup script). To run it without the watcher and dev tools use `node pig.mjs --prod`, see [Production](Production).
 
 ### Server status :id=server-status
 
