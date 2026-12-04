@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseCli } from "../builder/cli.mjs";
+import path from "node:path";
+import { isCopied, parseCli } from "../builder/cli.mjs";
 
 test("no options means the questions are asked", () => {
   const result = parseCli([]);
@@ -53,4 +54,11 @@ test("--help, --version, --source and --cwd are read", () => {
   assert.equal(parseCli(["--version"]).version, true);
   assert.equal(parseCli(["--source"]).source, true);
   assert.equal(parseCli(["--cwd=app"]).cwd, "app");
+});
+
+test("the source copy skips nested node_modules but not a package root inside one", () => {
+  const root = path.join("npx", "node_modules", "pigletjs");
+  assert.equal(isCopied(root, root), true);
+  assert.equal(isCopied(root, path.join(root, "builder", "cli.mjs")), true);
+  assert.equal(isCopied(root, path.join(root, "node_modules", "x")), false);
 });

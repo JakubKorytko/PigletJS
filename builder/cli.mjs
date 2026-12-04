@@ -10,6 +10,10 @@ const TEMPLATES = {
   none: "none",
 };
 
+// Only the part below the package root counts, because the root itself sits in a node_modules directory under npx
+const isCopied = (root, src) =>
+  !path.relative(root, src).split(path.sep).includes("node_modules");
+
 const CONFIG_FILES = ["jsconfig.json", "package.json", ".gitignore"];
 
 const parseConfigFiles = (value) => {
@@ -193,7 +197,7 @@ async function runCli(packageRoot, argv) {
     if (!fs.existsSync(pigletDir) && pigletDir !== packageRoot) {
       fs.cpSync(packageRoot, pigletDir, {
         recursive: true,
-        filter: (src) => !src.split(path.sep).includes("node_modules"),
+        filter: (src) => isCopied(packageRoot, src),
       });
     }
   }
@@ -210,4 +214,4 @@ async function runCli(packageRoot, argv) {
   }
 }
 
-export { parseCli, runCli, USAGE };
+export { isCopied, parseCli, runCli, USAGE };
