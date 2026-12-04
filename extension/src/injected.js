@@ -243,7 +243,11 @@ const setDeep = (obj, keys, value) => {
 function updateState(root, key, stateName, value, path) {
   let state;
 
-  if (stateName === "Herd") {
+  if (stateName === "Litter") {
+    const owner = litterOwners(root)[key];
+    state = owner?.__litter.globalState[path[0]];
+    path = path.slice(1);
+  } else if (stateName === "Herd") {
     if (root.__componentName === "Herd") {
       state = root.globalState[key];
     } else {
@@ -293,7 +297,49 @@ const readGlobal = (globalState) => {
   return { state, accessors };
 };
 
+/**
+ * Components that own a Litter, by component key. A Herd root reaches the app root through `originalRoot`.
+ * @param {any} root
+ * @returns {Object<string, any>}
+ */
+const litterOwners = (root) => {
+  const constructed = (root.originalRoot ?? root).constructedComponents ?? {};
+  return Object.fromEntries(
+    Object.entries(constructed).filter(([, component]) => component?.__litter),
+  );
+};
+
+/**
+ * Litter state per owning component, keyed by component key.
+ * @param {any} root
+ * @returns {{ state: Object, accessors: string[] } | null}
+ */
+const readLitters = (root) => {
+  const state = {};
+  const accessors = [];
+  for (const [key, owner] of Object.entries(litterOwners(root))) {
+    const litter = readGlobal(owner.__litter.globalState);
+    if (!litter.state || !Object.keys(litter.state).length) continue;
+    state[key] = litter.state;
+    accessors.push(...litter.accessors.map((item) => `Litter.${key}.${item}`));
+  }
+  return Object.keys(state).length ? { state, accessors } : null;
+};
+
 const mergeHerdWithGlobalState = (root) => {
+  const snap = mergeOwnAndHerd(root);
+  const litters = readLitters(root);
+  if (!litters) return snap;
+
+  const accessors = [
+    ...snap.accessors.filter((item) => !item.startsWith("Litter.")),
+    ...litters.accessors,
+  ];
+  previousAccessors = accessors;
+  return { state: { ...snap.state, Litter: litters.state }, accessors };
+};
+
+const mergeOwnAndHerd = (root) => {
   const own = readGlobal(root.globalState);
 
   if (root.__componentName === "Herd") {

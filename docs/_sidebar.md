@@ -84,7 +84,6 @@
 
 - [Plans](Plans#top)
 
-  - [Litter in the extension](Plans#extension-litter)
   - [IDE support](Plans#ide)
   - [NPM package](Plans#npm)
   - [Chrome Web Store](Plans#chrome-web-store)
