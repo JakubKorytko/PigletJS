@@ -50,9 +50,8 @@ const getRouteFromRequest = (req) => {
     return routeNames.piglet;
 
   // The routes of a build are known up front, the source files may not even be there
-  if (CONST.isProd ? routes[path] : fs.existsSync(routes[path])) {
-    return routeNames.page;
-  }
+  const page = routes[path];
+  if (page && (CONST.isProd || fs.existsSync(page))) return routeNames.page;
   return routeNames.file;
 };
 
