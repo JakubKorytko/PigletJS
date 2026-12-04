@@ -10,7 +10,7 @@ Minimal plugin for WebStorm and IntelliJ IDEA Ultimate (needs the bundled JavaSc
 
 ```
 set JAVA_HOME=C:\Program Files\Java\jdk-21
-gradlew buildPlugin --no-daemon -PideDir="C:\path	o\WebStorm"
+gradlew buildPlugin --no-daemon -PideDir="C:\path\to\WebStorm"
 ```
 
 Output: `build/distributions/pigletjs-jetbrains-0.0.2.zip`. `-PideDir` (or the `IDE_DIR` environment variable) points
