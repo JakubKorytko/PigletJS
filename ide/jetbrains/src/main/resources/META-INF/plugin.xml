@@ -12,6 +12,7 @@
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.lang</depends>
     <depends>JavaScript</depends>
+    <depends>com.intellij.modules.xml</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <!-- Same names as the built-in types, so this only adds file name patterns to them -->
@@ -20,6 +21,9 @@
         <fileType name="CSS" patterns="*.pig.css"/>
 
         <defaultLiveTemplates file="/liveTemplates/PigletJS"/>
+
+        <fileIconProvider implementation="com.jakubkorytko.pigletjs.PigletIconProvider"/>
+        <gotoDeclarationHandler implementation="com.jakubkorytko.pigletjs.PigletGotoDeclarationHandler"/>
     </extensions>
 
     <!-- The Web-Types extension point exists only in recent platform builds, so it lives in an optional config -->

@@ -16,6 +16,7 @@ dependencies {
         val ideDir = providers.gradleProperty("ideDir").orElse(providers.environmentVariable("IDE_DIR")).orNull
         if (ideDir != null) local(ideDir) else webstorm("2025.2")
         bundledPlugin("JavaScript")
+        bundledPlugin("com.intellij.xml")
         bundledPlugin("com.intellij.css")
     }
 }
@@ -38,7 +39,11 @@ tasks.processResources {
     }
 }
 
-// The plugin has no sources, so the toolchain only affects the empty jar.
+// IDE 2026.x jars are Java 25 class files, so javac has to be 25 to read them. The plugin itself is compiled for Java 21.
 java {
-    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+    toolchain { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+tasks.compileJava {
+    options.compilerArgs.addAll(listOf("-source", "21", "-target", "21", "-Xlint:-options"))
 }

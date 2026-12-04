@@ -3,6 +3,8 @@
 Minimal plugin for WebStorm and IntelliJ IDEA Ultimate (needs the bundled JavaScript plugin).
 
 - `*.pig.html` is treated as HTML (embedded JS and CSS work), `*.pig.mjs` as JavaScript, `*.pig.css` as CSS.
+- Pig icons: orange for `.pig.html`, blue for `.pig.css`, yellow for `.pig.mjs`.
+- Ctrl+click (or Ctrl+B) on a component tag in a `.pig.html` file opens the component file of the project.
 - Live templates (group PigletJS): `pigc` component skeleton, `pigp` `$P` state, `pigb` `$B` state, `pigel` click handler.
 - Web-Types for the built-in Piglet components are bundled (`polySymbols.webTypes` extension, 2026.x builds). The build copies them from `builder/native-web-types.json`, so build the plugin from inside the repository.
 
@@ -15,7 +17,7 @@ gradlew buildPlugin --no-daemon -PideDir="C:\path\to\WebStorm"
 
 Output: `build/distributions/pigletjs-jetbrains-0.0.2.zip`. `-PideDir` (or the `IDE_DIR` environment variable) points
 at an installed WebStorm or IntelliJ IDEA to compile against, which avoids a platform download. Without it the build
-downloads WebStorm 2025.2 (this path was not tested).
+downloads WebStorm 2025.2 (this path was not tested). Recent IDE jars are Java 25 class files, so the build needs a JDK 25 toolchain; the JBR folder inside the IDE works, as in the command above. The plugin itself targets Java 21.
 
 ## Install
 
