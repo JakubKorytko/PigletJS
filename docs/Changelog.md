@@ -33,6 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New apps get their own `package.json` and a `.gitignore` that does not hide `src`
 - The browser extension has a build script (`node ide/store/build.mjs`) for a Chrome zip and a Firefox zip, and the Firefox build is signed and attached to the GitHub release
 - VS Code extension in `ide/vscode`: `.pig.html` highlighting, snippets and component completion, `$P`, `$B`, `$element` and the other script helpers get Piglet scopes in `.pig.mjs` too, state names after `$P.`, `$H.` and `$L.` are suggested and colored by kind, install from a `.vsix`
+- The generated `web-types.json` gives every component the `source` file it comes from, so IDEs that read web-types can open it
+- VS Code extension: Ctrl+click on a component tag in a `.pig.html` file opens the component file of the workspace
 - JetBrains plugin in `ide/jetbrains`: `.pig.*` file types, live templates and component completion, install from a zip
 - The setup takes options (--yes, --template, --extension, --hosts, --files, --cwd, --help, --version) so it runs without a terminal, and it exits with a code that tells what happened
 - The repository has automated tests (`npm test`), a CI workflow for Linux and Windows on Node 20.11 and 22, and `.editorconfig` and prettier settings (`npm run format:check`)

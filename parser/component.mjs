@@ -414,7 +414,8 @@ async function extractDescriptionsFromFile(filePath) {
       try {
         // Evaluate as JS object using `Function` constructor to avoid unsafe `eval`
         const descriptionData = JSON.parse(raw);
-        const { attributes } = CONST.defaultWebType(filePath);
+        const { attributes, source } = CONST.defaultWebType(filePath);
+        descriptionData.source ??= source;
         descriptionData.attributes ??= [];
         descriptionData.attributes.push(...attributes);
         descriptionMatches.push(descriptionData);

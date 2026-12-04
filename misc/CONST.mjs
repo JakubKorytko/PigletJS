@@ -288,6 +288,11 @@ export default {
       path.basename(path.dirname(fileName)),
     ),
     description: "No description found",
+    // Relative to the web-types.json in the project root, so IDEs can open the component file
+    source: {
+      file: path.relative(process.cwd(), fileName).split(path.sep).join("/"),
+      offset: 0,
+    },
     attributes: [
       {
         name: "fragment",
