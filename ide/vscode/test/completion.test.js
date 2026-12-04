@@ -19,13 +19,18 @@ const providers = {};
 const stub = {
   Position, Range, CompletionItem, SnippetString, MarkdownString, Hover,
   CompletionItemKind: { Class: 1, Property: 2, Keyword: 3, Variable: 4, Field: 5 },
-  workspace: {},
+  workspace: {
+    findFiles: async (glob) => (glob === "**/*.pig.html" ? [{ fsPath: require("path").join(__dirname, "..", "..", "..", "templates", "exampleApp", "src", "components", "Navbar", "NavBar.pig.html") }] : []),
+  },
+  Uri: { file: (f) => ({ fsPath: f }) },
+  Location: class Location { constructor(uri, pos) { this.uri = uri; this.pos = pos; } },
   languages: {
     registerCompletionItemProvider: (lang, p) => {
       if (typeof lang === "string") { providers.completion = p; providers.lang = lang; } else { providers.scriptState = p; providers.scriptSelector = lang; }
       return { dispose() {} };
     },
     registerHoverProvider: (lang, p) => { providers.hover = p; return { dispose() {} }; },
+    registerDefinitionProvider: (lang, p) => { providers.definition = p; return { dispose() {} }; },
   },
 };
 
@@ -139,4 +144,13 @@ assert.deepStrictEqual(labels(items), ["count"]);
 items = providers.scriptState.provideCompletionItems(...at("const a = 1; a.|"));
 assert.deepStrictEqual(items, []);
 
-console.log("completion/hover tests passed");
+// Go to definition of a workspace component tag (the workspace scan runs after a short delay)
+setTimeout(() => {
+  const loc = providers.definition.provideDefinition(...at("<content>\n  <Nav|Bar />\n</content>"));
+  assert(loc && loc.uri.fsPath.endsWith("NavBar.pig.html"), "definition of NavBar");
+  assert.strictEqual(loc.pos.line, 0);
+  assert.strictEqual(providers.definition.provideDefinition(...at("<content>\n  <div cla|ss=\"a\" />\n</content>")), null);
+  assert.strictEqual(providers.definition.provideDefinition(...at("<script>\n  Nav|Bar;\n</script>")), null);
+  console.log("completion/hover tests passed");
+  process.exit(0);
+}, 600);

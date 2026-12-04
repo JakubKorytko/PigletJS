@@ -175,6 +175,7 @@ function activate(context) {
       }
       workspaceComponents.set(normalize(name), {
         name,
+        file: uri.fsPath,
         description: (meta && meta.description) || "PigletJS component from this workspace.",
         attributes: (meta && Array.isArray(meta.attributes) && meta.attributes) || [],
       });
@@ -381,7 +382,23 @@ function activate(context) {
     },
   };
 
+  // Ctrl+click on a component tag opens the component file from this workspace.
+  const definition = {
+    provideDefinition(document, position) {
+      const range = document.getWordRangeAtPosition(position, /[A-Za-z][A-Za-z0-9.-]*/);
+      if (!range) return null;
+      const before = document.getText(new vscode.Range(new vscode.Position(0, 0), range.start));
+      if (sectionAt(before) !== "html") return null;
+      const ctx = tagContext(before);
+      if (!ctx || (ctx.kind !== "name" && ctx.kind !== "closing") || ctx.name !== "") return null;
+      const el = workspaceComponents.get(normalize(document.getText(range)));
+      if (!el || !el.file) return null;
+      return new vscode.Location(vscode.Uri.file(el.file), new vscode.Position(0, 0));
+    },
+  };
+
   context.subscriptions.push(
+    vscode.languages.registerDefinitionProvider(LANGUAGE, definition),
     vscode.languages.registerCompletionItemProvider(LANGUAGE, completion, "<", " ", "$", "."),
     vscode.languages.registerCompletionItemProvider(
       { language: "javascript", pattern: "**/*.pig.mjs" },

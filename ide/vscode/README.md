@@ -13,6 +13,7 @@ Editor support for [PigletJS](https://github.com/JakubKorytko/PigletJS) componen
   Type `pig-` in a `.pig.html` file to list them.
 - Completion and hover for component tags and attributes, driven by a bundled copy of `builder/native-web-types.json`
   and by the components found in the open workspace (including their `application/json` metadata).
+- Go to Definition (Ctrl+click) on a component tag opens the component file from the workspace.
 - Completion and hover for the helpers available in a component script (`$` triggers the list).
 - State names after `$P.`, `$$P.`, `$B.`, `$H.` and `$L.` are suggested (from the component's `.pig.html` and `.pig.mjs`, and from the workspace for `$H` and `$L`) and colored by kind: orange for own state, blue for Litter, green for Herd.
 
