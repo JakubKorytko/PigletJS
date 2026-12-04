@@ -258,7 +258,9 @@ function formatJS(js) {
       continue;
     }
 
-    const line = endsInside ? sourceLines[i].trimStart() : sourceLines[i].trim();
+    const line = endsInside
+      ? sourceLines[i].trimStart()
+      : sourceLines[i].trim();
     if (line === "") continue;
 
     if (endsInside) {

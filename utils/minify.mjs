@@ -19,7 +19,8 @@ const KEYWORDS_BEFORE_REGEX = new Set([
 const NO_SPACE_AROUND = new Set("{}()[];,:=?<>!&|*%^~".split(""));
 
 // Surrogates count as word characters so that identifiers outside of the BMP stay in one piece
-const isWordChar = (c) => /[\p{ID_Continue}$\u200c\u200d\ud800-\udfff]/u.test(c);
+const isWordChar = (c) =>
+  /[\p{ID_Continue}$\u200c\u200d\ud800-\udfff]/u.test(c);
 
 const LINE_TERMINATOR = /[\n\u2028\u2029]/;
 const isLineTerminator = (c) => LINE_TERMINATOR.test(c);
@@ -98,7 +99,8 @@ function skipTemplate(src, i) {
   while (j < src.length) {
     if (src[j] === "\\") j += 2;
     else if (src[j] === "`") return j + 1;
-    else if (src[j] === "$" && src[j + 1] === "{") j = scanCode(src, j + 2, true, () => {});
+    else if (src[j] === "$" && src[j + 1] === "{")
+      j = scanCode(src, j + 2, true, () => {});
     else j++;
   }
   return src.length;
@@ -163,10 +165,15 @@ function createSlashTracker() {
 
   const opensObject = () => {
     if (prev.type === "word") {
-      return prevIsKeyword(KEYWORDS_BEFORE_REGEX) && !KEYWORDS_BEFORE_BLOCK.has(prev.text);
+      return (
+        prevIsKeyword(KEYWORDS_BEFORE_REGEX) &&
+        !KEYWORDS_BEFORE_BLOCK.has(prev.text)
+      );
     }
     if (prev.type !== "punct") return false;
-    return prev.text === ":" ? colonStartsObject : !PUNCTUATION_BEFORE_BLOCK.has(prev.text);
+    return prev.text === ":"
+      ? colonStartsObject
+      : !PUNCTUATION_BEFORE_BLOCK.has(prev.text);
   };
 
   const braceKind = () => {
@@ -179,7 +186,8 @@ function createSlashTracker() {
   };
 
   const isValuePosition = (token) => {
-    if (token.type === "punct") return !PUNCTUATION_BEFORE_STATEMENT.has(token.text);
+    if (token.type === "punct")
+      return !PUNCTUATION_BEFORE_STATEMENT.has(token.text);
     if (token.type !== "word") return false;
     return (
       KEYWORDS_BEFORE_REGEX.has(token.text) &&
@@ -200,7 +208,8 @@ function createSlashTracker() {
     // A name after a dot or a hash is a property, whatever it is called
     if (isProperty()) return DIVISION;
     // Only `of` of a for loop can be followed by a regex, elsewhere it is a name
-    if (text === "of") return parens[parens.length - 1] === "for" ? REGEX : DIVISION;
+    if (text === "of")
+      return parens[parens.length - 1] === "for" ? REGEX : DIVISION;
     // Both can be used as names outside of async functions and generators
     if (text === "yield" || text === "await") return UNSURE;
     return KEYWORDS_BEFORE_REGEX.has(text) ? REGEX : DIVISION;
@@ -227,10 +236,12 @@ function createSlashTracker() {
   // Keeps count of the `?` and `:` of ternaries, `?.` and `??` are not ternaries
   const trackTernary = (text, adjacent) => {
     const level = ternaries.length - 1;
-    if (text === "?") ternaries[level] += prev.text === "?" && adjacent ? -1 : 1;
+    if (text === "?")
+      ternaries[level] += prev.text === "?" && adjacent ? -1 : 1;
     else if (text === "." && prev.text === "?" && adjacent) ternaries[level]--;
     else if (text === ":") {
-      colonStartsObject = ternaries[level] > 0 || braces[braces.length - 1] === "object";
+      colonStartsObject =
+        ternaries[level] > 0 || braces[braces.length - 1] === "object";
       if (ternaries[level] > 0) ternaries[level]--;
     }
   };
@@ -248,7 +259,10 @@ function createSlashTracker() {
     if (isProperty() || (text !== "function" && text !== "class")) return;
     // An `async` before `function` leaves the decision to what came before it
     const context = prev.text === "async" ? before : prev;
-    pendingBody = { level: ternaries.length, isValue: isValuePosition(context) };
+    pendingBody = {
+      level: ternaries.length,
+      isValue: isValuePosition(context),
+    };
   };
 
   return {
@@ -260,7 +274,13 @@ function createSlashTracker() {
       }
       if (type === "word") trackBody(text);
 
-      if (type === "punct" && adjacent && text === prev.text && "+-".includes(text)) run++;
+      if (
+        type === "punct" &&
+        adjacent &&
+        text === prev.text &&
+        "+-".includes(text)
+      )
+        run++;
       else {
         run = 1;
         runStart = lineBreak ? REGEX : state;
@@ -269,7 +289,8 @@ function createSlashTracker() {
       endsAtLineBreak =
         type === "word" &&
         !isProperty() &&
-        (KEYWORDS_ENDING_STATEMENT.has(text) || prevIsKeyword(KEYWORDS_BEFORE_NAME));
+        (KEYWORDS_ENDING_STATEMENT.has(text) ||
+          prevIsKeyword(KEYWORDS_BEFORE_NAME));
 
       if (type === "word") state = stateAfterWord(text);
       else if (type === "punct") state = stateAfterPunctuation(text);
@@ -346,7 +367,11 @@ function scanCode(src, start, stopAtBrace, onItem) {
     } else if (c === "/" && slash.state(lineBreak) !== DIVISION) {
       let end = skipRegex(src, i);
       // When unsure, a slash right behind the literal means that a division was taken for a regex
-      if (slash.state(lineBreak) === UNSURE && (src[end] === "/" || src[end] === "*")) end = -1;
+      if (
+        slash.state(lineBreak) === UNSURE &&
+        (src[end] === "/" || src[end] === "*")
+      )
+        end = -1;
       if (end === -1) {
         token("punct", "/");
         i++;
@@ -396,7 +421,8 @@ function minifyJS(code) {
   // Keeps `<` `!` `--` apart, because written together they start an HTML-like comment
   const needsSpaceBetween = (next) => {
     const prev = tail[tail.length - 1];
-    if ((prev === "<" && next === "!") || (next === "-" && tail === "<!")) return true;
+    if ((prev === "<" && next === "!") || (next === "-" && tail === "<!"))
+      return true;
     return !(NO_SPACE_AROUND.has(prev) || NO_SPACE_AROUND.has(next));
   };
 

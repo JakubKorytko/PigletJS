@@ -22,7 +22,10 @@ function isNotFoundPage(filePath) {
  * @returns {string[]} Directory names between `src/pages` and the file.
  */
 function notFoundSegments(filePath) {
-  const relative = path.relative(resolvePath("@/pages"), path.dirname(filePath));
+  const relative = path.relative(
+    resolvePath("@/pages"),
+    path.dirname(filePath),
+  );
   return relative.split(path.sep).filter(Boolean);
 }
 

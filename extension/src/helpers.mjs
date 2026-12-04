@@ -339,7 +339,9 @@ function updateStateTreePreservingUI(container, newState, accessors = null) {
 
 function renderDOM(id, payload, accessors = null) {
   const html =
-    id === "state" ? renderStateTree(payload, null, null, accessors) : renderTree(payload);
+    id === "state"
+      ? renderStateTree(payload, null, null, accessors)
+      : renderTree(payload);
   document.getElementById("warning").style.display = "none";
   /** @type {HTMLElement} */
   const loader = document.getElementById(id).querySelector(".loader");

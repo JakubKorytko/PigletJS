@@ -20,7 +20,12 @@ body {
   margin: 0;
   padding: 0;
   background:
-    radial-gradient(1200px 280px at 0% -10%, rgba(255, 106, 26, 0.16), transparent 55%) no-repeat,
+    radial-gradient(
+        1200px 280px at 0% -10%,
+        rgba(255, 106, 26, 0.16),
+        transparent 55%
+      )
+      no-repeat,
     var(--pig-bg);
   color: var(--pig-cream);
   min-width: 280px;

@@ -6,6 +6,4 @@
 
 /** @type {Chrome} */
 
-module.exports = {
-  /** @exports Chrome */
-};
+module.exports = {/** @exports Chrome */};

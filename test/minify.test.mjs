@@ -17,12 +17,14 @@ test("template literals keep their text and expressions", () => {
 });
 
 test("regex literals keep their spaces", () => {
-  same("(function(){ const r = /a  b/; return [r.test('a  b'), r.test('a b')]; })()");
+  same(
+    "(function(){ const r = /a  b/; return [r.test('a  b'), r.test('a b')]; })()",
+  );
 });
 
 test("a slash after a string, a template or ++ is a division", () => {
   same(`(function(){ let n = 4; const x = n++ / 2; return [x, "a/  b"]; })()`);
-  same("(function(){ return `4` / 2 + \"p/  q\"; })()");
+  same('(function(){ return `4` / 2 + "p/  q"; })()');
   same(`(function(){ return "8" / 2 + "p/  q"; })()`);
 });
 
@@ -35,7 +37,8 @@ test("line breaks survive, so automatic semicolons still work", () => {
 });
 
 test("code gets smaller", () => {
-  const source = "function  add ( a ,  b ) {\n  // adds\n  return a  +  b ;\n}\n";
+  const source =
+    "function  add ( a ,  b ) {\n  // adds\n  return a  +  b ;\n}\n";
   assert.ok(minifyJS(source).length < source.length);
 });
 

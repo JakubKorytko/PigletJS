@@ -16,20 +16,12 @@
   },
   "content_scripts": [
     {
-      "matches": [
-        "*://*/*"
-      ],
-      "js": [
-        "src/content.js"
-      ]
+      "matches": ["*://*/*"],
+      "js": ["src/content.js"]
     },
     {
-      "matches": [
-        "*://*/*"
-      ],
-      "js": [
-        "src/injected.js"
-      ],
+      "matches": ["*://*/*"],
+      "js": ["src/injected.js"],
       "world": "MAIN"
     }
   ],

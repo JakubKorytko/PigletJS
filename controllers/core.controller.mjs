@@ -65,8 +65,7 @@ export default (req, res) => {
       code = routesInjection + code;
 
       const versioned =
-        CONST.isProd &&
-        new URLSearchParams(query).get("v") === getBuildId();
+        CONST.isProd && new URLSearchParams(query).get("v") === getBuildId();
       sendBody(req, res, code, contentType, { immutable: versioned });
     }
   });

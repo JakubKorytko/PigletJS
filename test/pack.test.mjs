@@ -15,7 +15,10 @@ test("the npm package stays small and holds no dev files", () => {
 
   assert.ok(info.size < 3 * 1024 * 1024, `packed size is ${info.size} bytes`);
   for (const dir of ["ide/", "docs/", "test/", ".github/"]) {
-    assert.ok(!paths.some((p) => p.startsWith(dir)), `${dir} is in the package`);
+    assert.ok(
+      !paths.some((p) => p.startsWith(dir)),
+      `${dir} is in the package`,
+    );
   }
   for (const file of ["bin/pigletjs.mjs", "setup.mjs", "pig.mjs"]) {
     assert.ok(paths.includes(file), `${file} is missing`);

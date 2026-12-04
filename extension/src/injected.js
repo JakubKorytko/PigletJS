@@ -104,7 +104,12 @@ const listKeys = (value) => {
  * @param {string[] | null} [accessors]
  * @param {WeakSet<object>} [seen]
  */
-function extractSimpleData(data, path = "", accessors = null, seen = new WeakSet()) {
+function extractSimpleData(
+  data,
+  path = "",
+  accessors = null,
+  seen = new WeakSet(),
+) {
   if (typeof data === "function") return null;
   if (typeof data === "symbol") return null;
   if (data instanceof HTMLElement) {
@@ -136,7 +141,8 @@ function extractSimpleData(data, path = "", accessors = null, seen = new WeakSet
         }
         const desc = descriptorFor(data, key);
         const nextPath = path ? `${path}.${key}` : key;
-        if (desc?.get && !desc.set && accessors && nextPath) accessors.push(nextPath);
+        if (desc?.get && !desc.set && accessors && nextPath)
+          accessors.push(nextPath);
         let raw;
         try {
           raw = data[key];
@@ -144,7 +150,11 @@ function extractSimpleData(data, path = "", accessors = null, seen = new WeakSet
           items[key] = null;
           continue;
         }
-        if (typeof raw === "function" || typeof raw === "symbol" || raw === undefined) {
+        if (
+          typeof raw === "function" ||
+          typeof raw === "symbol" ||
+          raw === undefined
+        ) {
           continue;
         }
         items[key] = extractSimpleData(raw, nextPath, accessors, seen);
@@ -160,7 +170,8 @@ function extractSimpleData(data, path = "", accessors = null, seen = new WeakSet
       const desc = descriptorFor(data, key);
       const nextPath =
         shell && key === "_state" ? path : path ? `${path}.${key}` : key;
-      if (desc?.get && !desc.set && accessors && nextPath) accessors.push(nextPath);
+      if (desc?.get && !desc.set && accessors && nextPath)
+        accessors.push(nextPath);
 
       let raw;
       try {
@@ -301,7 +312,9 @@ const mergeHerdWithGlobalState = (root) => {
 
   const herd = readGlobal(root.herd.globalState);
   const herdState =
-    typeof herd.state === "object" && herd.state ? { ...herd.state } : herd.state;
+    typeof herd.state === "object" && herd.state
+      ? { ...herd.state }
+      : herd.state;
   const state =
     typeof own.state === "object" && own.state
       ? { ...own.state, Herd: herdState }

@@ -27,7 +27,8 @@ function stringify(value) {
   }
   if (value == null) return "";
   if (typeof value === "string") return value;
-  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  if (typeof value === "number" || typeof value === "boolean")
+    return String(value);
   if (typeof value === "object" && value && "message" in value) {
     const message = /** @type {{ message?: unknown }} */ (value).message;
     if (typeof message === "string" && message) return message;
@@ -54,7 +55,9 @@ function oneLine(text) {
  * @returns {string}
  */
 function stripMark(text) {
-  return oneLine(text).replace(/^(?:\p{Extended_Pictographic}\uFE0F?\s*)+/u, "").trim();
+  return oneLine(text)
+    .replace(/^(?:\p{Extended_Pictographic}\uFE0F?\s*)+/u, "")
+    .trim();
 }
 
 /**
@@ -62,7 +65,10 @@ function stripMark(text) {
  * @returns {number}
  */
 function columnFor(path) {
-  if (path === "components.watchingForChanges" || path === "components.changed") {
+  if (
+    path === "components.watchingForChanges" ||
+    path === "components.changed"
+  ) {
     return WATCHER;
   }
   if (path === "components.generated") return GENERATED;
@@ -91,7 +97,8 @@ function cellText(path, rendered, args) {
     const picked = args.find(
       (arg) => typeof arg === "string" || typeof arg === "number",
     );
-    if (picked != null && String(picked).trim() !== "") return oneLine(String(picked));
+    if (picked != null && String(picked).trim() !== "")
+      return oneLine(String(picked));
   }
 
   let text = stripMark(stringify(rendered));
@@ -175,11 +182,7 @@ class ServerInfo {
       const colWidth = Math.max(1, Math.floor((width - 5) / 4));
       const lines = [];
 
-      lines.push(
-        orange +
-          this.centerText(title, width) +
-          reset,
-      );
+      lines.push(orange + this.centerText(title, width) + reset);
       lines.push("");
 
       let nameLine = " ";
@@ -240,7 +243,9 @@ class ServerInfo {
     const extra = this.bottom[2] ?? "";
     const count = clients.match(/(\d+)\s*$/)?.[1] ?? "";
     const portNum = port.match(/(\d+)\s*$/)?.[1] ?? "";
-    const full = [clients, port, extra].filter((part) => part !== "").join("   ");
+    const full = [clients, port, extra]
+      .filter((part) => part !== "")
+      .join("   ");
     if (full.length <= width) {
       const midAt = Math.max(clients.length + 3, Math.floor(width / 3));
       if (!port || clients.length >= midAt) return full.slice(0, width);
@@ -407,10 +412,19 @@ function setConnectedClients(count) {
  * @param {{ type?: string, path?: string, text?: unknown, args?: unknown[] }} msg
  */
 function applyForwardedServerInfo(msg) {
-  if (!active || !msg || msg.type !== "serverInfo" || typeof msg.path !== "string") {
+  if (
+    !active ||
+    !msg ||
+    msg.type !== "serverInfo" ||
+    typeof msg.path !== "string"
+  ) {
     return;
   }
-  active.pushMessage(msg.path, msg.text, Array.isArray(msg.args) ? msg.args : []);
+  active.pushMessage(
+    msg.path,
+    msg.text,
+    Array.isArray(msg.args) ? msg.args : [],
+  );
 }
 
 export {
