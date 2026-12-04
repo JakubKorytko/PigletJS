@@ -97,6 +97,7 @@ describe("end to end", () => {
     const { res } = await raw("/");
     assert.equal(res.headers["x-content-type-options"], "nosniff");
     assert.equal(res.headers["x-frame-options"], "SAMEORIGIN");
+    assert.match(res.headers["content-security-policy"], /script-src 'self'/);
   });
 
   test("framework files are compressed, cached and revalidated", async () => {

@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The repository has automated tests (`npm test`), a CI workflow for Linux and Windows on Node 20.11 and 22, and `.editorconfig` and prettier settings (`npm run format:check`)
 - `.pass({ fragment: true })` turns an already rendered component into a fragment, `fragment: false` injects it
 - The build minifies the scripts and styles of `src/modules` and `src/public` too, and the production server sends the minified copies
+- In production the server sends a `Content-Security-Policy` header (own origin only, inline styles allowed), set the `CSP` environment variable to change it or `off` to disable it
 
 ### Changed
 

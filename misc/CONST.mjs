@@ -21,10 +21,30 @@ const builtDir = "piglet";
 
 const PORT = (isProd && Number(process.env.PORT)) || 2137;
 
+// Components bring their own <style> blocks, so styles may be inline. Scripts must come from the same origin.
+const defaultContentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self' data:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join("; ");
+
+// The CSP variable replaces the policy, "off" sends none. Development mode sends none.
+const contentSecurityPolicy =
+  !isProd || process.env.CSP === "off"
+    ? null
+    : process.env.CSP || defaultContentSecurityPolicy;
+
 // noinspection HttpUrlsUsage
 export default {
   PORT,
   isProd,
+  contentSecurityPolicy,
   frameworkDir,
   builtDir,
   directories: {

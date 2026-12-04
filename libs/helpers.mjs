@@ -276,6 +276,9 @@ const serverHandler = async (req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("X-Frame-Options", "SAMEORIGIN");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    if (CONST.contentSecurityPolicy) {
+      res.setHeader("Content-Security-Policy", CONST.contentSecurityPolicy);
+    }
   }
 
   if (isRequestFromServer(req)) {

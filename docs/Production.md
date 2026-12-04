@@ -53,15 +53,19 @@ Compiled components and your own files stay on `ETag` revalidation, their URLs d
 
 ### Server settings :id=server
 
-In production the server reads two environment variables:
+In production the server reads these environment variables:
 
 | Variable | Default | Effect |
 | --- | --- | --- |
 | `PORT` | `2137` | the port `CONST.PORT` holds, so `server.listen(CONST.PORT, ...)` in your `server/index.mjs` uses it |
 | `HOST` | all interfaces | the address to listen on, for example `127.0.0.1` behind a reverse proxy. Ignored when you pass a host to `server.listen` yourself |
+| `CSP` | the default policy below | the whole `Content-Security-Policy` header value, or `off` to send none |
 
 On `SIGTERM` and `SIGINT` the server stops accepting connections, lets running requests finish, and exits with code `0`. If it is still running after 10 seconds it exits with code `1`.
 On Windows a process cannot handle `SIGTERM` (the system ends it at once), only `SIGINT` (Ctrl+C) reaches the handler.
 
-Every response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN` and `Referrer-Policy: strict-origin-when-cross-origin`.
-There is no `Content-Security-Policy` header, because your pages may use inline scripts and styles. Add one in your `server.middleware` if you need it.
+Every response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin` and a `Content-Security-Policy`.
+
+The default policy is `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'`.
+Scripts, images, fonts, API calls and everything else must come from your own origin. Inline styles are allowed, because components bring `<style>` blocks, inline scripts and inline event handlers such as `onclick="..."` are blocked.
+If your app loads something from another origin (a CDN, an analytics script, an embedded video), set `CSP` to a policy that lists it, or `off`. A header set in your `server.middleware` replaces the one the server sends. Development mode sends no policy.
