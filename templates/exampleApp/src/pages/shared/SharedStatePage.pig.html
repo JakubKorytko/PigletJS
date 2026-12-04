@@ -4,12 +4,14 @@
     <p>Where you keep a value decides who can see it.</p>
 
     <section class="cards">
-      <article>
+      <article class="own">
         <img alt="" src="/public/images/favicon.svg" />
         <h3>Own state <code>$P</code></h3>
-        <p>Seen only by the component that owns it. Every counter has its own.</p>
+        <p>
+          Seen only by the component that owns it. Every counter has its own.
+        </p>
       </article>
-      <article>
+      <article class="litter">
         <img alt="" src="/public/images/favicon.svg" class="litter" />
         <h3>Litter <code>$L</code></h3>
         <p>
@@ -18,7 +20,7 @@
         </p>
         <p>Shared clicks: <strong id="clicks"></strong></p>
       </article>
-      <article>
+      <article class="herd">
         <img alt="" src="/public/images/favicon.svg" class="herd" />
         <h3>Herd <code>$H</code></h3>
         <p>
@@ -49,7 +51,29 @@
     flex-direction: column;
     align-items: center;
     gap: 1rem;
-    color: white;
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      background: linear-gradient(
+        90deg,
+        #ffb066,
+        var(--pig-orange),
+        var(--pig-pink)
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    p {
+      margin: 0;
+      color: var(--pig-muted);
+    }
+
+    h3 {
+      margin: 1.2rem 0 0;
+    }
   }
 
   .cards,
@@ -57,28 +81,99 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 1rem;
+    gap: 1.2rem;
   }
 
   article {
-    width: 16rem;
-    padding: 1rem;
-    border: 1px solid #555;
-    border-radius: 8px;
-    background: rgba(0, 0, 0, 0.35);
+    --accent: var(--pig-orange);
+    position: relative;
+    width: 16.5rem;
+    padding: 1.4rem 1.2rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    border-radius: 20px;
+    background:
+      radial-gradient(
+        220px 140px at 50% 0%,
+        color-mix(in srgb, var(--accent) 24%, transparent),
+        transparent 75%
+      ),
+      var(--pig-glass);
+    backdrop-filter: blur(10px);
+    animation: card-in 0.7s var(--pig-ease) both;
+    transition:
+      transform 0.5s var(--pig-spring),
+      box-shadow 0.4s,
+      border-color 0.3s;
+
+    &:nth-child(2) {
+      animation-delay: 0.1s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.2s;
+    }
+
+    &:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: var(--accent);
+      box-shadow: 0 26px 50px -24px var(--accent);
+    }
+
+    p {
+      color: #d8c9bc;
+    }
+
+    p + p {
+      margin-top: 0.6rem;
+    }
+
+    strong {
+      color: var(--accent);
+    }
+
+    code {
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+    }
+  }
+
+  article.litter {
+    --accent: var(--pig-litter);
+  }
+
+  article.herd {
+    --accent: var(--pig-herd);
   }
 
   article img {
-    width: 3.5rem;
-    height: 3.5rem;
+    width: 3.6rem;
+    height: 3.6rem;
+    filter: drop-shadow(
+      0 8px 14px color-mix(in srgb, var(--accent) 60%, transparent)
+    );
+    transition: transform 0.5s var(--pig-spring);
+  }
+
+  article:hover img {
+    transform: rotate(-8deg) scale(1.15);
   }
 
   img.litter {
-    filter: hue-rotate(200deg);
+    filter: hue-rotate(200deg)
+      drop-shadow(0 8px 14px color-mix(in srgb, var(--accent) 60%, transparent));
   }
 
   img.herd {
-    filter: hue-rotate(110deg);
+    filter: hue-rotate(110deg)
+      drop-shadow(0 8px 14px color-mix(in srgb, var(--accent) 60%, transparent));
+  }
+
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(26px) scale(0.96);
+    }
   }
 </style>
 

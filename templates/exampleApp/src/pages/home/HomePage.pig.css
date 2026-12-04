@@ -4,89 +4,145 @@ main {
   width: fit-content;
   max-width: 100%;
   padding: 2rem;
-  justify-content: center;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 0.6rem;
 
-  img {
-    width: 200px;
-    animation: move 3s ease-in-out infinite;
-    margin-bottom: 1rem;
-    cursor: pointer;
+  .hero {
+    position: relative;
+    margin-bottom: 0.5rem;
+
+    .halo {
+      position: absolute;
+      inset: -34px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        rgba(255, 106, 26, 0.55),
+        rgba(255, 92, 138, 0.45),
+        rgba(79, 155, 255, 0.3),
+        rgba(255, 106, 26, 0.55)
+      );
+      filter: blur(36px);
+      opacity: 0.7;
+      animation: spin 9s linear infinite;
+    }
+
+    img {
+      position: relative;
+      width: 210px;
+      cursor: pointer;
+      filter: drop-shadow(0 18px 30px rgba(255, 106, 26, 0.45));
+      transition: transform 0.5s var(--pig-spring);
+      animation: float 4s ease-in-out infinite;
+
+      &:hover {
+        transform: scale(1.08) rotate(-4deg);
+      }
+
+      &:active {
+        transform: scale(0.94) rotate(6deg);
+      }
+    }
+  }
+
+  h1 {
+    margin: 0.6rem 0 0;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    font-weight: 800;
+
+    span {
+      background: linear-gradient(
+        90deg,
+        #ffb066,
+        var(--pig-orange),
+        var(--pig-pink),
+        #ffb066
+      );
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shine 6s linear infinite;
+    }
+  }
+
+  .hint {
+    margin: 0;
+    color: var(--pig-muted);
+  }
+
+  .repo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0.8rem 0;
+    padding: 0.7rem 1.3rem;
+    border: 1px solid var(--pig-line);
+    border-radius: 999px;
+    background: var(--pig-glass);
+    backdrop-filter: blur(10px);
+    color: var(--pig-cream);
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      transform 0.4s var(--pig-spring),
+      border-color 0.3s,
+      box-shadow 0.3s;
+
+    .fa {
+      font-size: 1.6rem;
+    }
+
+    &:hover {
+      transform: translateY(-3px);
+      border-color: var(--pig-orange-hot);
+      box-shadow: 0 16px 34px -16px var(--pig-orange);
+    }
   }
 
   section {
     display: flex;
     flex-direction: column;
-    width: 550px;
+    gap: 0.8rem;
+    width: 560px;
     max-width: 100%;
-    gap: 0.5rem;
+    padding: 1.4rem 1.6rem;
+    border: 1px solid var(--pig-line);
+    border-radius: 20px;
+    background: var(--pig-glass);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 30px 60px -40px rgba(255, 106, 26, 0.6);
 
-    span:is(h1 *),
-    strong {
-      color: #f2772e;
+    p {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.6;
     }
+  }
+}
 
-    a {
-      text-decoration: none;
+@keyframes float {
+  50% {
+    translate: 0 -10px;
+  }
+}
 
-      span {
-        text-decoration: underline;
-        text-underline-offset: 4px;
-        font-weight: 600;
-        margin-left: 0.5rem;
-      }
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
-      header {
-        width: fit-content;
-        height: fit-content;
-        vertical-align: middle;
-        position: relative;
-        display: inline-block;
+@keyframes shine {
+  to {
+    background-position: -200% 0;
+  }
+}
 
-        div {
-          position: absolute;
-          top: 15%;
-          left: 15%;
-          width: 70%;
-          height: 70%;
-          background-color: white;
-          z-index: -1;
-        }
-
-        .fa {
-          color: #000000;
-          font-size: 3rem;
-        }
-      }
-    }
-
-    p,
-    code,
-    span:not(h1 *) {
-      font-size: 1.1rem;
-      color: #ffff;
-    }
-
-    > p {
-      text-align: justify;
-    }
-
-    h1 {
-      font-size: 2rem;
-      color: #ffff;
-    }
-
-    div:not(header *) {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      align-items: center;
-
-      code {
-        width: fit-content;
-      }
-    }
+@media (prefers-reduced-motion: reduce) {
+  main .hero * {
+    animation: none !important;
   }
 }

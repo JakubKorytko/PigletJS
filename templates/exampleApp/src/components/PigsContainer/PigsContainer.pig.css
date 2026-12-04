@@ -12,12 +12,16 @@
   }
 
   table {
-    border-collapse: collapse;
-    background-color: #f0f0f033;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--pig-glass);
+    border: 1px solid var(--pig-line);
+    backdrop-filter: blur(10px);
     text-align: center;
-    color: white;
-    font-size: 1.2rem;
-    border-radius: 0.5rem;
+    color: var(--pig-cream);
+    font-size: 1.1rem;
+    border-radius: 14px;
+    overflow: hidden;
 
     th,
     td {
@@ -25,7 +29,8 @@
     }
 
     thead tr {
-      background-color: #ba571f;
+      background: linear-gradient(90deg, var(--pig-orange), var(--pig-pink));
+      color: #1a0d06;
     }
   }
 

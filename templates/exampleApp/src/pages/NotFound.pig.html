@@ -17,9 +17,17 @@
       flex-direction: column;
 
       h1 {
-        font-size: 6rem;
-        color: #ff4f4f;
-        margin-bottom: 0.5rem;
+        font-size: 7rem;
+        margin: 0 0 0.5rem;
+        background: linear-gradient(
+          135deg,
+          var(--pig-orange-hot),
+          var(--pig-pink)
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 12px 26px rgba(255, 92, 138, 0.4));
       }
 
       h2 {
@@ -29,23 +37,29 @@
 
       p {
         font-size: 1.1rem;
-        color: #c4c4c4;
+        color: var(--pig-muted);
         margin-bottom: 2rem;
       }
 
       NavLink {
         display: inline-block;
         padding: 0.75rem 1.5rem;
-        background-color: #ff4f4f;
-        color: #fff;
+        background: linear-gradient(
+          135deg,
+          var(--pig-orange-hot),
+          var(--pig-orange) 55%,
+          var(--pig-pink)
+        );
+        color: #1a0d06;
         text-decoration: none;
-        border-radius: 8px;
-        font-weight: bold;
+        border-radius: 999px;
+        font-weight: 700;
         cursor: pointer;
-        transition: background-color 0.3s ease;
+        box-shadow: 0 14px 30px -14px var(--pig-orange);
+        transition: transform 0.4s var(--pig-spring);
 
         &:hover {
-          background-color: #e03d3d;
+          transform: translateY(-3px) scale(1.05);
         }
       }
     }

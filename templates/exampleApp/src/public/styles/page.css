@@ -3,7 +3,7 @@
 :host {
   height: 100%;
   width: 100%;
-  color: #e0e0e0;
+  color: var(--pig-cream);
   display: flex;
   align-items: safe center;
   justify-content: safe center;
@@ -11,11 +11,109 @@
   box-sizing: border-box;
 }
 
+main {
+  animation: page-rise 0.7s var(--pig-ease) both;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: 0.01em;
+}
+
 code {
-  background: #000;
-  padding: 0.2rem 0.4rem;
-  border-radius: 4px;
-  font-family: monospace;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 106, 26, 0.16),
+    rgba(255, 92, 138, 0.08)
+  );
+  border: 1px solid var(--pig-line);
+  color: #ffd0ad;
+  padding: 0.15rem 0.5rem;
+  border-radius: 8px;
+  font-family: "Cascadia Code", ui-monospace, monospace;
+  font-size: 0.92em;
   word-break: break-all;
   display: inline-block;
+}
+
+strong {
+  color: var(--pig-orange-hot);
+}
+
+button {
+  padding: 0.6rem 1.2rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    var(--pig-orange-hot),
+    var(--pig-orange) 55%,
+    var(--pig-pink)
+  );
+  color: #1a0d06;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow:
+    0 10px 24px -12px var(--pig-orange),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition:
+    transform 0.4s var(--pig-spring),
+    box-shadow 0.3s;
+
+  &:hover {
+    transform: translateY(-2px) scale(1.04);
+    box-shadow:
+      0 16px 30px -12px var(--pig-orange),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+input[type="text"],
+input[type="number"],
+input:not([type]),
+textarea {
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--pig-line);
+  border-radius: 12px;
+  background: rgba(10, 7, 5, 0.7);
+  color: var(--pig-cream);
+  font: inherit;
+  outline: none;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s;
+
+  &:focus {
+    border-color: var(--pig-orange);
+    box-shadow: 0 0 0 4px rgba(255, 106, 26, 0.18);
+  }
+
+  &::placeholder {
+    color: #8a7b6e;
+  }
+}
+
+input[type="checkbox"] {
+  accent-color: var(--pig-orange);
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+@keyframes page-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main {
+    animation: none;
+  }
 }

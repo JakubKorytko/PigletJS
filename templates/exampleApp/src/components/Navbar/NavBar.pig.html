@@ -1,9 +1,9 @@
 <content>
   <nav>
-    <a class="brand" href="/" aria-label="PigletJS home">
-      <img src="/public/images/favicon.svg" alt="" />
+    <NavLink class="brand" to="/">
+      <img src="/public/images/favicon.svg" alt="PigletJS" />
       <span>PigletJS</span>
-    </a>
+    </NavLink>
     <main>
       <NavLink to="/"
         ><i class="fa fa-home" aria-hidden="true"></i><span>Home</span></NavLink
@@ -29,7 +29,8 @@
         ><span>Nested test</span></NavLink
       >
       <NavLink to="/pageThatDoesNotExist"
-        ><i class="fa fa-times" aria-hidden="true"></i><span>404 demo</span></NavLink
+        ><i class="fa fa-times" aria-hidden="true"></i
+        ><span>404 demo</span></NavLink
       >
     </main>
   </nav>

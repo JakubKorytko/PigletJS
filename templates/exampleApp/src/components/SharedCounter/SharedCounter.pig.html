@@ -9,16 +9,36 @@
 </content>
 
 <style>
+  @import "/public/styles/page.css";
+
+  :host {
+    height: auto;
+    width: auto;
+  }
+
   div {
-    padding: 1rem;
-    border: 1px solid #555;
-    border-radius: 8px;
-    color: white;
+    padding: 1.1rem 1.3rem;
+    border: 1px solid var(--pig-line);
+    border-radius: 18px;
+    background: var(--pig-glass);
+    backdrop-filter: blur(10px);
+    color: var(--pig-cream);
+    text-align: center;
+  }
+
+  p {
+    margin: 0 0 0.8rem;
   }
 
   button {
     padding: 0.5rem 1rem;
-    cursor: pointer;
+    margin: 0 0.15rem;
+    font-size: 0.9rem;
+  }
+
+  #addShared {
+    background: linear-gradient(135deg, #7bb4ff, var(--pig-litter));
+    box-shadow: 0 10px 24px -12px var(--pig-litter);
   }
 </style>
 

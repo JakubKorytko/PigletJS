@@ -1,23 +1,27 @@
 <content>
   <main>
-    <img alt="PigletJS Logo" src="/public/images/favicon.svg" />
-    <section>
-      <h1>Welcome to <span>PigletJS</span></h1>
-      <a href="https://github.com/JakubKorytko/PigletJS" target="_blank">
-        <header>
-          <i aria-hidden="true" class="fa fa-github-square"></i>
-          <div></div>
-        </header>
-        <span>Official repository & documentation</span>
-      </a>
+    <div class="hero">
+      <div class="halo"></div>
+      <img alt="PigletJS Logo" src="/public/images/favicon.svg" />
+    </div>
+    <h1>Welcome to <span>PigletJS</span></h1>
+    <p class="hint">Click the pig. Then try the pages in the bar above.</p>
 
-      <div>
-        <p>
-          This is
-          <code>src/pages/home/HomePage.pig.html</code>
-          of your app.
-        </p>
-      </div>
+    <a
+      class="repo"
+      href="https://github.com/JakubKorytko/PigletJS"
+      target="_blank"
+    >
+      <i aria-hidden="true" class="fa fa-github"></i>
+      <span>Official repository & documentation</span>
+    </a>
+
+    <section>
+      <p>
+        This is
+        <code>src/pages/home/HomePage.pig.html</code>
+        of your app.
+      </p>
       <p>
         <strong
           >You can cycle through the pages using the navigation bar</strong
@@ -36,7 +40,8 @@
   $P.hue = $$(0);
 
   $element("img").on("click", () => ($P.hue = ($P.hue + 40) % 360));
-  $element("img").style.filter = `hue-rotate(${$P.hue}deg)`;
+  $element("img").style.filter =
+    `hue-rotate(${$P.hue}deg) drop-shadow(0 18px 30px rgba(255, 106, 26, 0.45))`;
 </script>
 
 <!--suppress JSUnusedGlobalSymbols -->

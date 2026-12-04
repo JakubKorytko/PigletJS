@@ -37,17 +37,41 @@
             gap: 2rem;
 
             h3 {
-              text-align: justify;
+              text-align: center;
+              font-weight: 500;
+              color: #d8c9bc;
+              line-height: 1.55;
             }
           }
 
           > div {
-            border: 1px dashed orange;
-            padding: 1rem;
-            background: rgba(186, 87, 31, 0.63);
+            border: 1px solid var(--pig-line);
+            border-radius: 18px;
+            padding: 1.2rem;
+            background: var(--pig-glass);
+            backdrop-filter: blur(10px);
             display: flex;
             flex-direction: column;
             gap: 1rem;
+            transition:
+              transform 0.5s var(--pig-spring),
+              border-color 0.3s,
+              box-shadow 0.4s;
+
+            &:hover {
+              transform: translateY(-4px);
+              border-color: var(--pig-orange-hot);
+              box-shadow: 0 22px 44px -26px var(--pig-orange);
+            }
+
+            h3 {
+              margin: 0;
+            }
+
+            span {
+              color: #d8c9bc;
+              line-height: 1.55;
+            }
 
             span {
               text-align: justify;
