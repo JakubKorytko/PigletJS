@@ -1,37 +1,36 @@
 <content>
   <nav>
-    <img src="/public/images/logo.png" alt="PigletJS Logo" />
+    <a class="brand" href="/" aria-label="PigletJS home">
+      <img src="/public/images/favicon.svg" alt="" />
+      <span>PigletJS</span>
+    </a>
     <main>
       <NavLink to="/"
-        ><i class="fa fa-home" aria-hidden="true"></i>HomePage</NavLink
+        ><i class="fa fa-home" aria-hidden="true"></i><span>Home</span></NavLink
       >
       <NavLink to="/pigs"
-        ><i class="fa fa-star" aria-hidden="true"></i>Stateful pigs</NavLink
+        ><i class="fa fa-star" aria-hidden="true"></i
+        ><span>Stateful pigs</span></NavLink
       >
       <NavLink to="/shared"
-        ><i class="fa fa-share-alt" aria-hidden="true"></i>Shared state</NavLink
+        ><i class="fa fa-share-alt" aria-hidden="true"></i
+        ><span>Shared state</span></NavLink
       >
       <NavLink to="/keyGeneration"
-        ><i class="fa fa-key" aria-hidden="true"></i>Generate SHA256 via
-        API</NavLink
+        ><i class="fa fa-key" aria-hidden="true"></i
+        ><span>SHA256 API</span></NavLink
       >
       <NavLink to="/easyPerformance"
-        ><i class="fa fa-bolt" aria-hidden="true"></i>Render performance
-        test</NavLink
+        ><i class="fa fa-bolt" aria-hidden="true"></i
+        ><span>Render test</span></NavLink
       >
       <NavLink to="/performance"
-        ><i class="fa fa-bolt" aria-hidden="true"></i>
-        Nested components performance test
-      </NavLink>
-      <NavLink to="/pageThatDoesNotExist"
-        ><i class="fa fa-times" aria-hidden="true"></i>Non-existing
-        page</NavLink
+        ><i class="fa fa-tachometer" aria-hidden="true"></i
+        ><span>Nested test</span></NavLink
       >
-      <section>
-        <i class="fa fa-ellipsis-h"></i>
-        More
-        <menu />
-      </section>
+      <NavLink to="/pageThatDoesNotExist"
+        ><i class="fa fa-times" aria-hidden="true"></i><span>404 demo</span></NavLink
+      >
     </main>
   </nav>
 </content>
