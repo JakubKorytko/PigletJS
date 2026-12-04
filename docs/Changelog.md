@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - NavLink can be reached with Tab, followed with Enter or Space, and marks the current page with aria-current
 - Context API: Litter (`$L`, `$$L`) is state shared with the descendants of the component that created it
 - Custom page transition animations, also for browsers without the View Transition API (`page-transition-out` and `page-transition-in` parts)
+- The browser extension panel has a new look: cards per state kind, a switch for booleans, value colors by type, a name filter, Expand and Collapse, a connection badge, and a flash on changed values
 - The browser extension shows Litter (`$L`) in the State tab, grouped by the owning component, and edits it
 - Example app: a `Shared state` page that shows Litter (`$L`) and Herd (`$H`)
 - Production mode (`node pig.mjs --prod` or `NODE_ENV=production`) runs the server in one process, without the watcher, hot reload, its live reload WebSocket, debug tools and server status view, and prints one line when it is ready

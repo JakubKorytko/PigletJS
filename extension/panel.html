@@ -6,29 +6,60 @@
   </head>
 
   <body>
+    <div class="glow" aria-hidden="true"></div>
     <header class="topbar">
-      <span class="brand">Piglet</span>
-      <span class="brand-sub">devtools</span>
+      <img class="logo" src="assets/pig.svg" alt="" />
+      <div class="titles">
+        <span class="brand">PigletJS</span>
+        <span class="brand-sub">devtools</span>
+      </div>
+      <span
+        id="live"
+        class="live"
+        data-state="waiting"
+        title="Connection to the page"
+        ><i></i><span id="live-label">waiting</span></span
+      >
     </header>
-    <div class="tabs">
-      <button class="tab active" data-panel="tree">Tree</button>
-      <button class="tab" data-panel="state">State</button>
+
+    <nav class="tabs">
+      <span class="tab-indicator" aria-hidden="true"></span>
+      <button class="tab active" data-panel="tree">
+        Tree<span class="count" id="tree-count"></span>
+      </button>
+      <button class="tab" data-panel="state">
+        State<span class="count" id="state-count"></span>
+      </button>
+    </nav>
+
+    <div class="toolbar">
+      <input
+        id="filter"
+        class="filter"
+        type="search"
+        placeholder="Filter by name"
+        spellcheck="false"
+        autocomplete="off"
+      />
+      <button id="expand" class="tool" title="Expand all">Expand</button>
+      <button id="collapse" class="tool" title="Collapse all">Collapse</button>
     </div>
 
     <div id="tree" class="panel active">
       <div class="loader">
-        <div class="spinner"></div>
+        <img class="loader-pig" src="assets/pig.svg" alt="" />
         Fetching tree...
       </div>
     </div>
     <div id="state" class="panel">
       <div class="loader">
-        <div class="spinner"></div>
+        <img class="loader-pig" src="assets/pig.svg" alt="" />
         Fetching state...
       </div>
     </div>
 
     <div id="warning" class="warning" style="display: none">
+      <img class="loader-pig" src="assets/pig.svg" alt="" />
       This is not a Piglet app or does not support debugging.
     </div>
 

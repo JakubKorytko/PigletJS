@@ -33,41 +33,69 @@ function attachMutationObserver(node) {
   });
 }
 
-function renderTree(tree) {
+const openState = new Map();
+
+const trackToggles = (container, prefix) => {
+  container.addEventListener(
+    "toggle",
+    (event) => {
+      const target = event.target;
+      if (target instanceof HTMLDetailsElement && target.dataset.k) {
+        openState.set(`${prefix}${target.dataset.k}`, target.open);
+      }
+    },
+    true,
+  );
+};
+
+const isOpen = (prefix, key, fallback) =>
+  openState.get(`${prefix}${key}`) ?? fallback;
+
+function renderTree(tree, prefix = "") {
   if (!tree || typeof tree !== "object") return document.createTextNode("");
 
   const fragment = document.createDocumentFragment();
 
   for (const [rawKey, children] of Object.entries(tree)) {
     const isHTML = rawKey.startsWith("[HTML]");
-    const key = isHTML ? rawKey.replace("[HTML]", "") : rawKey;
-
-    const hasChildren = children && Object.keys(children).length > 0;
+    const key = isHTML ? rawKey.replace("[HTML]", "").toLowerCase() : rawKey;
+    const path = `${prefix}/${rawKey}`;
+    const count = children ? Object.keys(children).length : 0;
 
     const label = document.createElement("span");
-    label.textContent = key;
-    label.className = isHTML ? "html-component" : "user-component";
+    label.textContent = isHTML ? `<${key}` : key;
+    label.className = `chip ${isHTML ? "html-component" : "user-component"}`;
 
-    if (hasChildren) {
+    if (count > 0) {
       const details = document.createElement("details");
-      details.open = true;
+      details.className = "node";
+      details.dataset.k = path;
+      details.dataset.label = key;
+      details.open = isOpen("t:", path, true);
 
       const summary = document.createElement("summary");
-      summary.appendChild(label);
+      const chevron = document.createElement("i");
+      chevron.className = "chevron";
+      const kids = document.createElement("span");
+      kids.className = "kids";
+      kids.textContent = String(count);
+      summary.append(chevron, label, kids);
 
-      details.appendChild(summary);
-      details.appendChild(renderTree(children));
+      const wrapper = document.createElement("div");
+      wrapper.className = "children";
+      wrapper.appendChild(renderTree(children, path));
+
+      details.append(summary, wrapper);
       fragment.appendChild(details);
     } else {
-      const wrapper = document.createElement("div");
-      wrapper.className = "_details";
-
-      const summary = document.createElement("p");
-      summary.className = "_summary";
-      summary.appendChild(label);
-
-      wrapper.appendChild(summary);
-      fragment.appendChild(wrapper);
+      const node = document.createElement("div");
+      node.className = "node";
+      node.dataset.label = key;
+      const row = document.createElement("div");
+      row.className = "row";
+      row.appendChild(label);
+      node.appendChild(row);
+      fragment.appendChild(node);
     }
   }
 
@@ -179,6 +207,59 @@ const addStateListeners = (port) => {
   );
 };
 
+let lastValues = new Map();
+let nextValues = new Map();
+
+const valueType = (value) => {
+  if (value === null) return "null";
+  return typeof value;
+};
+
+const countOf = (value) => Object.keys(value).length;
+
+const cardKind = (key) => {
+  if (key === "Herd") return "herd";
+  if (key === "Litter") return "litter";
+  return "component";
+};
+
+const cardBadge = { herd: "$H", litter: "$L", component: "$P" };
+
+const chevronEl = () => {
+  const chevron = document.createElement("i");
+  chevron.className = "chevron";
+  return chevron;
+};
+
+const snapshotTag = () => {
+  const tag = document.createElement("span");
+  tag.className = "snapshot-tag";
+  tag.textContent = "snapshot";
+  return tag;
+};
+
+const trackValue = (el, inputPath, value) => {
+  const text = String(value);
+  nextValues.set(inputPath, text);
+  if (lastValues.size && lastValues.has(inputPath)) {
+    if (lastValues.get(inputPath) !== text) el.classList.add("flash");
+  }
+};
+
+const switchFor = (input, value) => {
+  const toggle = document.createElement("button");
+  toggle.className = "switch";
+  toggle.type = "button";
+  toggle.setAttribute("role", "switch");
+  toggle.setAttribute("aria-checked", String(value));
+  toggle.addEventListener("click", () => {
+    input.focus();
+    input.value = String(!value);
+    input.blur();
+  });
+  return toggle;
+};
+
 function renderStateTree(
   obj,
   parentKey = null,
@@ -191,108 +272,210 @@ function renderStateTree(
   }
 
   const ul = document.createElement("ul");
+  const isRoot = path === null;
+  let index = 0;
 
   Object.entries(obj).forEach(([key, value]) => {
-    const li = document.createElement("li");
     const inputPath = `${path ? `${path}.` : ""}${key}`;
     const isSnapshot = locked || Boolean(accessors?.has(inputPath));
+    const isObject = typeof value === "object" && value !== null;
 
-    if (typeof value === "object" && value !== null) {
+    if (isObject) {
       const details = document.createElement("details");
       const summary = document.createElement("summary");
-      summary.className = isSnapshot ? "key is-snapshot" : "key";
-      summary.textContent = key;
-      if (isSnapshot) {
-        const tag = document.createElement("span");
-        tag.className = "snapshot-tag";
-        tag.textContent = "snapshot";
-        summary.appendChild(tag);
+      details.dataset.k = inputPath;
+      details.dataset.label = key;
+
+      const name = document.createElement("span");
+      name.textContent = key;
+      name.className = isSnapshot ? "key is-snapshot" : "key";
+
+      const size = document.createElement("span");
+      size.className = "size";
+      size.textContent = `${countOf(value)}`;
+
+      if (isRoot) {
+        const kind = cardKind(key);
+        details.className = "card";
+        details.dataset.kind = kind;
+        details.style.setProperty("--i", String(index));
+        details.open = isOpen("s:", inputPath, true);
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = cardBadge[kind];
+        summary.append(chevronEl(), name, badge, size);
+        details.append(
+          summary,
+          renderStateTree(value, key, inputPath, accessors, isSnapshot),
+        );
+        ul.appendChild(details);
+      } else {
+        const li = document.createElement("li");
+        details.open = isOpen("s:", inputPath, path.split(".").length < 3);
+        summary.append(chevronEl(), name);
+        if (isSnapshot) summary.appendChild(snapshotTag());
+        summary.appendChild(size);
+        details.append(
+          summary,
+          renderStateTree(value, key, inputPath, accessors, isSnapshot),
+        );
+        li.appendChild(details);
+        ul.appendChild(li);
       }
+      index++;
+      return;
+    }
 
-      details.appendChild(summary);
-      details.appendChild(
-        renderStateTree(
-          value,
-          key,
-          inputPath ?? parentKey,
-          accessors,
-          isSnapshot,
-        ),
-      );
-      li.appendChild(details);
-    } else if (isSnapshot) {
-      const keySpan = document.createElement("span");
-      keySpan.className = "key";
-      keySpan.textContent = `${key}:`;
+    const li = document.createElement("li");
+    li.className = "field";
+    li.dataset.label = key;
 
+    const keySpan = document.createElement("span");
+    keySpan.className = "key";
+    keySpan.textContent = `${key}:`;
+    li.appendChild(keySpan);
+
+    if (isSnapshot) {
       const valueEl = document.createElement("span");
       valueEl.className = "snapshot";
       valueEl.dataset.path = inputPath;
       valueEl.textContent = String(value);
-
-      const tag = document.createElement("span");
-      tag.className = "snapshot-tag";
-      tag.textContent = "snapshot";
-
-      li.appendChild(keySpan);
-      li.appendChild(valueEl);
-      li.appendChild(tag);
+      trackValue(valueEl, inputPath, value);
+      li.append(valueEl, snapshotTag());
     } else {
-      const keySpan = document.createElement("span");
-      keySpan.className = "key";
-      keySpan.textContent = `${key}:`;
-
       const input = document.createElement("input");
       input.className = "state-input";
       input.dataset.path = inputPath;
-
+      input.dataset.t = valueType(value);
       input.value = String(value);
-
-      li.appendChild(keySpan);
+      input.spellcheck = false;
+      trackValue(input, inputPath, value);
+      if (typeof value === "boolean") li.appendChild(switchFor(input, value));
       li.appendChild(input);
     }
 
     ul.appendChild(li);
+    index++;
   });
 
   return ul;
 }
 
-function updateTreePreservingUI(container, newTreeData) {
-  const openKeys = new Set();
-  container.querySelectorAll("details").forEach((el) => {
-    const summary = el.querySelector("summary");
-    if (el.open && summary) {
-      openKeys.add(summary.textContent);
-    }
-  });
+function refreshCounts() {
+  const trees = document.querySelectorAll("#tree .user-component").length;
+  const cards = document.querySelectorAll("#state > ul > .card").length;
+  document.getElementById("tree-count").textContent = trees
+    ? String(trees)
+    : "";
+  document.getElementById("state-count").textContent = cards
+    ? String(cards)
+    : "";
+}
 
-  const newContent = renderTree(newTreeData);
+/** Shows rows whose label matches the filter, their ancestors and their descendants. */
+function applyFilter() {
+  const query = document.getElementById("filter").value.trim().toLowerCase();
+  const panel = document.querySelector(".panel.active");
+  if (!panel) return;
 
-  if (
-    newContent instanceof HTMLElement ||
-    newContent instanceof DocumentFragment
-  ) {
-    newContent.querySelectorAll("details").forEach((el) => {
-      const summary = el.querySelector("summary");
-      if (summary && openKeys.has(summary.textContent)) {
-        el.open = true;
-      }
-    });
+  const rows = [...panel.querySelectorAll("[data-label]")];
+  for (const row of rows) {
+    row.dataset.m =
+      query && row.dataset.label.toLowerCase().includes(query) ? "1" : "";
   }
 
-  container.replaceChildren(newContent);
+  for (const row of rows) {
+    let visible = !query || row.dataset.m === "1";
+    if (!visible) {
+      visible = rows.some(
+        (other) => other.dataset.m === "1" && row.contains(other),
+      );
+    }
+    if (!visible) {
+      for (
+        let el = row.parentElement;
+        el && el !== panel;
+        el = el.parentElement
+      ) {
+        if (el.dataset?.m === "1") visible = true;
+      }
+    }
+    row.hidden = !visible;
+    if (query && visible && row instanceof HTMLDetailsElement) {
+      const hasMatch = rows.some(
+        (o) => o !== row && o.dataset.m === "1" && row.contains(o),
+      );
+      if (hasMatch) row.open = true;
+    }
+  }
+
+  panel.querySelector(".empty")?.remove();
+  if (query && rows.every((row) => row.hidden)) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = `Nothing matches "${query}"`;
+    panel.appendChild(empty);
+  }
+}
+
+function setAllOpen(open) {
+  document
+    .querySelectorAll(".panel.active details")
+    .forEach((details) => (details.open = open));
+}
+
+function setupToolbar() {
+  trackToggles(document.getElementById("tree"), "t:");
+  trackToggles(document.getElementById("state"), "s:");
+  document.getElementById("filter").addEventListener("input", applyFilter);
+  document
+    .getElementById("expand")
+    .addEventListener("click", () => setAllOpen(true));
+  document
+    .getElementById("collapse")
+    .addEventListener("click", () => setAllOpen(false));
+  document.querySelectorAll(".tab").forEach((tab) =>
+    tab.addEventListener("click", () => {
+      document.querySelector(".tabs").dataset.active = tab.dataset.panel;
+      setTimeout(applyFilter);
+    }),
+  );
+}
+
+const liveLabels = {
+  waiting: "waiting",
+  live: "live",
+  offline: "offline",
+  noapp: "no app",
+};
+
+/** Connection badge: waiting for data, live (data arrived), no app (nothing answered) or offline (port closed). */
+function setLive(state) {
+  const live = document.getElementById("live");
+  live.dataset.state = state === "noapp" ? "offline" : state;
+  document.getElementById("live-label").textContent = liveLabels[state];
+}
+
+function pulseLive() {
+  const live = document.getElementById("live");
+  setLive("live");
+  live.classList.remove("pulse");
+  void live.offsetWidth;
+  live.classList.add("pulse");
+}
+
+function emptyState(container) {
+  const empty = document.createElement("div");
+  empty.className = "empty";
+  empty.textContent = "No state yet";
+  container.appendChild(empty);
+}
+
+function updateTreePreservingUI(container, newTreeData) {
+  container.replaceChildren(renderTree(newTreeData));
 }
 
 function updateStateTreePreservingUI(container, newState, accessors = null) {
-  const openDetailsKeys = new Set();
-  container.querySelectorAll("details").forEach((details) => {
-    const summary = details.querySelector("summary");
-    if (details.open && summary) {
-      openDetailsKeys.add(summary.textContent);
-    }
-  });
-
   const active = document.activeElement;
   let focusKey = null;
   let focusInitialValue = null;
@@ -309,25 +492,23 @@ function updateStateTreePreservingUI(container, newState, accessors = null) {
     selectionStart = active.selectionStart;
   }
 
+  nextValues = new Map();
   const newTree = renderStateTree(newState, null, null, accessors);
+  lastValues = nextValues;
 
   container.innerHTML = "";
   container.appendChild(newTree);
-
-  container.querySelectorAll("details").forEach((details) => {
-    const summary = details.querySelector("summary");
-    if (summary && openDetailsKeys.has(summary.textContent)) {
-      details.open = true;
-    }
-  });
+  if (!Object.keys(newState ?? {}).length) emptyState(container);
 
   if (focusKey !== null) {
-    const selector = `.state-input[data-path="${focusKey}"]`;
-    const newInput = container.querySelector(selector);
-    if (newInput) {
+    const newInput = [...container.querySelectorAll(".state-input")].find(
+      (input) => input.dataset.path === focusKey,
+    );
+    if (newInput instanceof HTMLInputElement) {
       if (focusInitialValue !== focusValue) {
         newInput.value = focusValue;
         newInput.initialValue = focusInitialValue;
+        newInput.classList.remove("flash");
       }
       newInput.focus();
       if (selectionStart !== null) {
@@ -338,16 +519,21 @@ function updateStateTreePreservingUI(container, newState, accessors = null) {
 }
 
 function renderDOM(id, payload, accessors = null) {
-  const html =
-    id === "state"
-      ? renderStateTree(payload, null, null, accessors)
-      : renderTree(payload);
+  const container = document.getElementById(id);
+  let html;
+  if (id === "state") {
+    nextValues = new Map();
+    html = renderStateTree(payload, null, null, accessors);
+    lastValues = nextValues;
+  } else {
+    html = renderTree(payload);
+  }
   document.getElementById("warning").style.display = "none";
-  /** @type {HTMLElement} */
-  const loader = document.getElementById(id).querySelector(".loader");
-  loader ? (loader.style.display = "none") : null;
-  document.getElementById(id).innerHTML = "";
-  document.getElementById(id).appendChild(html);
+  container.innerHTML = "";
+  container.appendChild(html);
+  if (id === "state" && !Object.keys(payload ?? {}).length) {
+    emptyState(container);
+  }
 }
 
 const accessorSet = (paths) => new Set(Array.isArray(paths) ? paths : []);
@@ -372,6 +558,9 @@ function updateDOM(type, payload, port) {
   if (type === "STATE_UPDATE" || type === "INITIAL_DATA") {
     wasStateClearedRef.value = null;
   }
+  refreshCounts();
+  applyFilter();
+  pulseLive();
 }
 
-export { updateDOM, attachMutationObserver };
+export { updateDOM, attachMutationObserver, setupToolbar, setLive };

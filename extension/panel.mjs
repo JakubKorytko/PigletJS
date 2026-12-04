@@ -1,6 +1,11 @@
 // noinspection JSUnresolvedReference
 
-import { updateDOM, attachMutationObserver } from "./src/helpers.mjs";
+import {
+  updateDOM,
+  attachMutationObserver,
+  setupToolbar,
+  setLive,
+} from "./src/helpers.mjs";
 
 /** @type {import("./src/chrome.d.js").Chrome} */
 const chromeExtension = globalThis.chrome;
@@ -15,6 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   attachMutationObserver(document.getElementById("state"));
+  setupToolbar();
 
   document.querySelectorAll(".tab").forEach((tab) =>
     tab.addEventListener("click", () => {
@@ -32,10 +38,21 @@ document.addEventListener("DOMContentLoaded", () => {
     }),
   );
 
-  port.postMessage({
-    type: "INITIAL_REQUEST",
-    source: "PIGLET_PANEL",
-    payload: chromeExtension.devtools?.inspectedWindow?.tabId,
+  const requestInitial = () =>
+    port.postMessage({
+      type: "INITIAL_REQUEST",
+      source: "PIGLET_PANEL",
+      payload: chromeExtension.devtools?.inspectedWindow?.tabId,
+    });
+
+  requestInitial();
+
+  port.onDisconnect.addListener(() => setLive("offline"));
+
+  // A reload or navigation replaces the page script, so ask the new page for its data
+  chromeExtension.devtools?.network?.onNavigated.addListener(() => {
+    setLive("waiting");
+    setTimeout(requestInitial, 800);
   });
 
   port.onMessage.addListener((msg) => {
@@ -49,6 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const loaders = document.querySelectorAll(".loader");
     const warning = document.querySelector("#warning");
     if (loaders.length === 0) return;
+    setLive("noapp");
 
     loaders.forEach((el) => {
       if (el instanceof HTMLElement) el.style.display = "none";
