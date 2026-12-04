@@ -1,4 +1,9 @@
-import { resolvePath, isInsideDir, decodeUrlPath } from "@Piglet/utils/paths";
+import {
+  resolvePath,
+  isInsideDir,
+  builtCopy,
+  decodeUrlPath,
+} from "@Piglet/utils/paths";
 import path from "path";
 import CONST from "@Piglet/misc/CONST";
 import fs from "fs";
@@ -24,7 +29,13 @@ export default (req, res) => {
   const ext = path.extname(filePath).toLowerCase();
   const contentType = CONST.mimeTypes[ext] || "application/octet-stream";
 
-  fs.readFile(filePath, (err, data) => {
+  const served = builtCopy(
+    resolvePath("@/public"),
+    resolvePath("@/builtPublic"),
+    filePath,
+  );
+
+  fs.readFile(served, (err, data) => {
     if (err) {
       // noinspection JSIgnoredPromiseFromCall
       notFound(res, req.url);

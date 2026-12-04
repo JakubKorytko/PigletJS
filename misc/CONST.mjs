@@ -33,6 +33,8 @@ export default {
     builtScript: path.resolve(rootDir, "build", "script"),
     builtHTML: path.resolve(rootDir, "build", "html"),
     builtLayouts: path.resolve(rootDir, "build", "layouts"),
+    builtModules: path.resolve(rootDir, "build", "modules"),
+    builtPublic: path.resolve(rootDir, "build", "public"),
     pages: path.resolve(rootDir, "src", "pages"),
     public: path.resolve(rootDir, "src", "public"),
     browser: path.resolve(rootDir, frameworkDir, "browser"),

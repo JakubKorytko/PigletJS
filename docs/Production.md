@@ -37,7 +37,7 @@ The minifier removes comments and extra whitespace. It never touches the inside 
 
 One case it does not recognize: a regex literal written directly after a closing parenthesis, such as `if (x) /a  b/.test(s)`. It is read as a division and the spaces inside it are collapsed. Put the regex in a variable, or write the `if` with braces.
 
-The build does not copy `Pig.html`, the `public` directory or `src/modules`, and it does not minify them. The server reads them from your project as they are.
+The build also writes minified copies of the `.mjs`, `.js` and `.css` files of `src/modules` and `src/public` into `build/modules` and `build/public`, and the production server sends those copies. Files that are already minified (`*.min.js`, `*.min.css`), images, fonts and other file types are not touched, and `Pig.html` is read from your project as it is.
 
 ### Compression and caching :id=caching
 

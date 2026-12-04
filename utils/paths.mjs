@@ -1,4 +1,5 @@
 import CONST from "../misc/CONST.mjs";
+import fs from "fs";
 import path from "path";
 
 /**
@@ -69,6 +70,20 @@ const isInsideDir = (baseDir, filePath) => {
 };
 
 /**
+ * In production, returns the minified copy of a source file when the build made one.
+ *
+ * @param {string} sourceDir - The directory the source file lives in.
+ * @param {string} builtDir - The build directory that mirrors it.
+ * @param {string} filePath - The resolved path of the source file.
+ * @returns {string}
+ */
+const builtCopy = (sourceDir, builtDir, filePath) => {
+  if (!CONST.isProd) return filePath;
+  const copy = path.join(builtDir, path.relative(sourceDir, filePath));
+  return fs.existsSync(copy) ? copy : filePath;
+};
+
+/**
  * Returns the path part of a request url with the percent escapes decoded, or null when it is malformed.
  *
  * @param {string} url - The url of a request.
@@ -83,4 +98,10 @@ const decodeUrlPath = (url) => {
   }
 };
 
-export { resolvePath, getRootDirFromArgv, isInsideDir, decodeUrlPath };
+export {
+  resolvePath,
+  getRootDirFromArgv,
+  isInsideDir,
+  builtCopy,
+  decodeUrlPath,
+};

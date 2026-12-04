@@ -10,8 +10,7 @@ The production mode, the build command, minification, compression, caching and t
 
 1. **Bundling.** Framework modules are still served one by one through `/Piglet` and `/modules`. Bundling them would cut the number of requests, and it needs a bundler or a module graph walker.
 2. **Hashed file names for components.** Only the framework files have a version in the URL. Compiled components and `public` files are revalidated with `ETag`, so they cost a request on every visit.
-3. **Minifying `Pig.html`, `public` and `src/modules`.** The build leaves them as they are.
-4. **Content Security Policy.** The server sets no CSP header.
+3. **Content Security Policy.** The server sets no CSP header.
 
 ### Litter in the browser extension :id=extension-litter
 

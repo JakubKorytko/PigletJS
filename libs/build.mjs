@@ -36,12 +36,59 @@ async function transformFiles(dir, extension, transform) {
   }
 }
 
+const MINIFIERS = { ".mjs": minifyJS, ".js": minifyJS, ".css": minifyCSS };
+
 /**
- * Minifies the compiled scripts, the style blocks of the compiled HTML and the layout paths.
+ * Lists the files of a directory and its subdirectories.
+ *
+ * @param {string} dir
+ * @returns {Promise<string[]>}
+ */
+async function listFiles(dir) {
+  let entries;
+  try {
+    entries = await fsp.readdir(dir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+
+  const files = [];
+  for (const entry of entries) {
+    const entryPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...(await listFiles(entryPath)));
+    else files.push(entryPath);
+  }
+  return files;
+}
+
+/**
+ * Writes minified copies of the scripts and styles of a source directory into a build directory.
+ * Files that are already minified (`*.min.js`, `*.min.css`) and other file types are left to the server as they are.
+ *
+ * @param {string} sourceDir
+ * @param {string} builtDir
+ * @returns {Promise<void>}
+ */
+async function minifyTree(sourceDir, builtDir) {
+  for (const file of await listFiles(sourceDir)) {
+    const minify = MINIFIERS[path.extname(file).toLowerCase()];
+    if (!minify || /\.min\.(js|css)$/i.test(file)) continue;
+
+    const target = path.join(builtDir, path.relative(sourceDir, file));
+    await fsp.mkdir(path.dirname(target), { recursive: true });
+    await fsp.writeFile(target, minify(await fsp.readFile(file, "utf-8")));
+  }
+}
+
+/**
+ * Minifies the compiled scripts, the style blocks of the compiled HTML, the layout paths,
+ * and the scripts and styles of `src/modules` and `src/public`.
  *
  * @returns {Promise<void>}
  */
 async function optimizeBuild() {
+  await minifyTree(resolvePath("@/src/modules"), resolvePath("@/builtModules"));
+  await minifyTree(resolvePath("@/public"), resolvePath("@/builtPublic"));
   await transformFiles(resolvePath("@/builtScript"), ".mjs", minifyJS);
   await transformFiles(resolvePath("@/builtHTML"), ".html", minifyStyleBlocks);
   await transformFiles(

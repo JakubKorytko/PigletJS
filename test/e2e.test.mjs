@@ -115,6 +115,29 @@ describe("end to end", () => {
     assert.equal(refused.res.headers["content-encoding"], "gzip");
   });
 
+  test("modules and public styles are served minified", async () => {
+    const cases = [
+      ["/modules/imagesCoords.pig", ["src", "modules", "imagesCoords.pig.mjs"]],
+      [
+        "/public/styles/globals.css",
+        ["src", "public", "styles", "globals.css"],
+      ],
+      [
+        "/public/styles/main.pig.css",
+        ["src", "public", "styles", "main.pig.css"],
+      ],
+    ];
+    for (const [url, sourcePath] of cases) {
+      const source = fs.readFileSync(path.join(app, ...sourcePath), "utf8");
+      const { res, body } = await raw(url);
+      assert.equal(res.statusCode, 200, url);
+      assert.ok(
+        body.length < source.length,
+        `${url} is smaller than its source`,
+      );
+    }
+  });
+
   test("an unknown path answers 404", async () => {
     const { res } = await raw("/definitely/not/here");
     assert.equal(res.statusCode, 404);
