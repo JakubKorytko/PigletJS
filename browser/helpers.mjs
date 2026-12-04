@@ -310,14 +310,11 @@ const fetchWithCache = async (url, root) => {
  * @returns {DocumentFragment} - A DocumentFragment containing the parsed HTML content.
  */
 function parseHTMLToFragment(html) {
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  const frag = document.createDocumentFragment();
+  // A template parses without loading anything, a DOMParser document makes Firefox lose style @imports
+  const template = document.createElement("template");
+  template.innerHTML = html;
 
-  [...doc.body.childNodes, ...doc.head.childNodes].forEach((node) =>
-    frag.appendChild(node),
-  );
-
-  return frag;
+  return template.content;
 }
 
 /**
