@@ -8,7 +8,7 @@
 
 - No node_modules
 - Real components
-- Hot reload built in
+- ~28 KB of framework in the browser
 
 [Get started](Getting_started)
 [GitHub](https://github.com/JakubKorytko/PigletJS)

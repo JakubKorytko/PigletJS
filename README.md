@@ -45,7 +45,7 @@ It is designed to be **simple, lightweight, and easy to use**, while still provi
 - **Custom Route Handlers**: Seamless integration for custom routes such as API endpoints, components, and pages.
 - **Built-In Development Server**: Includes a server that watches for file changes and reloads the application automatically.
 - **Modern web standards**: Built on modern web standards including custom elements, view transitions, but ensuring compatibility with older browsers (not all though, bye bye IE11).
-- **Small size**: PigletJS is designed to be lightweight, with a small footprint that makes it easy to include in your projects. The production copy has its framework files minified and has no hot reload or watcher, see [Production](https://jakubkorytko.github.io/PigletJS/#/Production).
+- **Small size**: PigletJS is designed to be lightweight, with a small footprint that makes it easy to include in your projects. In production mode the browser downloads about **28 KB** of framework code (Brotli, about 78 KB unpacked), measured on the first load of the example app. See [Production](https://jakubkorytko.github.io/PigletJS/#/Production).
 
 </details>
 
