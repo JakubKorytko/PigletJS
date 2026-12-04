@@ -53,12 +53,12 @@ Chrome "Privacy practices" tab: tick no data categories; certify all three limit
 Firefox: manifest declares `data_collection_permissions.required = ["none"]`.
 
 ## Screenshots (Chrome: 1280x800 or 640x400, 1-5; AMO: any size, 1280x800 fine)
-All produced from the REAL extension, loaded in Chrome, inspecting the real `templates/exampleApp` (temp copy served on localhost:2137). The panel page was opened in a background tab of the same window (equivalent content to the DevTools panel; the DevTools chrome around it is not shown).
+Produced from the real `panel.html`, `content.js` and `injected.js`, inspecting the real `templates/exampleApp` (temp copy served on localhost:2137). Chrome 137 and newer ignore `--load-extension` in branded builds, so a script stands in for the background worker and puts the example app and the panel side by side. The DevTools chrome around the panel is not shown.
 
 | File | Source | Content |
 |---|---|---|
-| screenshots/01-component-tree.png | real extension + exampleApp | Tree tab, AppRoot0 / NavBar0 / HomePage1 expanded |
-| screenshots/02-state-editor.png | real extension + exampleApp | State tab, HomePage1 (hue) and Herd expanded |
+| screenshots/01-component-tree.png | real panel + exampleApp | Tree tab next to the Shared state page |
+| screenshots/02-state-editor.png | real panel + exampleApp | State tab with component, Herd and Litter cards |
 
 Better final shots (human): capture the panel docked inside real DevTools next to a richer app page.
 
