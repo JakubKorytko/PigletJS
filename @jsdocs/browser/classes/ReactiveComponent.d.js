@@ -190,6 +190,13 @@ class BaseReactiveComponentInterface {
   async injectFragment() {}
 
   /**
+   * Turn the fragment mode of the component on or off
+   * @param {boolean} enabled - Whether the rendered content should wait in a fragment
+   * @returns {Promise<void>}
+   */
+  async setFragment(enabled) {}
+
+  /**
    * Append _storedChildren or childNodes of the component to the fragment KinderGarten
    * @param {DocumentFragment} fragment - The fragment to append
    * @returns {void}

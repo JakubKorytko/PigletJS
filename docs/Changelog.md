@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - JetBrains plugin in `ide/jetbrains`: `.pig.*` file types, live templates and component completion, install from a zip
 - The setup takes options (--yes, --template, --extension, --hosts, --files, --cwd, --help, --version) so it runs without a terminal, and it exits with a code that tells what happened
 - The repository has automated tests (`npm test`), a CI workflow for Linux and Windows on Node 20.11 and 22, and `.editorconfig` and prettier settings (`npm run format:check`)
+- `.pass({ fragment: true })` turns an already rendered component into a fragment, `fragment: false` injects it
 
 ### Changed
 

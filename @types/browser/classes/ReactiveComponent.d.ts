@@ -107,6 +107,9 @@ declare class ReactiveComponent extends HTMLElement {
   /** Inject the fragment of the component */
   injectFragment(): Promise<void>;
 
+  /** Turn the fragment mode of the component on or off */
+  setFragment(enabled: boolean): Promise<void>;
+
   /** Append _storedChildren or childNodes of the component to the fragment KinderGarten */
   appendChildren(fragment: DocumentFragment): void;
 

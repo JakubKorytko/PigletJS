@@ -232,6 +232,26 @@ class ReactiveComponent extends HTMLElement {
   }
 
   /**
+   * @type {ReactiveMembers["setFragment"]["Type"]}
+   * @returns {ReactiveMembers["setFragment"]["ReturnType"]}
+   */
+  async setFragment(enabled) {
+    const fragment = this.internal.fragment;
+    if (!this.internal.mounted) {
+      fragment.enabled = enabled;
+      return;
+    }
+    if (!enabled) return this.injectFragment();
+    if (fragment.enabled) return;
+
+    // The rendered nodes wait in the fragment, injectFragment puts them back and mounts them again
+    const content = document.createDocumentFragment();
+    content.append(...this.shadowRoot.childNodes);
+    fragment.content = content;
+    fragment.enabled = true;
+  }
+
+  /**
    * @type {ReactiveMembers["appendChildren"]["Type"]}
    * @returns {ReactiveMembers["appendChildren"]["ReturnType"]}
    */

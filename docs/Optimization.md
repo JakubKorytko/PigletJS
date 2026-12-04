@@ -51,6 +51,19 @@ This is one-time operation, so you can call it only once for each component in y
 
 The attribute can be used with any component, but not with native HTML elements.
 
+You can also pass `fragment` attribute using the `.pass()` method in your component's script. On a component that is already rendered, `fragment: true` moves the rendered content into a fragment, and `fragment: false` injects it back, the same as calling `injectFragment`.
+
+```html
+<script>
+  // Your component code here
+  $element("CustomComponent").pass({
+    fragment: true,
+  });
+</script>
+```
+
+The nested components of the content are mounted again when the fragment is injected.
+
 ## Early return
 
 PigletJS allows you to optimize your components by using early returns.

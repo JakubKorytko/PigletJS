@@ -365,6 +365,10 @@ const flushForwardedQueue = async (host) => {
   while (host.forwardedQueue.length) {
     const { ref, delayed, updates, changes } = host.forwardedQueue.shift();
     ref.attrs = withCaseInsensitiveKeys({ ...ref.attrs, ...updates });
+    if ("fragment" in updates) {
+      await ref.setFragment(Boolean(updates.fragment));
+      continue;
+    }
     if (!ref?.internal?.mounted || typeof ref?.__mountCallback !== "function") {
       continue;
     }
