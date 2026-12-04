@@ -4,4 +4,4 @@ This project follows the [Contributor Covenant 2.1](https://www.contributor-cove
 
 In short: be respectful, assume good intent, keep feedback about the work and not about the person, and no harassment or discrimination of any kind.
 
-To report a problem, open a private security advisory or contact the maintainer through the email on their GitHub profile. Reports are handled privately.
+To report a problem, write to jakub@korytko.me. Reports are handled privately.
