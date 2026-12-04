@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://jakubkorytko.github.io/PigletJS/
+    about: Most questions are answered in the docs.
+  - name: Security issue
+    url: https://github.com/JakubKorytko/PigletJS/security/policy
+    about: Report vulnerabilities privately, see SECURITY.md.

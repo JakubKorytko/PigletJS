@@ -1,0 +1,62 @@
+name: Bug report
+description: Something does not work as the docs say
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did and what went wrong, in a few sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The shortest path from an empty project to the bug. A small repository or a snippet of the component helps a lot.
+      placeholder: |
+        1. npx pigletjs --yes
+        2. Create src/components/Foo/Foo.pig.html with ...
+        3. node pig.mjs and open /
+        4. Click ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshot or recording
+      description: Drag a screenshot or a short video here. Console output and the terminal log of the server are welcome too.
+  - type: input
+    id: version
+    attributes:
+      label: PigletJS version
+      placeholder: "0.0.2"
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      placeholder: "22.15.0"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and OS
+      placeholder: Firefox 159, Windows 11
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - Development (node pig.mjs)
+        - Production (node pig.mjs --prod)
+        - Setup (npx pigletjs)
+        - Editor plugin or browser extension
