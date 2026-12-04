@@ -374,6 +374,20 @@ html[data-theme="light"] section.cover {
   letter-spacing: 0.01em;
 }
 
+.cover-ico {
+  display: inline-block;
+  width: 1.45rem;
+  height: 1.45rem;
+  margin-right: 0.5rem;
+  background: var(--pig-orange);
+  -webkit-mask: var(--ico) center / contain no-repeat;
+  mask: var(--ico) center / contain no-repeat;
+}
+
+.cover-ico:last-of-type {
+  margin-right: 0.7rem;
+}
+
 .cover .cover-main > p:last-child a {
   border-radius: 999px !important;
   font-family: var(--pig-display);
