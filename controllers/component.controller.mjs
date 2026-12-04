@@ -3,6 +3,7 @@ import fs from "fs";
 import { resolvePath, isInsideDir } from "@Piglet/utils/paths";
 import { getLayoutFilePath, getPaths } from "@Piglet/libs/helpers";
 import { sendBody } from "@Piglet/libs/respond";
+import Parser from "@Piglet/parser/values";
 
 /**
  * Names the build directory that holds the files of a component route.
@@ -17,6 +18,19 @@ const buildDirFor = (url) => {
   return "builtLayouts";
 };
 
+/**
+ * Names the group of `Parser.componentVersions` that holds the version of a component route.
+ *
+ * @param {string} url
+ * @returns {"html"|"script"|"layout"}
+ */
+const versionKindFor = (url) => {
+  const { html, script } = CONST.customRouteSubAliases.component;
+  if (url.startsWith(html)) return "html";
+  if (url.startsWith(script)) return "script";
+  return "layout";
+};
+
 export default (req, res) => {
   const { html, script, layout } = CONST.customRouteSubAliases.component;
   const { component } = CONST.customRouteAliases;
@@ -25,12 +39,21 @@ export default (req, res) => {
     "g",
   );
 
-  const componentName = req.url.split("?")[0].replace(replaceRegex, "");
+  const [pathname, query] = req.url.split("?");
+  const componentName = pathname.replace(replaceRegex, "");
+
+  // A version in the URL that matches the compiled file lets the browser keep the answer for good
+  const isVersioned = (kind) =>
+    CONST.isProd &&
+    new URLSearchParams(query).get("v") ===
+      Parser.componentVersions[kind]?.[componentName];
 
   if (componentName === "paths") {
     const paths = getPaths();
     if (paths) {
-      res.end(paths);
+      sendBody(req, res, paths, "application/json", {
+        immutable: isVersioned("layout"),
+      });
       return;
     }
   }
@@ -85,7 +108,9 @@ export default (req, res) => {
         contentType = "application/javascript";
       }
 
-      sendBody(req, res, data, contentType);
+      sendBody(req, res, data, contentType, {
+        immutable: isVersioned(versionKindFor(req.url)),
+      });
     }
   });
 };

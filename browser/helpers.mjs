@@ -253,6 +253,19 @@ const loadComponent = function (_class) {
   return customElements.whenDefined(tagName);
 };
 
+/**
+ * The query that names the compiled version of a component, empty when the server sends no versions.
+ *
+ * @param {{ _componentVersions?: Record<string, Record<string, string>> }} root
+ * @param {"html"|"script"|"layout"} kind
+ * @param {string} name
+ * @returns {string}
+ */
+const versionQuery = (root, kind, name) => {
+  const version = root._componentVersions?.[kind]?.[name];
+  return version ? `?v=${version}` : "";
+};
+
 /** @type {FetchWithCache} */
 const fetchWithCache = async (url, root) => {
   if (!root.__fetchCache) {
@@ -472,7 +485,7 @@ const fetchComponentData = async (
       previousCache.html = cacheKey;
     }
     const res = await fetch(
-      `${CONST.componentRoute.html}/${componentName}${!shouldCache ? cacheKey : previousCache.html}`,
+      `${CONST.componentRoute.html}/${componentName}${versionQuery(root, "html", componentName) || (!shouldCache ? cacheKey : previousCache.html)}`,
     );
     const html = res.ok ? await res.text() : "";
 
@@ -487,7 +500,7 @@ const fetchComponentData = async (
       previousCache.layout = cacheKey;
     }
     const res = await fetch(
-      `${CONST.componentRoute.layout}/${componentName}${!shouldCache ? cacheKey : previousCache.layout}`,
+      `${CONST.componentRoute.layout}/${componentName}${versionQuery(root, "layout", componentName) || (!shouldCache ? cacheKey : previousCache.layout)}`,
     );
     const layout = res.ok ? await res.text() : "";
 
@@ -502,7 +515,7 @@ const fetchComponentData = async (
       previousCache.script = cacheKey;
     }
     const module = await import(
-      `${CONST.componentRoute.script}/${componentName}${!shouldCache ? cacheKey : previousCache.script}`
+      `${CONST.componentRoute.script}/${componentName}${versionQuery(root, "script", componentName) || (!shouldCache ? cacheKey : previousCache.script)}`
     );
     if (module.default !== false) {
       data.script = module.default;
@@ -762,6 +775,7 @@ export {
   loadComponent,
   sendToExtension,
   fetchWithCache,
+  versionQuery,
   parseHTML,
   withCaseInsensitiveKeys,
   $create,

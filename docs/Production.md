@@ -48,8 +48,9 @@ This applies to the framework files, the compiled components, `public`, `src/mod
 
 Development mode sends every file as it is.
 
-The framework files are the exception to `no-cache`. In production the page loads them as `/Piglet?v=<id>` and every import inside them carries the same `v`, where the id is a hash of the framework files and of the route values the server writes into them. A request with the matching `v` gets `Cache-Control: public, max-age=31536000, immutable`, so the browser reuses the files without asking the server. A new framework version or a new route set gives a new id, so old copies are never used. A request with a different `v` is answered with `no-cache`.
-Compiled components and your own files stay on `ETag` revalidation, their URLs do not change when the content does.
+The framework files and the compiled components are the exception to `no-cache`. In production the page loads them as `/Piglet?v=<id>` and every import inside them carries the same `v`, where the id is a hash of the framework files and of the route values the server writes into them. A request with the matching `v` gets `Cache-Control: public, max-age=31536000, immutable`, so the browser reuses the files without asking the server. A new framework version or a new route set gives a new id, so old copies are never used. A request with a different `v` is answered with `no-cache`.
+The compiled components work the same way. The server hashes every compiled HTML, script and layout file when it starts, and the page asks for `/component/html/Name?v=<hash>`, `/component/script/Name?v=<hash>` and `/component/layout/Name?v=<hash>`, so a file that did not change is not requested again. A rebuild that changes a file gives it a new hash. Components that have no compiled file of their own (a built-in `NavLink`, a component without a script) are asked for without a version and stay on `no-cache`.
+Your own files in `public` and `src/modules` stay on `ETag` revalidation, their URLs do not change when the content does.
 
 ### Server settings :id=server
 

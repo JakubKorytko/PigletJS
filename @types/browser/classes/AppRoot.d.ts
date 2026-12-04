@@ -93,6 +93,9 @@ declare class AppRoot extends ReactiveComponent {
   /** NotFound pages by URL directory under src/pages ("" is the root), as component names */
   _notFoundPages: Record<string, string> | Record<string, never>;
 
+  /** Hashes of the compiled components by kind (html, script, layout) and name, empty in development mode */
+  _componentVersions: Record<string, Record<string, string>>;
+
   /** Queue for handling navigation request */
   __navigationQueue: Array<AppRoot["route"]>;
 

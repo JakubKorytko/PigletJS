@@ -4,6 +4,7 @@ import CONST from "@Piglet/misc/CONST";
 import fs from "fs";
 import { processAllComponents } from "@Piglet/parser/component";
 import { loadBuild } from "@Piglet/libs/build";
+import { computeComponentVersions } from "@Piglet/libs/version";
 import { watchDirectory } from "@Piglet/watcher/methods";
 import { routes } from "@Piglet/libs/routes";
 import { mergeWebTypes } from "@Piglet/builder/webTypes";
@@ -92,6 +93,7 @@ async function runWatcher() {
         console.msg("server.noBuild");
         await processAllComponents();
       }
+      Parser.componentVersions = computeComponentVersions();
       console.msg("server.runningProduction", CONST.PORT);
     } catch (err) {
       // A server without its routes would only answer 404, so it must not start

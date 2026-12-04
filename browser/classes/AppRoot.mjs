@@ -8,6 +8,7 @@ import {
   navigate,
   sendToExtension,
   toPascalCase,
+  versionQuery,
 } from "@Piglet/browser/helpers";
 import CONST from "@Piglet/browser/CONST";
 import { buildComponentTree } from "@Piglet/browser/tree";
@@ -112,6 +113,9 @@ class AppRoot extends ReactiveComponent {
   /** @type {AppRootMembers["_notFoundPages"]["Type"]} */
   @Parser _notFoundPages = {};
 
+  /** @type {AppRootMembers["_componentVersions"]["Type"]} */
+  @Parser _componentVersions = {};
+
   /** @type {AppRootMembers["__navigationQueue"]["Type"]} */
   __navigationQueue = [];
 
@@ -171,7 +175,10 @@ class AppRoot extends ReactiveComponent {
    * @returns {AppRootMembers["getLayoutPaths"]["ReturnType"]}
    */
   async getLayoutPaths() {
-    const paths = await fetch(`/component/layout/paths?noCache=${Date.now()}`);
+    const version = versionQuery(this, "layout", "paths");
+    const paths = await fetch(
+      `${CONST.componentRoute.layout}/paths${version || `?noCache=${Date.now()}`}`,
+    );
     try {
       if (paths.ok) {
         this._layoutPaths = await paths.json();

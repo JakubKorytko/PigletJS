@@ -139,6 +139,34 @@ describe("end to end", () => {
     }
   });
 
+  test("compiled components are cached for good under their version", async () => {
+    const root = await raw("/Piglet/classes/AppRoot");
+    const versions = JSON.parse(
+      root.body.match(/_componentVersions = (\{.*\});/)[1],
+    );
+    const [name, version] = Object.entries(versions.html)[0];
+    const immutable = "public, max-age=31536000, immutable";
+
+    const versioned = await raw(`/component/html/${name}?v=${version}`);
+    assert.equal(versioned.res.headers["cache-control"], immutable);
+
+    const unversioned = await raw(`/component/html/${name}`);
+    assert.equal(unversioned.res.headers["cache-control"], "no-cache");
+
+    const stale = await raw(`/component/html/${name}?v=0`);
+    assert.equal(stale.res.headers["cache-control"], "no-cache");
+
+    const script = await raw(
+      `/component/script/${Object.keys(versions.script)[0]}?v=${Object.values(versions.script)[0]}`,
+    );
+    assert.equal(script.res.headers["cache-control"], immutable);
+
+    const paths = await raw(
+      `/component/layout/paths?v=${versions.layout.paths}`,
+    );
+    assert.equal(paths.res.headers["cache-control"], immutable);
+  });
+
   test("an unknown path answers 404", async () => {
     const { res } = await raw("/definitely/not/here");
     assert.equal(res.statusCode, 404);

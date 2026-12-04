@@ -186,6 +186,12 @@ class AppRootInterface extends VirtualReactiveComponentInterface {
   _notFoundPages;
 
   /**
+   * Hashes of the compiled components by kind (html, script, layout) and name, empty in development mode
+   * @type {Record<string, Record<string, string>>}
+   */
+  _componentVersions;
+
+  /**
    * Queue for handling navigation requests
    * @type {Array<AppRootInterface['route']>}
    */

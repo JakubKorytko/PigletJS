@@ -7,6 +7,7 @@ import {
   fetchComponentData,
   extractComponentTagsFromString,
   fetchWithCache,
+  versionQuery,
   setNativeAttributes,
   withCaseInsensitiveKeys,
 } from "@Piglet/browser/helpers";
@@ -291,7 +292,7 @@ class ReactiveComponent extends HTMLElement {
     }
 
     const componentName = this.__componentName;
-    const url = `${CONST.componentRoute.html}/${componentName}`;
+    const url = `${CONST.componentRoute.html}/${componentName}${versionQuery(this.root, "html", componentName)}`;
 
     let html;
 

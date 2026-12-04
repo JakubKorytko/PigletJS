@@ -4,13 +4,6 @@
 
 Things that PigletJS does not have yet and that are planned. None of them is implemented.
 
-### Production build, what is left :id=production-build
-
-The production mode, the build command, minification, compression, caching and the server settings are done, see [Production](Production#top). What is still planned:
-
-1. **Bundling.** Framework modules are still served one by one through `/Piglet` and `/modules`. Bundling them would cut the number of requests, and it needs a bundler or a module graph walker.
-2. **Hashed file names for components.** Only the framework files have a version in the URL. Compiled components and `public` files are revalidated with `ETag`, so they cost a request on every visit.
-
 ### Litter in the browser extension :id=extension-litter
 
 The [browser extension](Browser_extension) shows component state and Herd, but not Litter (`$L`). The plan is to read the `__litter` of the components in the tree and show it in the State tab, with editing.
