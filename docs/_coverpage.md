@@ -2,7 +2,7 @@
   <img src="favicon.svg" alt="logo" width="108" height="108" />
 </div>
 
-# PigletJS <small>0.1</small>
+# PigletJS <small>0.0.2</small>
 
 > Tiny reactive framework. No dependencies. No build step to develop.
 
