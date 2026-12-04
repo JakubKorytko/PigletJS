@@ -1,0 +1,30 @@
+{
+  "scopeName": "source.js.pig.injection",
+  "injectionSelector": "L:source.js - (string | comment)",
+  "patterns": [
+    {
+      "match": "^\\s*([\"'])use async\\1",
+      "name": "keyword.control.directive.piglet"
+    },
+    {
+      "match": "(?<![\\w$])\\$\\$?[PBHL](?![\\w$])",
+      "name": "variable.language.state.piglet"
+    },
+    {
+      "match": "(?<![\\w$])\\$\\$(?![\\w$])",
+      "name": "support.function.initial-value.piglet"
+    },
+    {
+      "match": "(?<![\\w$])\\$(?=\\s*`)",
+      "name": "support.function.template.piglet"
+    },
+    {
+      "match": "(?<![\\w$.])\\$(?:onBeforeUpdate|onAfterUpdate|element|elements|navigate|api|create)(?![\\w$])",
+      "name": "support.function.piglet"
+    },
+    {
+      "match": "(?<![\\w$.])(?:\\$(?:attrs|reason|this|document|types)|resolvePath)(?![\\w$])",
+      "name": "variable.language.piglet"
+    }
+  ]
+}

@@ -68,6 +68,13 @@
           "meta.embedded.block.json": "json",
           "meta.embedded.expression.javascript": "javascript"
         }
+      },
+      {
+        "scopeName": "source.js.pig.injection",
+        "path": "./syntaxes/pig-js.injection.json",
+        "injectTo": [
+          "source.js"
+        ]
       }
     ],
     "snippets": [
