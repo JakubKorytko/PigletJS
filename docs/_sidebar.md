@@ -85,7 +85,6 @@
 - [Plans](Plans#top)
 
   - [IDE support](Plans#ide)
-  - [NPM package](Plans#npm)
 
 - [Browser extension](Browser_extension)
 

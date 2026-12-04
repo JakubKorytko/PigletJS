@@ -87,7 +87,7 @@ The example app that the setup creates looks like this:
 
 ![The example app](app-shared.png)
 
-The package is also prepared for npm under the name `pigletjs`, but it is not published yet. Once it is, the same setup runs without cloning, in an empty project directory:
+The package is also on npm under the name `pigletjs`, so the same setup runs without cloning, in an empty project directory:
 
 ```bash
 npx pigletjs

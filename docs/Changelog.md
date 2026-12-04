@@ -29,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In production the server compresses text files with Brotli or gzip and answers 304 when a file did not change
 - In production the framework files are loaded with a version in the URL and cached for a year
 - In production PORT and HOST come from the environment, the server shuts down on SIGTERM and SIGINT, and responses carry security headers
-- The package is prepared for npm as `pigletjs` (`npx pigletjs`, `npx pigletjs --source`), not published yet
+- The package is published on npm as `pigletjs` (`npx pigletjs`, `npx pigletjs --source`)
 - New apps get their own `package.json` and a `.gitignore` that does not hide `src`
 - The browser extension has a build script (`node ide/store/build.mjs`) for a Chrome zip and a Firefox zip, and the Firefox build is signed and attached to the GitHub release
 - VS Code extension in `ide/vscode`: `.pig.html` highlighting, snippets and component completion, `$P`, `$B`, `$element` and the other script helpers get Piglet scopes in `.pig.mjs` too, state names after `$P.`, `$H.` and `$L.` are suggested and colored by kind, install from a `.vsix`
