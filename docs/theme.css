@@ -1002,3 +1002,279 @@ html[data-theme="light"] .pagination-item a {
     transform: translate3d(0, -1%, 0) scale(1.02);
   }
 }
+
+/* Shared look with the example app and the devtools panel */
+:root,
+html[data-theme="dark"],
+html[data-theme="light"] {
+  --pig-pink: #ff5c8a;
+  --pig-grad: linear-gradient(135deg, #ff8a3d, #ff6a1a 55%, #ff5c8a);
+  --pig-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --pig-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.read-progress {
+  background: var(--pig-grad);
+  box-shadow: 0 0 14px rgba(255, 106, 26, 0.75);
+}
+
+/* Cover */
+section.cover::before {
+  background:
+    radial-gradient(
+      ellipse 70% 46% at 50% 112%,
+      rgba(255, 95, 0, 0.5),
+      transparent 56%
+    ),
+    radial-gradient(
+      ellipse 36% 32% at 12% 18%,
+      rgba(255, 140, 60, 0.2),
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 34% 30% at 90% 14%,
+      rgba(255, 92, 138, 0.2),
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 30% 26% at 70% 80%,
+      rgba(79, 155, 255, 0.08),
+      transparent 60%
+    );
+}
+
+.cover-badge {
+  position: relative;
+  overflow: visible;
+}
+
+.cover-badge::before {
+  content: "";
+  position: absolute;
+  inset: -26px;
+  z-index: -1;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 106, 26, 0.6),
+    rgba(255, 92, 138, 0.5),
+    rgba(79, 155, 255, 0.28),
+    rgba(255, 106, 26, 0.6)
+  );
+  filter: blur(30px);
+  opacity: 0.75;
+  animation: pig-orbit 9s linear infinite;
+}
+
+.cover h1 {
+  background: linear-gradient(
+    90deg,
+    #fffaf4,
+    #ffb086 30%,
+    #ff6a1a 55%,
+    #ff5c8a 80%,
+    #fffaf4
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: pig-shine 8s linear infinite;
+}
+
+.cover ul li {
+  transition:
+    transform 0.4s var(--pig-spring),
+    border-color 0.3s,
+    background 0.3s;
+}
+
+.cover ul li:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 138, 61, 0.55);
+  background: rgba(255, 106, 26, 0.14);
+}
+
+.cover .cover-main > p:last-child a:first-child {
+  background: var(--pig-grad) !important;
+  color: #1a0d06 !important;
+  box-shadow:
+    0 14px 34px -10px rgba(255, 95, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.cover .cover-main > p:last-child a {
+  transition:
+    transform 0.4s var(--pig-spring),
+    box-shadow 0.3s;
+}
+
+.cover .cover-main > p:last-child a:hover {
+  transform: translateY(-3px) scale(1.05);
+}
+
+.cover .cover-main > * {
+  animation: pig-rise 0.8s var(--pig-ease) both;
+}
+
+.cover .cover-main > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.cover .cover-main > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+.cover .cover-main > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+.cover .cover-main > :nth-child(5) {
+  animation-delay: 0.32s;
+}
+
+/* Sidebar */
+.sidebar-nav li.active > a,
+.sidebar-nav a.active {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 106, 26, 0.26),
+    rgba(255, 92, 138, 0.06)
+  ) !important;
+}
+
+.sidebar-nav li.active > a::after,
+.sidebar-nav a.active::after {
+  background: linear-gradient(180deg, #ff8a3d, #ff5c8a);
+  box-shadow: 0 0 10px rgba(255, 106, 26, 0.7);
+}
+
+.app-name-link img {
+  transition: transform 0.5s var(--pig-spring);
+  filter: drop-shadow(0 4px 10px rgba(255, 95, 0, 0.45));
+}
+
+.app-name-link:hover img {
+  transform: rotate(-10deg) scale(1.12);
+}
+
+/* Content */
+.markdown-section > * {
+  animation: pig-rise 0.6s var(--pig-ease) both;
+}
+
+.markdown-section > :nth-child(2) {
+  animation-delay: 0.04s;
+}
+
+.markdown-section > :nth-child(3) {
+  animation-delay: 0.08s;
+}
+
+.markdown-section > :nth-child(4) {
+  animation-delay: 0.12s;
+}
+
+.markdown-section > :nth-child(5) {
+  animation-delay: 0.16s;
+}
+
+.markdown-section p a,
+.markdown-section li a {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px
+    no-repeat;
+  transition: background-size 0.35s var(--pig-ease);
+}
+
+.markdown-section p a:hover,
+.markdown-section li a:hover {
+  background-size: 100% 1px;
+}
+
+.markdown-section pre {
+  position: relative;
+  border: 1px solid var(--pig-line);
+  box-shadow: 0 24px 44px -32px rgba(255, 106, 26, 0.55);
+}
+
+.markdown-section pre::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #ff8a3d,
+    #ff5c8a,
+    transparent
+  );
+}
+
+.markdown-section blockquote {
+  border-width: 0 0 0 3px;
+  border-style: solid;
+  border-image: linear-gradient(180deg, #ff8a3d, #ff5c8a) 1;
+  border-radius: 0 12px 12px 0;
+}
+
+.markdown-section th {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 106, 26, 0.18),
+    rgba(255, 92, 138, 0.08)
+  );
+}
+
+.docsify-copy-code-button {
+  transition:
+    transform 0.35s var(--pig-spring),
+    background 0.25s;
+}
+
+.docsify-copy-code-button:hover {
+  transform: translateY(-1px) scale(1.05);
+}
+
+.pagination-item a {
+  transition:
+    transform 0.4s var(--pig-spring),
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+
+.pagination-item a:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 138, 61, 0.6);
+  box-shadow: 0 20px 40px -26px rgba(255, 106, 26, 0.7);
+}
+
+@keyframes pig-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes pig-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pig-shine {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-badge::before,
+  .cover h1,
+  .cover .cover-main > *,
+  .markdown-section > * {
+    animation: none !important;
+  }
+}
