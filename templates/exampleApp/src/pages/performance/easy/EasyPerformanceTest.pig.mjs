@@ -1,10 +1,6 @@
 import { createPerformanceWrapper } from "/modules/performanceWrapper.pig";
 import { addMouseListeners } from "/modules/mouseListener.pig";
 
-$B.currentComponentId = $$(-1);
-$B.runTest = $$(false);
-$B.controller = $$(new AbortController(), true);
-
 const goBackElement = $element(".fa-arrow-circle-left");
 const componentElement = $element($this);
 const performanceEntry = $element("PerformanceEntry");
@@ -13,11 +9,16 @@ const performanceTest = $element("section");
 const perf = createPerformanceWrapper("EasyPerformanceTest");
 const scrollElement = $element(".scroll");
 
+// The state is declared after the queries, a RenderIf hides its content as soon as its state exists
+$B.currentComponentId = $$(-1);
+$B.runTest = $$(false);
+$B.controller = $$(new AbortController(), true);
+
 addMouseListeners();
 
 $B.isScrollEnabled = $$(true);
 
-if (window.matchMedia("(any-pointer: coarse)").matches) {
+if (scrollElement && window.matchMedia("(any-pointer: coarse)").matches) {
   scrollElement.style.display = "block";
 }
 
@@ -57,17 +58,17 @@ const scrollHandler = (e) => {
   $B.isScrollEnabled = !$B.isScrollEnabled;
 };
 
-scrollElement.on("click", scrollHandler);
+scrollElement?.on("click", scrollHandler);
 
 const cleanupListeners = () => {
   window.removeEventListener("piglet:beforeRouteChange", popStateHandler);
   componentElement.off("touchmove", touchMoveHandler);
-  goBackElement.off("click", goBackHandler);
+  goBackElement?.off("click", goBackHandler);
 };
 
 componentElement.on("touchmove", touchMoveHandler);
 
-goBackElement.on("click", goBackHandler);
+goBackElement?.on("click", goBackHandler);
 window.addEventListener("piglet:beforeRouteChange", popStateHandler);
 
 const generateResult = (time, componentsToRender) =>

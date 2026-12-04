@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The example app performance page no longer logs an error on `/easyPerformance`
 - Cloning a component copies nested PigletJS components as new instances, including hidden RenderIf content and KinderGarten slot contents
 - Cloning a fragment component keeps host children that still sit in the fragment's KinderGarten
 - Attribute reads are case-insensitive, so an HTML-parsed `username` is visible as `userName`
