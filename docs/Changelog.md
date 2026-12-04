@@ -31,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In production PORT and HOST come from the environment, the server shuts down on SIGTERM and SIGINT, and responses carry security headers
 - The package is prepared for npm as `pigletjs` (`npx pigletjs`, `npx pigletjs --source`), not published yet
 - New apps get their own `package.json` and a `.gitignore` that does not hide `src`
-- The browser extension is prepared for the Chrome Web Store and Firefox Add-ons, with a build script for both zips, not submitted yet
+- The browser extension has a build script (`node ide/store/build.mjs`) for a Chrome zip and a Firefox zip, and the Firefox build is signed and attached to the GitHub release
 - VS Code extension in `ide/vscode`: `.pig.html` highlighting, snippets and component completion, install from a `.vsix`
 - JetBrains plugin in `ide/jetbrains`: `.pig.*` file types, live templates and component completion, install from a zip
 - The setup takes options (--yes, --template, --extension, --hosts, --files, --cwd, --help, --version) so it runs without a terminal, and it exits with a code that tells what happened
@@ -49,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Components with an `@import` in their styles get the imported styles in Firefox, so the example app and its icons render there as in Chrome
 - The example app performance page no longer logs an error on `/easyPerformance`
 - Cloning a component copies nested PigletJS components as new instances, including hidden RenderIf content and KinderGarten slot contents
 - Cloning a fragment component keeps host children that still sit in the fragment's KinderGarten

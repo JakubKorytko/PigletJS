@@ -71,9 +71,7 @@ Better final shots (human): capture the panel docked inside real DevTools next t
 - AMO needs a source-code statement only if code is minified or generated; this extension is plain source, so none is needed.
 
 ## Human checklist for submission
-- Chrome Web Store developer account (one-time 5 USD fee), 2-step verification on.
 - AMO developer account.
-- Public URL for the privacy policy (Chrome field "Privacy policy").
 - Replace/approve screenshots (and optionally add a 440x280 promo tile).
 - Decide the final version number (manifest `version`, currently 0.1.0) and rebuild.
-- Chrome: upload `dist/pigletjs-devtools-chrome-<v>.zip`. AMO: upload `dist/pigletjs-devtools-firefox-<v>.zip`, listed or self-distributed.
+- AMO: upload `dist/pigletjs-devtools-firefox-<v>.zip` as self-distributed, download the signed `.xpi` and attach it to the GitHub release. Chrome loads `extension/` unpacked.

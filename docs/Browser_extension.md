@@ -9,7 +9,7 @@ The State tab lists the component state, Herd (`$H`) and Litter (`$L`). Litter i
 
 A getter stays on the page. On each state update the page reads it again and sends that value. The panel holds the value, not the getter function. A field that is only a getter is marked `snapshot` and is not edited from the panel.
 Currently, the extension is available in [extension directory](https://github.com/JakubKorytko/PigletJS/tree/master/extension) or can be selected when building the project with setup script.
-You can install it as an unpacked extension in your browser for development purposes, but it is also planned to be available on the Chrome Web Store in the future.
+In Chrome, load the `extension` directory as an unpacked extension (`chrome://extensions`, Developer mode, Load unpacked). In Firefox, install the signed `.xpi` attached to the [GitHub release](https://github.com/JakubKorytko/PigletJS/releases).
 
 The extension works with the app in development mode. Production mode turns debugging off (see [Production](Production)), and the panel then shows that the page does not support debugging.
-The `extension` directory loads unpacked in Chrome. For Firefox build the zips with `node ide/store/build.mjs`, the Firefox one has the manifest keys Firefox needs.
+To try an unsigned build in Firefox, build the zips with `node ide/store/build.mjs` and load the Firefox one from `about:debugging#/runtime/this-firefox` (Load Temporary Add-on). It has the manifest keys Firefox needs.

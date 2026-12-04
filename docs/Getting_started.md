@@ -2,15 +2,15 @@
 
 It is important to understand why PigletJS was created and what problems it solves but also when it is not the best choice for your project.
 
-PigletJS is a JavaScript framework that allows you to create web applications **without the need for any node modules or npm**.
+PigletJS is a JavaScript framework that allows you to create web applications **with no runtime dependencies**: no `npm install`, no bundler and no `node_modules` folder in your project.
 
 It is designed to be **simple, lightweight, and easy to use**, while still providing powerful features that allow you to create complex applications.
 
 <details>
 <summary>Current features</summary>
 
-- **No node modules**: PigletJS does not require any node modules or npm at all, which makes it easy to use and deploy.
-- **No build steps**: PigletJS does not require any build step, which means you can start using it right away without having to set up a complex build process.
+- **No dependencies**: PigletJS has no runtime dependencies, so there is no `npm install` step and no `node_modules` folder. npm is only one of the ways to run the setup (`npx pigletjs`).
+- **No build step to develop**: `node pig.mjs` starts the app right away. An ahead-of-time build (`node pig.mjs build`) is optional and is meant for production.
 - **Component-Based Architecture**: Build your application using reusable and maintainable components.
 - **Custom Web Components**: Easily create custom elements and manage them with the framework's internal tooling.
 - **Real-Time Hot Reloading**: Automatically reloads components during development for faster feedback.
@@ -18,8 +18,7 @@ It is designed to be **simple, lightweight, and easy to use**, while still provi
 - **Custom Route Handlers**: Seamless integration for custom routes such as API endpoints, components, and pages.
 - **Built-In Development Server**: Includes a server that watches for file changes and reloads the application automatically.
 - **Modern web standards**: Built on modern web standards including custom elements, view transitions, but ensuring compatibility with older browsers (not all though, bye bye IE11).
-- **Small size**: PigletJS is designed to be lightweight, with a small footprint that makes it easy to include in your projects. Setup script result is around **150KB**, and the production copy (`node pig.mjs`) has its framework files minified, see [Production](Production#top).
-This can be reduced in the future by removing unnecessary features and optimizing the code.
+- **Small size**: PigletJS is designed to be lightweight, with a small footprint that makes it easy to include in your projects. The production copy has its framework files minified and has no hot reload or watcher, see [Production](Production#top).
 </details>
 
 ### Okay then, it is simple, small, and easy to use, but why should I use it instead of other frameworks? :id=why-pigletjs-2
@@ -27,7 +26,7 @@ This can be reduced in the future by removing unnecessary features and optimizin
 You shouldn't. PigletJS is not meant to replace other frameworks like React, Vue, or Angular.
 It is designed to be a lightweight alternative for projects that do not require the full power of these frameworks.
 There is no way that a framework that is so small and simple can compete with the big players in the field.
-It is meant to be used in projects where you want to have a simple and easy-to-use framework that does not require any build steps or node modules.
+It is meant to be used in projects where you want to have a simple and easy-to-use framework that needs no bundler, no `node_modules` and no build step to develop.
 
 **It is a good choice for small to medium-sized projects, prototypes, or when you want to quickly create a web application without the overhead of a full-fledged framework.**
 
@@ -68,7 +67,7 @@ The tutorial below assumes that you have selected `No template at all`, so you w
 
 ## Installation :id=installation
 
-Since PigletJS do not require any node modules nor npm at all, you only need Node.js 20.11 or newer, and then you can simply:
+PigletJS has no dependencies to install, so you only need Node.js 20.11 or newer (npm is optional), and then you can simply:
 
 1. Clone the repository into your project directory:
 
@@ -83,6 +82,10 @@ Since PigletJS do not require any node modules nor npm at all, you only need Nod
    ```
 
 1. Finish the setup by following the instructions in the terminal.
+
+The example app that the setup creates looks like this:
+
+![The example app](app-shared.png)
 
 The package is also prepared for npm under the name `pigletjs`, but it is not published yet. Once it is, the same setup runs without cloning, in an empty project directory:
 

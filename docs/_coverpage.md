@@ -4,11 +4,11 @@
 
 # PigletJS <small>0.1</small>
 
-> Tiny reactive framework. No npm. No build step.
+> Tiny reactive framework. No dependencies. No build step to develop.
 
 - No node_modules
 - Real components
-- ~150KB to start
+- Hot reload built in
 
 [Get started](Getting_started)
 [GitHub](https://github.com/JakubKorytko/PigletJS)

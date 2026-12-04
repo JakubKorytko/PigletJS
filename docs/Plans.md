@@ -14,9 +14,3 @@ They give syntax highlighting, snippets and component completion. Linting, error
 
 The package is prepared as `pigletjs` (`npx pigletjs`, see [Installation](Getting_started#installation)) but it is not published yet. Until then, clone the repository.
 Publishing is `npm publish` from the repository root, the `files` list in `package.json` decides what goes into the package.
-
-### Chrome Web Store :id=chrome-web-store
-
-The [browser extension](Browser_extension) is loaded as an unpacked extension from the `extension` directory of the repository.
-It is prepared for the Chrome Web Store and Firefox Add-ons (`node ide/store/build.mjs` builds a zip for each, `ide/store/LISTING.md` has the listing text and the permission reasons), but it is not submitted yet.
-Submitting needs a developer account in each store, a public privacy policy URL and final screenshots.

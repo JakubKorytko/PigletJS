@@ -86,7 +86,6 @@
 
   - [IDE support](Plans#ide)
   - [NPM package](Plans#npm)
-  - [Chrome Web Store](Plans#chrome-web-store)
 
 - [Browser extension](Browser_extension)
 
