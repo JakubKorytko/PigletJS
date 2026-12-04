@@ -630,6 +630,18 @@ const useMarkerGenerator = function (initialValue, avoidClone = false) {
  * Creates an object that can be used to nested states while keeping reactivity
  * @type {(asRef: boolean, host: ReactiveComponent) => Object} */
 const createNestedStateProxy = function (asRef, host) {
+  const isObjectValue = (value) => typeof value === "object" && value !== null;
+  const notify = (key) => () =>
+    host.root.globalState[host.__componentKey][key]._notify?.();
+  const notifyAndSend = (key) => () => {
+    notify(key)();
+    sendToExtension(CONST.extension.state, host.root);
+  };
+  const wrapDeep = (value, key) => [
+    createDeepOnChangeProxy(value, host.root, notifyAndSend(key)),
+    nestedDeepProxyMarker,
+  ];
+
   return new Proxy(
     {},
     {
@@ -639,14 +651,8 @@ const createNestedStateProxy = function (asRef, host) {
         if (!(prop in host.states)) {
           host.states[prop] = host.state(prop, setViaGetterMarker, asRef);
           const state = host.states[prop];
-          if (typeof state.value === "object" && state.value !== null) {
-            state.value = [
-              createDeepOnChangeProxy(state.value, host.root, () => {
-                host.root.globalState[host.__componentKey][prop]._notify?.();
-                sendToExtension(CONST.extension.state, host.root);
-              }),
-              nestedDeepProxyMarker,
-            ];
+          if (isObjectValue(state.value)) {
+            state.value = wrapDeep(state.value, prop);
           }
         }
 
@@ -662,35 +668,23 @@ const createNestedStateProxy = function (asRef, host) {
         const isSetViaGetter = host.states?.[key]?.value === setViaGetterMarker;
         const { avoidClone } = isUsingUse ? value : { avoidClone: false };
         const initialValue = isUsingUse ? value.initialValue : value;
+
         if (!(key in host.states)) {
           host.states[key] = host.state(key, initialValue, asRef, avoidClone);
           const state = host.states[key];
-          if (typeof state.value === "object" && state.value !== null) {
+          if (isObjectValue(state.value)) {
             host.root.globalState[host.__componentKey][key]._state =
-              createDeepOnChangeProxy(state.value, host.root, () =>
-                host.root.globalState[host.__componentKey][key]._notify?.(),
-              );
+              createDeepOnChangeProxy(state.value, host.root, notify(key));
           }
-        } else if (!isUsingUse || isSetViaGetter) {
-          const state = host.states[key];
-
-          if (typeof value === "object" && value !== null) {
-            state.value = [
-              createDeepOnChangeProxy(
-                isSetViaGetter ? initialValue : value,
-                host.root,
-                () => {
-                  host.root.globalState[host.__componentKey][key]._notify?.();
-                  sendToExtension(CONST.extension.state, host.root);
-                },
-              ),
-              nestedDeepProxyMarker,
-            ];
-          } else {
-            state.value = isSetViaGetter ? initialValue : value;
-          }
+          return true;
         }
 
+        if (isUsingUse && !isSetViaGetter) return true;
+
+        const next = isSetViaGetter ? initialValue : value;
+        host.states[key].value = isObjectValue(value)
+          ? wrapDeep(next, key)
+          : next;
         return true;
       },
     },

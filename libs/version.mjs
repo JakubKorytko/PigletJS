@@ -6,6 +6,13 @@ import Parser from "@Piglet/parser/values";
 
 let cachedId;
 
+// Not localeCompare, the build id must not depend on the locale of the machine
+const compareNames = (a, b) => {
+  if (a.name < b.name) return -1;
+  if (a.name > b.name) return 1;
+  return 0;
+};
+
 /**
  * Id of what the browser gets from `/Piglet`: the framework files and the values the server writes into them.
  * It changes when either of them changes, so a file with this id in its URL can be cached for good.
@@ -19,8 +26,7 @@ function getBuildId() {
   const walk = (dir) => {
     const entries = fs
       .readdirSync(dir, { withFileTypes: true })
-      // Not localeCompare, the build id must not depend on the locale of the machine
-      .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+      .sort(compareNames);
     for (const entry of entries) {
       const entryPath = path.join(dir, entry.name);
       if (entry.isDirectory()) walk(entryPath);

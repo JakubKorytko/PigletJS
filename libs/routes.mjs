@@ -37,6 +37,17 @@ function findComponentFiles(dir, componentFiles = []) {
   return componentFiles;
 }
 
+const routeAliasFor = (componentFile) => {
+  if (isNotFoundPage(componentFile)) return notFoundRegistryName(componentFile);
+  const fileBase = path.basename(componentFile, ".pig.html");
+  if (fileBase !== "index") return fileBase;
+  const source = componentSourceName(
+    fileBase,
+    path.basename(path.dirname(componentFile)),
+  );
+  return toPascalCase(source);
+};
+
 /**
  * Parses the HTML content and creates a route-to-component mapping.
  * It looks for component files in the 'pages' directory (and subdirectories).
@@ -76,20 +87,8 @@ export function parseRoutes(html, pagesDir) {
       });
 
     if (componentFile) {
-      const fileBase = path.basename(componentFile, ".pig.html");
-      const routeAlias = isNotFoundPage(componentFile)
-        ? notFoundRegistryName(componentFile)
-        : fileBase === "index"
-          ? toPascalCase(
-              componentSourceName(
-                fileBase,
-                path.basename(path.dirname(componentFile)),
-              ),
-            )
-          : fileBase;
-
       routes[pathValue] = componentFile;
-      routeAliases[pathValue] = routeAlias;
+      routeAliases[pathValue] = routeAliasFor(componentFile);
     } else {
       console.msg("components.notFound", componentName);
     }

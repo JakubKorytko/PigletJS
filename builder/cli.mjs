@@ -12,6 +12,12 @@ const TEMPLATES = {
 
 const CONFIG_FILES = ["jsconfig.json", "package.json", ".gitignore"];
 
+const parseConfigFiles = (value) => {
+  if (value === "all") return CONFIG_FILES;
+  if (value === "none") return [];
+  return (value ?? "").split(",");
+};
+
 const USAGE = `Usage: pigletjs [options]
 
 Sets up a PigletJS project in the current directory. Without options it asks questions in the terminal.
@@ -93,12 +99,7 @@ function parseCli(argv) {
         );
     } else if (flag === "--files") {
       asked = true;
-      const list =
-        value === "all"
-          ? CONFIG_FILES
-          : value === "none"
-            ? []
-            : (value ?? "").split(",");
+      const list = parseConfigFiles(value);
       const unknown = list.filter((name) => !CONFIG_FILES.includes(name));
       if (value === undefined || value === "" || unknown.length) {
         result.errors.push(

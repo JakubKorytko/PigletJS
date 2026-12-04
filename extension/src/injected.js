@@ -168,8 +168,8 @@ function extractSimpleData(
     for (const key of listKeys(data)) {
       if (shell && key === "state") continue;
       const desc = descriptorFor(data, key);
-      const nextPath =
-        shell && key === "_state" ? path : path ? `${path}.${key}` : key;
+      let nextPath = path ? `${path}.${key}` : key;
+      if (shell && key === "_state") nextPath = path;
       if (desc?.get && !desc.set && accessors && nextPath)
         accessors.push(nextPath);
 

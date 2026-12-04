@@ -251,27 +251,25 @@ const queryElement = function (hostElement, selectorOrNode) {
       return proxy;
     },
     pass(updates) {
-      if (el && el instanceof ReactiveComponent) {
-        const passInfo = {
-          ref: el,
-          updates: {},
-          changes: [],
-          delayed: updates.delayed,
-        };
-        for (const [key, value] of Object.entries(updates)) {
-          const previousValue = el.attrs[key];
-          if (previousValue !== value) {
-            passInfo.updates[key] = value;
-            passInfo.changes.push({
-              property: key,
-              value,
-              prevValue: previousValue,
-            });
-          }
-        }
-        if (Object.keys(passInfo.updates).length === 0) {
-          return proxy;
-        }
+      if (!(el instanceof ReactiveComponent)) return proxy;
+
+      const passInfo = {
+        ref: el,
+        updates: {},
+        changes: [],
+        delayed: updates.delayed,
+      };
+      for (const [key, value] of Object.entries(updates)) {
+        const previousValue = el.attrs[key];
+        if (previousValue === value) continue;
+        passInfo.updates[key] = value;
+        passInfo.changes.push({
+          property: key,
+          value,
+          prevValue: previousValue,
+        });
+      }
+      if (Object.keys(passInfo.updates).length > 0) {
         hostElement.forwardedQueue.push(passInfo);
       }
       return proxy;

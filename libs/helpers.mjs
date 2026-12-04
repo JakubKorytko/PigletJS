@@ -120,6 +120,14 @@ async function runWatcher() {
   }
 }
 
+const listenInProduction = (target, args) => {
+  const host = process.env.HOST;
+  const isPort = /^\d+$/.test(String(args[0]));
+  if (host && isPort && typeof args[1] !== "string") args.splice(1, 0, host);
+  target.listen(...args);
+  closeOnSignal(target);
+};
+
 /**
  * Proxy handler that dynamically routes requests
  * to the appropriate handler based on custom route symbols.
@@ -143,13 +151,7 @@ const proxyHandler = {
         runWatcher()
           .then(() => {
             if (!CONST.isProd) return target.listen(...args);
-
-            const host = process.env.HOST;
-            const isPort = /^\d+$/.test(String(args[0]));
-            if (host && isPort && typeof args[1] !== "string")
-              args.splice(1, 0, host);
-            target.listen(...args);
-            closeOnSignal(target);
+            listenInProduction(target, args);
           })
           .catch((err) => {
             console.msg("watcher.errorInRunWatcher", err);

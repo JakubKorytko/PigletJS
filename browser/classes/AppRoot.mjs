@@ -41,6 +41,25 @@ const decodeUrlSegment = (segment) => {
 
 // noinspection JSPotentiallyInvalidUsageOfClassThis
 /** @implements {AppRootInterface} */
+const hasAncestor = (node, ancestor) => {
+  for (let parent = node; parent; parent = parent.parentNode) {
+    if (parent === ancestor) return true;
+  }
+  return false;
+};
+
+// True when the component, or one of its owners, sits inside the app content of the root
+const isRenderedInside = (component, root) => {
+  let current = component;
+  while (current) {
+    const previous = current;
+    current = current.internal?.parent;
+    if (current === root && hasAncestor(previous.parentNode, root.appContent))
+      return true;
+  }
+  return false;
+};
+
 class AppRoot extends ReactiveComponent {
   /** @type {AppRootMembers["_route"]["Type"]} */
   _route = "";
@@ -177,26 +196,7 @@ class AppRoot extends ReactiveComponent {
     const layoutComponents = [];
 
     for (const component of constructed) {
-      let isInAppContent = false;
-      let currentElement = component;
-
-      while (currentElement) {
-        let previousElement = currentElement;
-        currentElement = currentElement.internal?.parent;
-        if (currentElement === this) {
-          let currentParent = previousElement.parentNode;
-          while (currentParent) {
-            if (currentParent === this.appContent) {
-              isInAppContent = true;
-              break;
-            }
-            currentParent = currentParent.parentNode;
-          }
-          if (isInAppContent) break;
-        }
-      }
-
-      if (!isInAppContent && component !== this) {
+      if (!isRenderedInside(component, this) && component !== this) {
         layoutComponents.push(component);
       }
     }
@@ -564,12 +564,8 @@ class AppRoot extends ReactiveComponent {
     if (component.prototype instanceof ReactiveComponent) {
       const element = new component({ parent: this }, this);
       if (element instanceof ReactiveComponent) {
-        if (contentTag) {
-          contentTag.replaceWith(this.appContent);
-          this.appContent.appendChild(element);
-        } else {
-          this.appContent.appendChild(element);
-        }
+        contentTag?.replaceWith(this.appContent);
+        this.appContent.appendChild(element);
       }
     }
   }
