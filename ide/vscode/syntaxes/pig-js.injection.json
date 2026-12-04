@@ -7,6 +7,48 @@
       "name": "keyword.control.directive.piglet"
     },
     {
+      "match": "(?<![\\w$])(\\$\\$?[PB])(\\.)([A-Za-z_$][\\w$]*)",
+      "captures": {
+        "1": {
+          "name": "variable.language.state.piglet"
+        },
+        "2": {
+          "name": "punctuation.accessor.js"
+        },
+        "3": {
+          "name": "variable.other.property.state.own.piglet"
+        }
+      }
+    },
+    {
+      "match": "(?<![\\w$])(\\$\\$?[H])(\\.)([A-Za-z_$][\\w$]*)",
+      "captures": {
+        "1": {
+          "name": "variable.language.state.piglet"
+        },
+        "2": {
+          "name": "punctuation.accessor.js"
+        },
+        "3": {
+          "name": "variable.other.property.state.herd.piglet"
+        }
+      }
+    },
+    {
+      "match": "(?<![\\w$])(\\$\\$?[L])(\\.)([A-Za-z_$][\\w$]*)",
+      "captures": {
+        "1": {
+          "name": "variable.language.state.piglet"
+        },
+        "2": {
+          "name": "punctuation.accessor.js"
+        },
+        "3": {
+          "name": "variable.other.property.state.litter.piglet"
+        }
+      }
+    },
+    {
       "match": "(?<![\\w$])\\$\\$?[PBHL](?![\\w$])",
       "name": "variable.language.state.piglet"
     },

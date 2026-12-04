@@ -34,7 +34,8 @@
     "vscode:prepublish": "node sync-web-types.mjs"
   },
   "activationEvents": [
-    "onLanguage:pig-html"
+    "onLanguage:pig-html",
+    "workspaceContains:**/*.pig.mjs"
   ],
   "contributes": {
     "languages": [
@@ -84,9 +85,27 @@
       }
     ],
     "configurationDefaults": {
-      "files.associations": {
-        "*.pig.mjs": "javascript",
-        "*.pig.css": "css"
+      "editor.tokenColorCustomizations": {
+        "textMateRules": [
+          {
+            "scope": "variable.other.property.state.own.piglet",
+            "settings": {
+              "foreground": "#ff8a3d"
+            }
+          },
+          {
+            "scope": "variable.other.property.state.litter.piglet",
+            "settings": {
+              "foreground": "#4f9bff"
+            }
+          },
+          {
+            "scope": "variable.other.property.state.herd.piglet",
+            "settings": {
+              "foreground": "#2fd36b"
+            }
+          }
+        ]
       }
     }
   }

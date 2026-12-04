@@ -125,6 +125,22 @@ function componentNameFromPath(file) {
   return /^[A-Z][A-Za-z0-9]*$/.test(name) ? name : null;
 }
 
+// Collects the property names read or written on $P/$$P, $B, $H and $L in `text`.
+function collectStateNames(text) {
+  const names = { P: new Set(), B: new Set(), H: new Set(), L: new Set() };
+  const re = /(?<![\w$.])\$\$?([PBHL])\.([A-Za-z_$][\w$]*)/g;
+  let m;
+  while ((m = re.exec(text)) !== null) names[m[1]].add(m[2]);
+  return names;
+}
+
+// The file that holds the other half of a component: Foo.pig.html <-> Foo.pig.mjs.
+function companionPath(file) {
+  if (/\.pig\.html$/i.test(file)) return file.replace(/\.pig\.html$/i, ".pig.mjs");
+  if (/\.pig\.mjs$/i.test(file)) return file.replace(/\.pig\.mjs$/i, ".pig.html");
+  return null;
+}
+
 function readMetadata(text) {
   const re = /<script\b[^>]*type\s*=\s*["']application\/json["'][^>]*>([\s\S]*?)<\/script>/i;
   const m = re.exec(text);
@@ -141,6 +157,7 @@ function activate(context) {
   const vscode = require("vscode");
   const webTypes = buildIndex(loadWebTypes());
   const workspaceComponents = new Map();
+  const workspaceState = { H: new Set(), L: new Set() };
   let scanTimer = null;
 
   async function scanWorkspace() {
@@ -164,14 +181,39 @@ function activate(context) {
     }
   }
 
+  async function scanSharedState() {
+    if (!vscode.workspace.findFiles) return;
+    workspaceState.H.clear();
+    workspaceState.L.clear();
+    const files = await vscode.workspace.findFiles(
+      "**/*.{pig.html,pig.mjs}",
+      "**/{node_modules,build,piglet,PigletJS}/**",
+      500,
+    );
+    for (const uri of files) {
+      let text = "";
+      try {
+        text = fs.readFileSync(uri.fsPath, "utf8");
+      } catch (e) {
+        continue;
+      }
+      const names = collectStateNames(text);
+      names.H.forEach((n) => workspaceState.H.add(n));
+      names.L.forEach((n) => workspaceState.L.add(n));
+    }
+  }
+
   function scheduleScan() {
     clearTimeout(scanTimer);
-    scanTimer = setTimeout(() => scanWorkspace().catch(() => {}), 300);
+    scanTimer = setTimeout(() => {
+      scanWorkspace().catch(() => {});
+      scanSharedState().catch(() => {});
+    }, 300);
   }
 
   scheduleScan();
   if (vscode.workspace.createFileSystemWatcher) {
-    const watcher = vscode.workspace.createFileSystemWatcher("**/*.pig.html");
+    const watcher = vscode.workspace.createFileSystemWatcher("**/*.{pig.html,pig.mjs}");
     watcher.onDidCreate(scheduleScan);
     watcher.onDidDelete(scheduleScan);
     watcher.onDidChange(scheduleScan);
@@ -237,12 +279,52 @@ function activate(context) {
     });
   }
 
+  const KIND_LABEL = {
+    P: "own state ($P)",
+    B: "by-reference value ($B)",
+    H: "herd ($H)",
+    L: "litter ($L)",
+  };
+
+  // Names after `$P.`, `$$P.`, `$B.`, `$H.` or `$L.`: from the component's files, and from the workspace for H and L.
+  function stateItems(document, position, line) {
+    const m = /(?<![\w$])\$\$?([PBHL])\.([\w$]*)$/.exec(line);
+    if (!m) return null;
+    const kind = m[1];
+    const partial = m[2];
+
+    const lines = document.getText().split(/\r?\n/);
+    lines[position.line] = line.slice(0, line.length - partial.length) + lines[position.line].slice(position.character);
+    const found = new Set(collectStateNames(lines.join("\n"))[kind]);
+
+    const other = companionPath(document.uri && document.uri.fsPath ? document.uri.fsPath : "");
+    if (other) {
+      try {
+        collectStateNames(fs.readFileSync(other, "utf8"))[kind].forEach((n) => found.add(n));
+      } catch (e) {
+        // no companion file
+      }
+    }
+    if (kind === "H" || kind === "L") workspaceState[kind].forEach((n) => found.add(n));
+    found.delete(partial);
+
+    const range = new vscode.Range(position.translate(0, -partial.length), position);
+    return [...found].sort().map((name) => {
+      const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Field);
+      item.detail = KIND_LABEL[kind];
+      item.range = range;
+      return item;
+    });
+  }
+
   const completion = {
     provideCompletionItems(document, position) {
       const before = document.getText(new vscode.Range(new vscode.Position(0, 0), position));
       const section = sectionAt(before);
       if (section === "script") {
         const line = document.lineAt(position.line).text.slice(0, position.character);
+        const state = stateItems(document, position, line);
+        if (state) return state;
         return /\$[\w$]*$/.test(line) ? helperItems() : [];
       }
       if (section !== "html") return [];
@@ -292,8 +374,20 @@ function activate(context) {
     },
   };
 
+  const scriptState = {
+    provideCompletionItems(document, position) {
+      const line = document.lineAt(position.line).text.slice(0, position.character);
+      return stateItems(document, position, line) || [];
+    },
+  };
+
   context.subscriptions.push(
-    vscode.languages.registerCompletionItemProvider(LANGUAGE, completion, "<", " ", "$"),
+    vscode.languages.registerCompletionItemProvider(LANGUAGE, completion, "<", " ", "$", "."),
+    vscode.languages.registerCompletionItemProvider(
+      { language: "javascript", pattern: "**/*.pig.mjs" },
+      scriptState,
+      ".",
+    ),
     vscode.languages.registerHoverProvider(LANGUAGE, hover),
   );
 }
@@ -304,5 +398,5 @@ module.exports = {
   activate,
   deactivate,
   // Exposed for the headless test.
-  _internal: { buildIndex, sectionAt, tagContext, componentNameFromPath, loadWebTypes, HELPERS },
+  _internal: { collectStateNames, companionPath, buildIndex, sectionAt, tagContext, componentNameFromPath, loadWebTypes, HELPERS },
 };
