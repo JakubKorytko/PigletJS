@@ -1,12 +1,30 @@
+<div align="center">
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./templates/exampleApp/src/public/images/favicon.svg">
   <source media="(prefers-color-scheme: light)" srcset="./templates/exampleApp/src/public/images/favicon_white.svg">
-  <img alt="Piglet icon" src="./templates/exampleApp/src/public/images/favicon.svg">
+  <img alt="Piglet icon" src="./templates/exampleApp/src/public/images/favicon.svg" width="96">
 </picture>
 
-# [Official documentation](https://jakubkorytko.github.io/PigletJS)
+# PigletJS
 
-![The example app that comes with PigletJS](docs/app-home.png)
+**Tiny reactive framework. No dependencies. No build step to develop.**
+
+[![CI](https://github.com/JakubKorytko/PigletJS/actions/workflows/ci.yml/badge.svg)](https://github.com/JakubKorytko/PigletJS/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/pigletjs?color=ff6a1a)](https://www.npmjs.com/package/pigletjs)
+[![License: MIT](https://img.shields.io/badge/license-MIT-ff6a1a)](LICENSE)
+[![Node.js](https://img.shields.io/badge/node-%E2%89%A520.11-ff6a1a)](https://nodejs.org)
+
+[Documentation](https://jakubkorytko.github.io/PigletJS) | [Getting started](https://jakubkorytko.github.io/PigletJS/#/Getting_started) | [Changelog](docs/Changelog.md) | [Releases](https://github.com/JakubKorytko/PigletJS/releases)
+
+<img src="docs/app-home.png" alt="The example app that comes with PigletJS" width="720">
+
+</div>
+
+- **No node_modules**: nothing to install, `node pig.mjs` starts the app.
+- **Real components**: custom elements with shadow DOM, written as `.pig.html`, `.pig.mjs` and `.pig.css`.
+- **About 28 KB** of framework in the browser in production (Brotli).
+- **Editors and browsers**: VS Code, JetBrains IDEs and a DevTools extension for Chrome and Firefox, see [Tooling](#tooling).
 
 ## Quick start
 
@@ -19,9 +37,20 @@ node pig.mjs
 
 `node pig.mjs` runs the app in development mode, `node pig.mjs --prod` in production mode. `npx pigletjs --yes` skips the questions and `npx pigletjs --source` keeps the framework source in `PigletJS/` instead of a minified copy, see [Getting started](https://jakubkorytko.github.io/PigletJS/#/Getting_started) for all the options.
 
-## Browser extension
+## Tooling
 
-A DevTools panel shows the component tree and the state of a running app (own state, Litter and Herd) and lets you edit it. Chrome loads it unpacked from `extension/`, Firefox installs the signed file from the [releases](https://github.com/JakubKorytko/PigletJS/releases). See the [docs](https://jakubkorytko.github.io/PigletJS/#/Browser_extension).
+<p>
+  <img src="docs/icons/visualstudiocode.svg" alt="VS Code" width="28">&nbsp;
+  <img src="docs/icons/jetbrains.svg" alt="JetBrains" width="28">&nbsp;
+  <img src="docs/icons/googlechrome.svg" alt="Chrome" width="28">&nbsp;
+  <img src="docs/icons/firefoxbrowser.svg" alt="Firefox" width="28">
+</p>
+
+**Editors.** The VS Code extension (`ide/vscode`) and the WebStorm and IntelliJ IDEA plugin (`ide/jetbrains`) give `.pig.html` highlighting, snippets, component and state completion, hover docs and Go to Definition on component tags. Both install from a file, see [Editor support](https://jakubkorytko.github.io/PigletJS/#/Getting_started?id=editors).
+
+![PigletJS in WebStorm and VS Code](docs/ides.png)
+
+**Browser extension.** A DevTools panel shows the component tree and the state of a running app (own state, Litter and Herd) and lets you edit it. Chrome loads it unpacked from `extension/`, Firefox installs the signed file from the [releases](https://github.com/JakubKorytko/PigletJS/releases). See the [docs](https://jakubkorytko.github.io/PigletJS/#/Browser_extension).
 
 ![Browser extension in action](docs/extension.gif)
 
