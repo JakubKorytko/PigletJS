@@ -3,6 +3,8 @@
 When you use ref or state in your component, you can provide an initial value for it.
 It is only used when state or ref was not set before - if it was, this call will be ignored.
 
+**Note:** `$$(value)` never changes a state that already exists. To change it, assign the value without `$$`, for example in an event handler: `$P.count = 5`.
+
 You can do it using `$$(initialValue)` function, which is available in the component's script.
 
 ```html

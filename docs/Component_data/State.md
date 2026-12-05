@@ -41,6 +41,8 @@ $P.counter = {
 };
 ```
 
+**Note:** Assign without `$$` to change the state, `$$(...)` only sets the initial value ([read more](Component_data/Initial_value)).
+
 ### Reactivity
 
 PigletJS automatically tracks changes to the state and re-renders the component when the state is modified.

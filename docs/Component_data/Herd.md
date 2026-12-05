@@ -51,6 +51,8 @@ $$H.myHerd.nested.count++;
 $H.myHerd.count++;
 ```
 
+**Note:** Assign without `$$` to replace a herd, `$$(...)` only sets the initial value ([read more](Component_data/Initial_value)).
+
 ### Reactivity
 
 The only difference between herds and regular state is that herds are not making the component re-render when the herd is modified by default.
