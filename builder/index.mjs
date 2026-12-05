@@ -10,6 +10,7 @@ import { minifyJS } from "../utils/minify.mjs";
 import runSetup from "./wizard.mjs";
 import { createStackedLogger } from "./stackedLogger.mjs";
 import { withIgnoreRule, withMissingScripts } from "./projectFiles.mjs";
+import { writeMarker } from "../libs/installCheck.mjs";
 
 const CURRENT_DIR = process.cwd();
 
@@ -115,6 +116,11 @@ async function prepareProd(pigletPath, targetDir, logger) {
     logger,
   );
   await minifyMjsFiles(outputDir, logger);
+
+  const { version } = JSON.parse(
+    await fsp.readFile(path.join(pigletPath, "package.json"), "utf8"),
+  );
+  writeMarker(outputDir, version);
 }
 
 /**

@@ -128,6 +128,15 @@ npx pigletjs@<version> --template=none --files=none
 
 Use the version of the framework you built the project with, the setup prints it. Pinning it keeps every machine on the same framework copy.
 
+#### Checking piglet/ :id=install-check
+
+The setup records the version and a hash of every file in `piglet/.install.json`. When you start development mode (`node pig.mjs`) it:
+
+- prints one line when a file of `piglet/` differs from the install (edited, added or missing). Files you edited on purpose go into `piglet/.install-ignore`, one path per line like `libs/respond.mjs`, then they are not reported
+- asks the npm registry for a newer version at most once a day, in the background, and prints one line when there is one. `PIGLET_NO_UPDATE_CHECK=1` or `CI` in the environment turns the request off
+
+`node pig.mjs --reinstall` installs the recorded version again, which drops your edits of `piglet/`. `node pig.mjs --reinstall=latest` installs the newest version. Your own files are not touched. The check does not run in production mode or with `--source`.
+
 Without a terminal and without any of these options the setup prints the usage and exits with code `2`. Cancelling the questions (`Esc`) exits with code `130`, a failure with code `1`.
 
 ### Editor support :id=editors
