@@ -356,7 +356,7 @@ export default {
         {
           label: "Add piglet/ to .gitignore",
           description:
-            "Pick it if you do not commit the framework copy and install it on deploy with npx pigletjs --yes",
+            "Pick it if you do not commit the framework copy and install it on deploy with npx pigletjs --template=none --files=none",
         },
         {
           label: "Copy extension to project root",
