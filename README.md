@@ -37,6 +37,17 @@ node pig.mjs
 
 `node pig.mjs` runs the app in development mode, `node pig.mjs --prod` in production mode. `npx pigletjs --yes` skips the questions and `npx pigletjs --source` keeps the framework source in `PigletJS/` instead of a minified copy, see [Getting started](https://jakubkorytko.github.io/PigletJS/#/Getting_started) for all the options.
 
+The setup also adds `dev`, `start` and `build` scripts to `package.json`, so `npm run dev` does the same as `node pig.mjs`.
+
+## Production
+
+```bash
+node pig.mjs build    # compile the app ahead of time (npm run build)
+node pig.mjs --prod   # run it in production mode (npm start)
+```
+
+Production mode runs one process, with compression, caching and security headers. `PORT` and `HOST` come from the environment. See [Production](https://jakubkorytko.github.io/PigletJS/#/Production) for the details.
+
 ## Tooling
 
 <p>
