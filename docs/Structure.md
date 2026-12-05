@@ -431,3 +431,6 @@ export default async (req, res) => {
   }
 };
 ```
+
+**Note:** A variable declared at the top of a controller (or any other module in `server/`) lives as long as the server process, so it is kept between requests.
+In development, saving a `.mjs` file in `server/` restarts the server and resets that data, other files (a database, for example) do not restart it.
