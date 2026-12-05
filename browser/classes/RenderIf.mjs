@@ -119,6 +119,7 @@ class RenderIf extends ReactiveDummyComponent {
     }
 
     if (isAttribute) {
+      this._parent.attrsWatchers?.add(this);
       // TODO: Handle attributes passed in HTML tag correctly
       this._updateCondition(
         this._parent.attrs[conditionProperty] ??

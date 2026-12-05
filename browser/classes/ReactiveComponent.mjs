@@ -68,6 +68,9 @@ class ReactiveComponent extends HTMLElement {
   /** @type {ReactiveMembers["forwardedQueue"]["Type"]} */
   forwardedQueue = [];
 
+  /** @type {ReactiveMembers["attrsWatchers"]["Type"]} */
+  attrsWatchers = new Set();
+
   /** @type {ReactiveMembers["_storedChildren"]["Type"]} */
   _storedChildren = document.createDocumentFragment();
 

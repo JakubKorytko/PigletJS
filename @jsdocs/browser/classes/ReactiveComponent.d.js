@@ -100,6 +100,12 @@ class BaseReactiveComponentInterface {
   forwardedQueue = [];
 
   /**
+   * `RenderIf` elements whose condition reads the attributes of the component
+   * @type {Set<import("@Piglet/browser/classes/RenderIf").default>}
+   */
+  attrsWatchers = new Set();
+
+  /**
    * KinderGarten childNodes of the component
    * @type {DocumentFragment}
    * @private

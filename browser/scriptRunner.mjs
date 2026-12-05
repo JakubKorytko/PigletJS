@@ -358,6 +358,17 @@ const componentMountCleanup = function (
 };
 
 /**
+ * Re-evaluates the RenderIf conditions that read the attributes of the component.
+ * @param {ReactiveComponent} component
+ */
+const notifyAttrsWatchers = (component) => {
+  for (const watcher of component.attrsWatchers) {
+    if (watcher.isConnected) watcher._updateFromAttribute();
+    else component.attrsWatchers.delete(watcher);
+  }
+};
+
+/**
  * Applies the attributes that a component passed to its children and remounts the mounted ones.
  * @param {ReactiveComponent} host
  */
@@ -365,6 +376,7 @@ const flushForwardedQueue = async (host) => {
   while (host.forwardedQueue.length) {
     const { ref, delayed, updates, changes } = host.forwardedQueue.shift();
     ref.attrs = withCaseInsensitiveKeys({ ...ref.attrs, ...updates });
+    notifyAttrsWatchers(ref);
     if ("fragment" in updates) {
       await ref.setFragment(Boolean(updates.fragment));
       continue;

@@ -1,6 +1,7 @@
 import type { Reason, AttributeChange } from "../CONST.d.js";
 import type AppRoot from "./AppRoot.d.js";
 import type Litter from "./Litter.d.js";
+import type RenderIf from "./RenderIf.d.js";
 import type { MountData } from "../tree.d.js";
 import type { StateValue } from "../hooks.d.js";
 
@@ -68,6 +69,9 @@ declare class ReactiveComponent extends HTMLElement {
 
   /** The pending attributes update of the component */
   forwardedQueue: Array<PassInfo>;
+
+  /** `RenderIf` elements whose condition reads the attributes of the component */
+  attrsWatchers: Set<RenderIf>;
 
   /** KinderGarten childNodes of the component */
   _storedChildren: DocumentFragment;
