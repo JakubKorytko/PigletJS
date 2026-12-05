@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- The library is named `pigletjs` with the package version in the generated web-types.
+
 ## 0.0.2
 
 - Initial release: `pig-html` language and grammar, snippets, tag and attribute completion and hover.

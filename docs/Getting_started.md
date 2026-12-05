@@ -143,8 +143,8 @@ Without a terminal and without any of these options the setup prints the usage a
 
 The repository has a VS Code extension (`ide/vscode`) and a JetBrains plugin (`ide/jetbrains`). Neither is published, both install from a file:
 
-- VS Code: `code --install-extension ide/vscode/pigletjs-0.0.2.vsix` (build it with `npx @vscode/vsce package --no-dependencies` in `ide/vscode`).
-- WebStorm and IntelliJ IDEA: build with `./gradlew buildPlugin` in `ide/jetbrains` (needs a local IDE and its bundled JDK as the toolchain, see its README), then Settings, Plugins, Install Plugin from Disk, and pick `build/distributions/pigletjs-jetbrains-0.0.2.zip`.
+- VS Code: `code --install-extension ide/vscode/pigletjs-0.1.1.vsix` (build it with `npx @vscode/vsce package --no-dependencies` in `ide/vscode`).
+- WebStorm and IntelliJ IDEA: build with `./gradlew buildPlugin` in `ide/jetbrains` (needs a local IDE and its bundled JDK as the toolchain, see its README), then Settings, Plugins, Install Plugin from Disk, and pick `build/distributions/pigletjs-jetbrains-0.1.1.zip`.
 
 ## Configuration :id=configuration
 

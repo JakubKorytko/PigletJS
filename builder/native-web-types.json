@@ -3,7 +3,7 @@
   "js-types-syntax": "typescript",
   "description-markup": "markdown",
   "name": "pigletjs",
-  "version": "0.0.2",
+  "version": "0.1.1",
   "contributions": {
     "html": {
       "elements": [

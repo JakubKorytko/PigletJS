@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.jakubkorytko.pigletjs</id>
     <name>PigletJS</name>
-    <version>0.0.2</version>
+    <version>0.1.1</version>
     <vendor>Jakub Korytko</vendor>
     <description><![CDATA[
         Support for the PigletJS framework: <code>.pig.html</code> components open as HTML (with embedded JS and CSS),

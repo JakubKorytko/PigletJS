@@ -1,6 +1,6 @@
 {
   "name": "PigletJS Devtools",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Inspect the component tree and live state of PigletJS apps in a DevTools panel.",
   "manifest_version": 3,
   "background": {

@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.jakubkorytko"
-version = "0.0.2"
+version = "0.1.1"
 
 repositories {
     mavenCentral()

@@ -5,13 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## 0.1.1 (2026-12-05)
 
 ### Added
 
 - The setup adds the `dev`, `start` and `build` scripts to `package.json`, also to an existing one (only the missing scripts). `--no-scripts` and a setup question turn it off
 - `--ignore-framework` and a setup question add `/piglet/` to `.gitignore`, for projects that install the framework on deploy
 - `piglet/` records its version and file hashes, development mode warns about edited files (`piglet/.install-ignore` silences it) and about a newer version on npm (`PIGLET_NO_UPDATE_CHECK=1` turns the request off), and `node pig.mjs --reinstall[=latest]` installs the framework again
+
+### Changed
+
+- The browser extension has the same behavior, an unused variable was removed
 
 ### Fixed
 
