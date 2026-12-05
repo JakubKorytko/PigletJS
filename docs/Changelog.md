@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The setup adds the `dev`, `start` and `build` scripts to `package.json`, also to an existing one (only the missing scripts). `--no-scripts` and a setup question turn it off
+- `--ignore-framework` and a setup question add `/piglet/` to `.gitignore`, for projects that install the framework on deploy
+
 ### Fixed
 
 - `<RenderIf condition="$attrs.name">` follows the attribute when `pass()` changes it, it used to read the attribute only once

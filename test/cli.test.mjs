@@ -17,6 +17,8 @@ test("--yes uses the defaults", () => {
     extension: false,
     host: false,
     files: ["jsconfig.json", "package.json", ".gitignore"],
+    scripts: true,
+    ignoreFramework: false,
   });
 });
 
@@ -33,7 +35,24 @@ test("options set their part of the preset", () => {
     extension: true,
     host: true,
     files: ["package.json"],
+    scripts: true,
+    ignoreFramework: false,
   });
+});
+
+test("--no-scripts and --ignore-framework turn the questions off", () => {
+  const scripts = parseCli(["--no-scripts"]);
+  assert.equal(scripts.preset.scripts, false);
+  assert.equal(scripts.preset.ignoreFramework, false);
+
+  const ignore = parseCli(["--ignore-framework"]);
+  assert.equal(ignore.preset.ignoreFramework, true);
+  assert.equal(ignore.preset.scripts, true);
+});
+
+test("--ignore-framework is refused with --source", () => {
+  const { errors } = parseCli(["--source", "--ignore-framework"]);
+  assert.equal(errors.length, 1);
 });
 
 test("--files accepts none and all", () => {

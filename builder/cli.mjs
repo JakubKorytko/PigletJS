@@ -34,12 +34,16 @@ Options:
   --hosts               add piglet.js to the hosts file (needs admin rights)
   --files=<list>        config files to copy: all (default), none or a comma separated list of
                         jsconfig.json, package.json, .gitignore
+  --no-scripts          do not add the dev, start and build scripts to package.json (added by default,
+                        scripts you already have are kept)
+  --ignore-framework    add piglet/ to .gitignore, for projects that install the framework on deploy
+                        with npx pigletjs --yes instead of committing it (not with --source)
   --cwd=<dir>           set up the project in <dir> instead of the current directory
   --help, -h            show this text
   --version, -v         show the version
 
-Any of --yes, --template, --extension, --hosts and --files turns the questions off, options that are not given
-use the defaults. Without a terminal (CI, scripts) one of them is required.
+Any of --yes, --template, --extension, --hosts, --files, --no-scripts and --ignore-framework turns the questions
+off, options that are not given use the defaults. Without a terminal (CI, scripts) one of them is required.
 `;
 
 /**
@@ -48,6 +52,8 @@ use the defaults. Without a terminal (CI, scripts) one of them is required.
  *   extension: boolean,
  *   host: boolean,
  *   files: string[],
+ *   scripts: boolean,
+ *   ignoreFramework: boolean,
  * }} SetupPreset
  */
 
@@ -76,6 +82,8 @@ function parseCli(argv) {
     extension: false,
     host: false,
     files: [...CONFIG_FILES],
+    scripts: true,
+    ignoreFramework: false,
   };
 
   for (const arg of argv) {
@@ -93,6 +101,12 @@ function parseCli(argv) {
     } else if (flag === "--hosts") {
       asked = true;
       preset.host = true;
+    } else if (flag === "--no-scripts") {
+      asked = true;
+      preset.scripts = false;
+    } else if (flag === "--ignore-framework") {
+      asked = true;
+      preset.ignoreFramework = true;
     } else if (flag === "--template") {
       asked = true;
       if (value && Object.hasOwn(TEMPLATES, value))
@@ -121,6 +135,12 @@ function parseCli(argv) {
     } else {
       result.errors.push(`Unknown option: ${arg}`);
     }
+  }
+
+  if (result.source && preset.ignoreFramework) {
+    result.errors.push(
+      "--ignore-framework does not apply to --source, there is no piglet/ copy",
+    );
   }
 
   if (asked) result.preset = preset;

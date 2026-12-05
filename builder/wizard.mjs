@@ -37,6 +37,8 @@ const previousRenders = [];
  *     template: "exampleApp" | "structureOnly" | "none";
  *     extension: boolean;
  *     files: string[];
+ *     scripts: boolean;
+ *     ignoreFramework: boolean;
  *     preLog: string;
  * } | { aborted: true }
  * } SetupResult
@@ -314,6 +316,8 @@ async function runSetup(preset = null) {
       template: preset.template,
       extension: preset.extension,
       files: preset.files,
+      scripts: preset.scripts,
+      ignoreFramework: preset.ignoreFramework,
       preLog: "",
     };
   }
@@ -337,6 +341,10 @@ async function runSetup(preset = null) {
     template,
     extension: answers?.additional.includes("Copy extension to project root"),
     files: answers?.files,
+    scripts: answers?.additional.includes(
+      "Add dev, start and build scripts to package.json",
+    ),
+    ignoreFramework: answers?.additional.includes("Add piglet/ to .gitignore"),
     preLog: wizardResult,
   };
 }

@@ -9,6 +9,7 @@ import console from "../utils/console.mjs";
 import { minifyJS } from "../utils/minify.mjs";
 import runSetup from "./wizard.mjs";
 import { createStackedLogger } from "./stackedLogger.mjs";
+import { withIgnoreRule, withMissingScripts } from "./projectFiles.mjs";
 
 const CURRENT_DIR = process.cwd();
 
@@ -108,6 +109,7 @@ async function prepareProd(pigletPath, targetDir, logger) {
       path.join("builder", "app_package.json"),
       path.join("builder", "app_package.source.json"),
       path.join("builder", "app_gitignore"),
+      path.join("builder", "projectFiles.mjs"),
       path.join("builder", "host.mjs"),
     ],
     logger,
@@ -131,6 +133,70 @@ async function copyFileSafe(src, dest, logger) {
   }
   await fsp.copyFile(src, dest);
   logger("copy", path.basename(dest));
+}
+
+/**
+ * Writes the package.json of the project from the template. When the project already has one, only the
+ * scripts of the template that are missing are added to it.
+ *
+ * @param {string} src The template path.
+ * @param {string} dest The package.json path of the project.
+ * @param {boolean} withScripts Whether the dev, start and build scripts are wanted.
+ * @param {Logger['log']} logger Optional logger function to log messages.
+ * @returns {Promise<void>}
+ */
+async function setupPackageJson(src, dest, withScripts, logger) {
+  const template = JSON.parse(await fsp.readFile(src, "utf8"));
+
+  if (!(await fileExists(dest))) {
+    if (!withScripts) delete template.scripts;
+    await fsp.writeFile(dest, JSON.stringify(template, null, 2) + "\n");
+    logger("copy", "package.json");
+    return;
+  }
+
+  let updated = null;
+  if (withScripts) {
+    try {
+      updated = withMissingScripts(
+        await fsp.readFile(dest, "utf8"),
+        template.scripts,
+      );
+    } catch {
+      // A package.json that is not valid JSON is left for the user to fix
+    }
+  }
+
+  if (updated === null) {
+    logger("skip", "package.json");
+    return;
+  }
+
+  await fsp.writeFile(dest, updated);
+  logger("copy", "package.json (scripts added)");
+}
+
+/**
+ * Adds a rule to the .gitignore of the project, creating the file when it is missing.
+ *
+ * @param {string} dest The .gitignore path of the project.
+ * @param {string} rule The rule to add.
+ * @param {Logger['log']} logger Optional logger function to log messages.
+ * @returns {Promise<void>}
+ */
+async function ensureIgnoreRule(dest, rule, logger) {
+  const current = (await fileExists(dest))
+    ? await fsp.readFile(dest, "utf8")
+    : "";
+  const updated = withIgnoreRule(current, rule);
+
+  if (updated === null) {
+    logger("skip", `.gitignore (${rule} is ignored)`);
+    return;
+  }
+
+  await fsp.writeFile(dest, updated);
+  logger("copy", `.gitignore (${rule} added)`);
 }
 
 /**
@@ -264,8 +330,16 @@ function runAddHostAndStartApp(dirname) {
  */
 async function start(dirname, fromSource, preset = null) {
   if (!fromSource) {
-    const { host, extension, files, preLog, template, aborted } =
-      await runSetup(preset);
+    const {
+      host,
+      extension,
+      files,
+      scripts,
+      ignoreFramework,
+      preLog,
+      template,
+      aborted,
+    } = await runSetup(preset);
 
     if (aborted) {
       console.log("Setup cancelled.");
@@ -286,8 +360,20 @@ async function start(dirname, fromSource, preset = null) {
         (files && files.includes(file.target ?? file.src)) ||
         file.src === "pig.mjs"
       ) {
-        await copyFileSafe(src, dest, logger.log);
+        if (file.target === "package.json") {
+          await setupPackageJson(src, dest, scripts, logger.log);
+        } else {
+          await copyFileSafe(src, dest, logger.log);
+        }
       }
+    }
+
+    if (ignoreFramework) {
+      await ensureIgnoreRule(
+        path.join(CURRENT_DIR, ".gitignore"),
+        "/piglet/",
+        logger.log,
+      );
     }
 
     await maybeUseTemplate(dirname, CURRENT_DIR, template, logger.log);
@@ -299,11 +385,21 @@ async function start(dirname, fromSource, preset = null) {
 
     logger.stop();
 
+    const startCommand = scripts ? "npm run dev" : "node pig.mjs";
     console.log(
       CONST.consoleCodes.colors.orange +
-        "\nRun 'node pig.mjs' to start the app!\n" +
+        `\nRun '${startCommand}' to start the app!\n` +
         CONST.consoleCodes.colorReset,
     );
+
+    if (ignoreFramework) {
+      const { version } = JSON.parse(
+        fs.readFileSync(path.join(dirname, "package.json"), "utf8"),
+      );
+      console.log(
+        `piglet/ is in .gitignore. After a clone, or on deploy, install it with: npx pigletjs@${version} --template=none --files=none\n`,
+      );
+    }
 
     process.exit(0);
   } else {
@@ -316,7 +412,11 @@ async function start(dirname, fromSource, preset = null) {
       const src = path.join(dirname, file.src);
       const dest = path.join(CURRENT_DIR, file.target ?? file.src);
 
-      await copyFileSafe(src, dest, logger.log);
+      if (file.target === "package.json") {
+        await setupPackageJson(src, dest, preset?.scripts ?? true, logger.log);
+      } else {
+        await copyFileSafe(src, dest, logger.log);
+      }
     }
 
     await maybeUseTemplate(

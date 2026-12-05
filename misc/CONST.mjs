@@ -348,6 +348,17 @@ export default {
       prompt: "Additional options:",
       options: [
         {
+          label: "Add dev, start and build scripts to package.json",
+          description:
+            "npm run dev / start / build. Scripts you already have are kept",
+          checked: true,
+        },
+        {
+          label: "Add piglet/ to .gitignore",
+          description:
+            "Pick it if you do not commit the framework copy and install it on deploy with npx pigletjs --yes",
+        },
+        {
           label: "Copy extension to project root",
           description:
             "When added to your browser, it allows inspecting components tree & state + changing the state in real time",

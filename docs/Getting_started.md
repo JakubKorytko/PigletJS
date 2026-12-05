@@ -106,13 +106,27 @@ The setup asks its questions in the terminal. For scripts and CI, give the answe
 | `--extension` | copy the browser extension into the project |
 | `--hosts` | add `piglet.js` to the hosts file (needs admin rights) |
 | `--files=<list>` | config files to copy: `all` (default), `none` or a comma separated list of `jsconfig.json`, `package.json`, `.gitignore` |
+| `--no-scripts` | do not add the `dev`, `start` and `build` scripts to `package.json` (added by default) |
+| `--ignore-framework` | add `/piglet/` to `.gitignore` (see [Not committing piglet/](#ignore-framework)) |
 | `--cwd=<dir>` | set up the project in `<dir>` |
-| `--source` | keep the framework source in `PigletJS/`, no questions. `--template` also applies |
+| `--source` | keep the framework source in `PigletJS/`, no questions. `--template` and `--no-scripts` also apply |
 | `--help`, `--version` | print the usage or the version |
 
 ```bash
 npx pigletjs --yes --template=none --files=package.json,.gitignore
 ```
+
+The scripts are added to your `package.json` too, when it exists: only the ones you do not have yet, the others stay as they are. After the setup, `npm run dev` starts the app, `npm run build` makes the [production build](Production) and `npm start` runs it.
+
+#### Not committing piglet/ :id=ignore-framework
+
+By default `piglet/` (the minified framework copy) is meant to be committed, so a fresh clone runs with `npm run dev`. If you prefer to keep it out of git, set `--ignore-framework` (or tick the question in the setup) and install it again after a clone and on deploy:
+
+```bash
+npx pigletjs@<version> --template=none --files=none
+```
+
+Use the version of the framework you built the project with, the setup prints it. Pinning it keeps every machine on the same framework copy.
 
 Without a terminal and without any of these options the setup prints the usage and exits with code `2`. Cancelling the questions (`Esc`) exits with code `130`, a failure with code `1`.
 
