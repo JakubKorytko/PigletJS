@@ -3,8 +3,6 @@
 /** @type {import("./chrome.d.js").Chrome} */
 const chromeExtension = globalThis.chrome;
 
-let pigletSupport = true;
-
 const wasStateClearedRef = {
   value: null,
 };
@@ -542,7 +540,6 @@ function updateDOM(type, payload, port) {
   if (type === "INITIAL_DATA") {
     renderDOM("state", payload.state, accessorSet(payload.accessors));
     renderDOM("tree", payload.tree);
-    pigletSupport = payload;
   } else if (type === "STATE_UPDATE") {
     const state = payload && "state" in payload ? payload.state : payload;
     const accessors = accessorSet(payload?.accessors);
