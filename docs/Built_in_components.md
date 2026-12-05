@@ -15,7 +15,7 @@ It accepts a `condition` attribute, which is a boolean expression that determine
 If the `condition` evaluates to `true`, the content inside the `<RenderIf />` component will be rendered; otherwise, it will not be rendered at all.
 Aside from boolean expressions, you can set to condition to one of the following values:
 
-- `$attrs.{...}`: This allows you to use attributes from the parent component as the condition. The condition follows the attribute when it is changed with [`pass()`](Component_data/Attributes).
+- `$attrs.{...}`: This allows you to use attributes from the parent component as the condition. The condition follows the attribute when it is changed with [`pass()`](Component_data/Attributes). An attribute written in the HTML tag is a string, and `"false"` and `"0"` count as false there.
 - `${...}`: This allows you to use a state/ref variable from the parent component as the condition.
 - `H${...}`: This allows you to use a herd variable as the condition.
 - `!{...}`: This allows you to use a state/ref variable from the parent component as the condition, but negated (i.e. `!$isVisible` will render the content if `$isVisible` is `false`).

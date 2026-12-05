@@ -120,10 +120,15 @@ class RenderIf extends ReactiveDummyComponent {
 
     if (isAttribute) {
       this._parent.attrsWatchers?.add(this);
-      // TODO: Handle attributes passed in HTML tag correctly
-      this._updateCondition(
+      const value =
         this._parent.attrs[conditionProperty] ??
-          this._parent.attrs[conditionProperty.toLowerCase()],
+        this._parent.attrs[conditionProperty.toLowerCase()];
+
+      // An attribute written in the HTML tag is a string, so "false" and "0" would be truthy
+      this._updateCondition(
+        typeof value === "string" && /^(false|0)$/i.test(value.trim())
+          ? false
+          : value,
       );
     } else {
       if (!state?.[conditionProperty]) {
