@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `<RenderIf condition="$attrs.name">` follows the attribute when `pass()` changes it, it used to read the attribute only once
 - The config of a new example app lists all core log levels, so warnings and errors are not switched off by a config that only sets `info`
+- The IDE plugins show the library as `pigletjs` with the package version, not `@piglet/components@1.0.0`
 
 ## 0.0.2 (2026-12-04)
 

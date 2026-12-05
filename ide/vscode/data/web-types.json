@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/web-types",
   "js-types-syntax": "typescript",
   "description-markup": "markdown",
-  "name": "@piglet/components",
-  "version": "1.0.0",
+  "name": "pigletjs",
+  "version": "0.0.2",
   "contributions": {
     "html": {
       "elements": [

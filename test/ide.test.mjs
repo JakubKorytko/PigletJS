@@ -38,6 +38,13 @@ test("the package points at the framework web-types", () => {
   assert.equal(pkg["web-types"], "./builder/native-web-types.json");
 });
 
+test("the web-types carry the package name and version", () => {
+  const pkg = JSON.parse(read("package.json"));
+  const types = JSON.parse(read("builder/native-web-types.json"));
+  assert.equal(types.name, pkg.name);
+  assert.equal(types.version, pkg.version);
+});
+
 test("the JetBrains plugin takes the framework web-types from the repository", () => {
   assert.ok(
     !fs.existsSync(
