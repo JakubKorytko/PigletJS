@@ -178,6 +178,8 @@ export default {
       removed: (filename) => `✅ File removed: ${filename}`,
       notFound: (componentName) =>
         `Component file for "${componentName}" not found.`,
+      pageWithoutRoute: (filePath) =>
+        `⚠️ ${filePath} is in the pages directory but App.pig.html has no route for it, so it is never shown.`,
       fullReloadTriggered: "✅ Sent full reload to socket clients",
     },
     pages: {

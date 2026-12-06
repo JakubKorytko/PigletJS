@@ -97,6 +97,13 @@ export function parseRoutes(html, pagesDir) {
       console.msg("components.notFound", componentName);
     }
   }
+
+  const routed = new Set(Object.values(routes));
+  for (const file of componentFiles) {
+    const isLayout = path.basename(file) === "Layout.pig.html";
+    if (routed.has(file) || isLayout || isNotFoundPage(file)) continue;
+    console.msg("components.pageWithoutRoute", file);
+  }
 }
 
 export { routes, routeAliases };

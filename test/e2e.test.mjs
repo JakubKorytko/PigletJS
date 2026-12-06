@@ -90,6 +90,13 @@ server.listen(CONST.PORT, () => {
       "<content><p>card</p></content>",
     );
 
+    // A page that App.pig.html does not route to is never shown
+    fs.mkdirSync(path.join(app, "src", "pages", "orphan"));
+    fs.writeFileSync(
+      path.join(app, "src", "pages", "orphan", "OrphanPage.pig.html"),
+      "<content><p>orphan</p></content>",
+    );
+
     // Names that differ in letter case write the same build file
     for (const [dir, name] of [
       ["one", "TwinBox"],
@@ -279,6 +286,11 @@ server.listen(CONST.PORT, () => {
     }
     assert.equal((await send("HEAD", "/")).statusCode, 200);
     assert.equal((await send("POST", "/api/crypto")).statusCode, 200);
+  });
+
+  test("the build warns about a page without a route", () => {
+    assert.match(buildOutput, /OrphanPage\.pig\.html is in the pages/);
+    assert.equal(buildOutput.match(/has no route for it/g).length, 1);
   });
 
   test("the build warns about names that differ in letter case only", () => {
