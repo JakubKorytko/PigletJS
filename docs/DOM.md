@@ -37,6 +37,8 @@ $element("selector").pass({
 });
 ```
 
+The values are stored in the `$attrs` of the target component, and can be any JavaScript value. `pass()` does not write them as HTML attributes, so `getAttribute()` and CSS attribute selectors do not see them.
+
 #### `.on(event, callback, options)`
 
 This method allows you to add an event listener to the element. The `event` parameter is a string representing the event type (e.g., `"click"`), and the `callback` parameter is a function that will be called when the event occurs.
