@@ -13,6 +13,7 @@ const app = fs.mkdtempSync(path.join(os.tmpdir(), "piglet-e2e-"));
 let server;
 let port;
 let outside;
+let buildOutput;
 
 const freePort = () =>
   new Promise((resolve) => {
@@ -82,10 +83,18 @@ server.listen(CONST.PORT, () => {
 `,
     );
 
+    // A one word name cannot be a custom element, the build has to say so
+    fs.mkdirSync(path.join(app, "src", "components", "Card"));
+    fs.writeFileSync(
+      path.join(app, "src", "components", "Card", "Card.pig.html"),
+      "<content><p>card</p></content>",
+    );
+
     const build = spawnSync(process.execPath, ["pig.mjs", "build"], {
       cwd: app,
-      stdio: "ignore",
+      encoding: "utf8",
     });
+    buildOutput = `${build.stdout}${build.stderr}`;
     assert.equal(build.status, 0, "build failed");
 
     // Files that must not be served: a dotfile, and a link that leaves the public directory
@@ -258,6 +267,11 @@ server.listen(CONST.PORT, () => {
     }
     assert.equal((await send("HEAD", "/")).statusCode, 200);
     assert.equal((await send("POST", "/api/crypto")).statusCode, 200);
+  });
+
+  test("the build warns about a component name of one word", () => {
+    assert.match(buildOutput, /Component name "Card".*is one word/);
+    assert.equal(buildOutput.match(/is one word/g).length, 1);
   });
 
   test("responses carry the security headers", async () => {

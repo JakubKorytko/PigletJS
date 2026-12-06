@@ -345,6 +345,15 @@ async function buildComponent(filePath) {
       : toPascalCase(baseName);
     const hasOwnFiles = fileBase === "index" || notFoundPage;
 
+    // The tag of a component is a custom element, which needs a hyphen in its name
+    if (
+      !notFoundPage &&
+      !/^(app|layout)$/i.test(baseName) &&
+      !toKebabCase(componentName).includes("-")
+    ) {
+      console.msg("components.singleWordName", componentName, filePath);
+    }
+
     const externalCSSPath = hasOwnFiles
       ? path.join(path.dirname(filePath), `${fileBase}.pig.css`)
       : await findMatchingExternalFile(
