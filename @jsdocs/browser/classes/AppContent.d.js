@@ -1,11 +1,12 @@
-/** @import { VirtualReactiveDummyComponentInterface } from "@Piglet/browser/classes/ReactiveDummyComponent.d"; */
+/** @import {InterfaceMethodTypes} from "@jsdocs/_utils" */
+/** @import { VirtualReactiveDummyComponentInterface } from "@jsdocs/browser/classes/ReactiveDummyComponent.d"; */
 
 import { ReactiveDummyComponent } from "@Piglet/browser/classes/index";
 
 /**
  * Interface for the AppContent component
  * @interface AppContentInterface
- * @implements {VirtualReactiveDummyComponentInterface} */
+ */
 class AppContentInterface extends ReactiveDummyComponent {
   /**
    * Method to run page transition animation

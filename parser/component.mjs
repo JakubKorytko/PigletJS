@@ -240,7 +240,7 @@ const injectInnerHTMLToComponent = (
  *
  * @param {*} _ - Unused placeholder argument.
  * @param {...any} args - [componentName, html, content, externalCSS, externalJS]
- * @returns {Promise<string|undefined>} The final component file content, or undefined on error.
+ * @returns {Promise<void>}
  */
 const generateOutput = async (_, ...args) => {
   if (args.length !== 5) {

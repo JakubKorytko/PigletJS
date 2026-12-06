@@ -51,6 +51,7 @@ class AppContent extends ReactiveDummyComponent {
         { opacity: "1", filter: "blur(0)" },
       ];
 
+      /** @type {KeyframeAnimationOptions} */
       const animationOptions = {
         easing: "ease-in-out",
         duration,

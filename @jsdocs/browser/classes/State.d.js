@@ -65,7 +65,9 @@ class StateInterface {
    * @param {T} state - The state to clone
    * @returns {T} - The cloned state
    */
-  cloneState(state) {}
+  cloneState(state) {
+    return state;
+  }
 
   /**
    * Notifies all observers about a state change

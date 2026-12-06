@@ -1,4 +1,4 @@
-/** @import {CustomServer, PigletRequest, ServerResponse} from "@Piglet/libs/server.mjs"; */
+/** @import {CustomServer, PigletRequest, ServerResponse} from "@Piglet/libs/server"; */
 
 import CONST from "@Piglet/misc/CONST";
 import fs from "fs";
@@ -232,7 +232,7 @@ function determineComponentType(routeName) {
  * The transformation includes determining the type of the route, extracting parameters,
  * and cleaning up the route value for specific types like "Component" and "Page".
  *
- * @param {unique symbol} routeName - The symbolic representation of the route name.
+ * @param {symbol} routeName - The symbolic representation of the route name.
  * @param {PigletRequest} req - The HTTP request object.
  * @returns {PigletRequest["pigDescription"] | undefined} - A readable request object containing the type, value, and parameters,
  * or `undefined` if the route type is "Piglet".

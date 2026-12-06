@@ -52,6 +52,7 @@ export default (req, res) => {
         // noinspection JSIgnoredPromiseFromCall
         notFound(res, req.url);
       } else {
+        /** @type {string | Buffer} */
         let result = data;
         if (
           contentType === CONST.mimeTypes[".css"] &&

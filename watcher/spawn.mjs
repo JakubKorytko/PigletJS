@@ -48,7 +48,9 @@ const runApplication = (rootDir) => {
   });
   child.on("exit", (code, signal) => process.exit(code ?? (signal ? 1 : 0)));
 
-  for (const signal of ["SIGINT", "SIGTERM"]) {
+  /** @type {NodeJS.Signals[]} */
+  const signals = ["SIGINT", "SIGTERM"];
+  for (const signal of signals) {
     process.on(signal, () => child.kill(signal));
   }
 };

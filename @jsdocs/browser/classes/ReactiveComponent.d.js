@@ -1,36 +1,35 @@
 /** @import {Reason} from "@jsdocs/browser/CONST.d" */
 /** @import {MountData, TreeNode} from "@jsdocs/browser/tree.d" */
 /** @import ReactiveComponent from "@Piglet/browser/classes/ReactiveComponent" */
+/** @import ReactiveDummyComponent from "@Piglet/browser/classes/ReactiveDummyComponent" */
 /** @import {InterfaceMethodTypes} from "@jsdocs/_utils" */
 /** @import AppRoot from "@Piglet/browser/classes/AppRoot" */
-/** @import {AttributeChange} from "@Piglet/browser/CONST.d" */
+/** @import {AttributeChange} from "@jsdocs/browser/CONST.d" */
+/** @import {StateValue} from "@jsdocs/browser/hooks.d" */
 
 /**
- * @typedef {
- * {
+ * @typedef {{
  *  owner: ReactiveComponent|undefined,
  *  HMR: boolean,
  *  mounted: boolean,
  *  children: Array<ReactiveComponent>,
- *  waiters: Array<ReactiveComponent>,
- *  fragment:
- *    {
- *      content: DocumentFragment|undefined,
- *      enabled: boolean,
- *      fragmentRoot: ReactiveComponent|undefined,
- *    },
- *  readonly parent: ReactiveComponent|null}
- * } Internal
+ *  waiters: Array<ReactiveComponent|ReactiveDummyComponent>,
+ *  fragment: {
+ *    content: DocumentFragment|undefined,
+ *    enabled: boolean,
+ *    fragmentRoot: ReactiveComponent|undefined,
+ *  },
+ *  readonly parent: ReactiveComponent|null,
+ * }} Internal
  */
 
-/** @typedef {
- * {
- *  ref: ReactiveComponent|null,
+/**
+ * @typedef {{
+ *  ref: ReactiveComponent|ReactiveDummyComponent|null,
  *  updates: Record<string, any>,
  *  changes: AttributeChange[],
- *  delayed: boolean
- * }
- *} PassInfo
+ *  delayed: boolean,
+ * }} PassInfo
  */
 
 /**
@@ -71,7 +70,7 @@ class BaseReactiveComponentInterface {
 
   /**
    * The attributes of the component
-   * @type {Record<string, any>|{}}
+   * @type {Record<string, any>}
    */
   attrs;
 
@@ -80,6 +79,12 @@ class BaseReactiveComponentInterface {
    * @type {ReactiveComponent|undefined}
    */
   _parent;
+
+  /**
+   * Queue that runs the mounts of the component one after another
+   * @type {Promise<void>|undefined}
+   */
+  __mountTail;
 
   /**
    * Increases on every mount and unmount, so an older asynchronous mount can notice it was replaced
@@ -108,7 +113,6 @@ class BaseReactiveComponentInterface {
   /**
    * KinderGarten childNodes of the component
    * @type {DocumentFragment}
-   * @private
    */
   _storedChildren = document.createDocumentFragment();
 
@@ -119,9 +123,8 @@ class BaseReactiveComponentInterface {
   childrenInjected = false;
 
   /**
-   * @template T
    * Record of states that was created in the component
-   * @type {Record<string, StateValue<T> | [StateValue<T>, ]>}
+   * @type {Record<string, StateValue<any>>}
    */
   states = {};
 
@@ -173,9 +176,11 @@ class BaseReactiveComponentInterface {
   /**
    * Called when the component is mounted
    * @param {Reason} reason - The reason for the mount
-   * @returns {Promise<Awaited<boolean>[]>}
+   * @returns {Promise<boolean|unknown[]>} `false` when the mount was replaced or stopped, otherwise the mounts of the waiting children
    */
-  async _mount(reason) {}
+  async _mount(reason) {
+    return false;
+  }
 
   /**
    * Called when the component is unmounted
@@ -215,7 +220,9 @@ class BaseReactiveComponentInterface {
    * @param {boolean} [canUseMemoized] - Whether to use memoized content
    * @returns {Promise<boolean>} A promise that resolves when the HTML content is loaded, or `null` in case of an error.
    */
-  async loadContent(canUseMemoized) {}
+  async loadContent(canUseMemoized) {
+    return true;
+  }
 
   /**
    * Observe a state property

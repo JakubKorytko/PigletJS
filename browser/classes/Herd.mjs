@@ -65,7 +65,7 @@ class Herd {
   /** @type {HerdInterfaceMembers['__proxyCache']['Type']} */
   __proxyCache = new WeakMap();
 
-  /** Passed to `stateChange` so the re-render reason names the kind of shared state. */
+  /** @type {HerdInterfaceMembers['updateOrigin']['Type']} */
   updateOrigin = true;
 
   /** @type {HerdInterfaceMembers['shallow']['Type']} */
@@ -115,7 +115,9 @@ class Herd {
     for (const component of components) {
       this.observe(component, key);
       if (component.constructor.name === "RenderIf") {
-        component._updateFromAttribute();
+        /** @type {import("@Piglet/browser/classes/RenderIf").default} */ (
+          component
+        )._updateFromAttribute();
       }
     }
 

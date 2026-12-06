@@ -1,4 +1,5 @@
-/** @import { VirtualReactiveDummyComponentInterface } from "@Piglet/browser/classes/ReactiveDummyComponent.d"; */
+/** @import {InterfaceMethodTypes} from "@jsdocs/_utils" */
+/** @import { VirtualReactiveDummyComponentInterface } from "@jsdocs/browser/classes/ReactiveDummyComponent.d"; */
 
 import { ReactiveDummyComponent } from "@Piglet/browser/classes/index";
 
@@ -16,7 +17,7 @@ import { ReactiveDummyComponent } from "@Piglet/browser/classes/index";
 /**
  * Interface for the NavLink component
  * @interface NavLinkInterface
- * @implements {VirtualReactiveDummyComponentInterface} */
+ */
 class NavLinkInterface extends ReactiveDummyComponent {
   /**
    * Click event handler
@@ -27,7 +28,7 @@ class NavLinkInterface extends ReactiveDummyComponent {
 
   /**
    * Method for adding/removing the active class
-   * @param {CustomEvent<RouteChangeEventDetail> | undefined} event - The event data containing the route information
+   * @param {CustomEvent<RouteChangeEventDetail>} [event] - The event data containing the route information
    * @returns {void}
    */
   updateActiveState(event) {}

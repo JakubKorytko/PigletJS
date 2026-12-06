@@ -1,4 +1,4 @@
-/** @import {RenderIfInterface, Virtual, Member} from "@jsdocs/browser/classes/RenderIf.d" */
+/** @import {RenderIfInterface, RenderIfMembers, RenderIfVirtualMembers} from "@jsdocs/browser/classes/RenderIf.d" */
 
 import { getDeepValue } from "@Piglet/browser/helpers";
 import CONST from "@Piglet/browser/CONST";
@@ -64,18 +64,20 @@ class RenderIf extends ReactiveDummyComponent {
    * @returns {RenderIfMembers["_updateFromAttribute"]["ReturnType"]}
    */
   _updateFromAttribute() {
-    let conditionProperty = this.attrs.condition;
-    if (typeof conditionProperty !== "string") {
-      if (conditionProperty instanceof State) {
-        this._state = conditionProperty;
-        super.observeState(conditionProperty);
+    const condition = this.attrs.condition;
+    if (typeof condition !== "string") {
+      if (condition instanceof State) {
+        this._state = condition;
+        super.observeState(/** @type {any} */ (condition));
         this._updateCondition(this._state);
         return;
       }
 
-      this._updateCondition(conditionProperty);
+      this._updateCondition(condition);
       return;
     }
+
+    let conditionProperty = condition;
 
     this._negated = false;
     if (conditionProperty.startsWith("!")) {

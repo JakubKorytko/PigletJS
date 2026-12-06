@@ -6,6 +6,7 @@ import { loadComponent } from "@Piglet/browser/helpers";
 import * as Classes from "@Piglet/browser/classes/index";
 import CONST from "@Piglet/browser/CONST";
 
+/** @type {(import("@Piglet/browser/classes/AppRoot").default & { config: import("@jsdocs/browser/config.d").Config }) | null} */
 const root = document.body.querySelector("app-root");
 const config = document.querySelector('script[id="piglet-config"]');
 
@@ -47,7 +48,7 @@ if (!production) new Classes.Socket(root);
 root.config = {
   ...Piglet,
   ...customConfig,
-  ...(production && { allowDebugging: false }),
+  ...(production ? { allowDebugging: false } : {}),
 };
 
 /** @type {Log} */

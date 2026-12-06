@@ -43,7 +43,7 @@ export default (req, res) => {
         code = code.replace(/(['"])@Piglet\/browser\//g, "$1/Piglet/");
       }
 
-      const parserRegex = new CONST.parserRegex();
+      const parserRegex = CONST.parserRegex();
 
       const parserCalls = code.matchAll(parserRegex);
 

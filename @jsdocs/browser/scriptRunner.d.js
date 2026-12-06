@@ -44,7 +44,7 @@
  *     $attrs: Record<string, *> | {},  // Component attributes
  *     $P: Record<string, any>, // Component state
  *     $B: Record<string, any>, // Component refs
- *     $$: (initialValue: any) => {__piglet_use_marker: true, initialValue},  // State initialization
+ *     $$: (initialValue: any, avoidClone?: boolean) => {__piglet_use_marker: true, initialValue, avoidClone},  // State initialization
  *     $$P: Record<string, any>, // Component deep state
  *     $L: Record<string, any>, // Subtree state, visible to this component and its descendants
  *     $$L: Record<string, any>, // Subtree state with deep reactivity

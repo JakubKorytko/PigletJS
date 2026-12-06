@@ -18,12 +18,15 @@ import Herd from "@Piglet/browser/classes/Herd";
 /** For IDE autocompletion */
 let Parser;
 
-/** @type {(detail: RouteChangeEventDetail, type: `piglet:${string}`) => CustomEvent<RouteChangeEventDetail>} */
-const RouteEvent = function (detail, type) {
-  return new CustomEvent(type, {
-    detail,
-  });
-};
+class RouteEvent extends CustomEvent {
+  /**
+   * @param {RouteChangeEventDetail} detail
+   * @param {`piglet:${string}`} type
+   */
+  constructor(detail, type) {
+    super(type, { detail });
+  }
+}
 
 /**
  * Decodes one URL segment. A segment with an encoded slash stays encoded.
@@ -41,7 +44,6 @@ const decodeUrlSegment = (segment) => {
 };
 
 // noinspection JSPotentiallyInvalidUsageOfClassThis
-/** @implements {AppRootInterface} */
 const hasAncestor = (node, ancestor) => {
   for (let parent = node; parent; parent = parent.parentNode) {
     if (parent === ancestor) return true;
@@ -131,6 +133,9 @@ class AppRoot extends ReactiveComponent {
   /** @type {Record<string, string>} */
   __search = {};
 
+  /** @type {AppRoot | undefined} */
+  static instance;
+
   static get observedAttributes() {
     return [CONST.routeAttribute];
   }
@@ -144,11 +149,11 @@ class AppRoot extends ReactiveComponent {
     this.navigate = navigate.bind(this);
     this.addPopStateListener();
     Object.defineProperties(window.location, {
-      /** @type {AppRootMembers["route"]["Type"]} */
+      /** @type {PropertyDescriptor} */
       route: {
         get: () => this._route,
       },
-      /** @type {AppRootMembers["route"]["Type"]} */
+      /** @type {PropertyDescriptor} */
       candidate: {
         get: () => this.__routeCandidate,
       },
@@ -164,7 +169,9 @@ class AppRoot extends ReactiveComponent {
    * @returns {AppRootVirtualMembers["connectedCallback"]["ReturnType"]}
    */
   connectedCallback() {
-    this.appContent = document.createElement("app-content");
+    this.appContent = /** @type {AppRoot["appContent"]} */ (
+      document.createElement("app-content")
+    );
     this.appContent.root = this;
     this.appContent.setAttribute("part", "app-content");
     this.shadowRoot.append(this.appContent);
@@ -216,7 +223,7 @@ class AppRoot extends ReactiveComponent {
    * @returns {AppRootMembers["reset"]["ReturnType"]}
    */
   reset(layoutComponents = []) {
-    this.state = {};
+    /** @type {any} */ (this).state = {};
 
     const keys = Object.keys(this.globalState);
     const constructed = keys.map((key) => this.constructedComponents[key]);
@@ -557,7 +564,7 @@ class AppRoot extends ReactiveComponent {
       this.shadowRoot.replaceChildren(this.appContent);
       for (const child of content) {
         let el = child;
-        const tag = child.tagName?.toLowerCase();
+        const tag = /** @type {Element} */ (child).tagName?.toLowerCase();
         if (tag && tag.includes("-") && tag !== "app-content") {
           const customComponent = customElements.get(tag);
           if (customComponent) {
@@ -604,12 +611,11 @@ class AppRoot extends ReactiveComponent {
       get isStale() {
         return !condition();
       },
-    };
-
-    status.success = () => {
-      const index = this.__navigationQueue.findIndex((e) => e.id === id);
-      if (index !== -1) this.__navigationQueue.splice(index, 1);
-      status.done = true;
+      success: () => {
+        const index = this.__navigationQueue.findIndex((e) => e.id === id);
+        if (index !== -1) this.__navigationQueue.splice(index, 1);
+        status.done = true;
+      },
     };
 
     return status;
@@ -639,13 +645,16 @@ class AppRoot extends ReactiveComponent {
   /** @param {AppRoot["_route"] | typeof CONST.symbols.popStateMarker} passedRoute */
   set route(passedRoute) {
     if (!passedRoute) return;
-    return new Promise(async () => {
+    new Promise(async () => {
       const native = passedRoute === CONST.symbols.popStateMarker;
-      const targetRoute = native
-        ? window.location.pathname + window.location.search
-        : passedRoute;
+      const targetRoute =
+        typeof passedRoute === "string"
+          ? passedRoute
+          : window.location.pathname + window.location.search;
 
       const routeData = {
+        route: targetRoute,
+        isReloaded: false,
         previousRoute: this._route,
         isInitial: this._route === "",
         native,

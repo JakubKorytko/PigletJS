@@ -337,7 +337,7 @@ function startServerInfo(stream = process.stdout) {
   installCapture(active);
   if (!parentMessages) {
     parentMessages = true;
-    process.on("message", (msg) => {
+    process.on("message", (/** @type {any} */ msg) => {
       if (msg && msg.type === "serverInfo") applyForwardedServerInfo(msg);
     });
   }

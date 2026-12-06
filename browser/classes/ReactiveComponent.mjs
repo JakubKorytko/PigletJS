@@ -1,3 +1,4 @@
+/** @import {AttributeChange} from "@jsdocs/browser/CONST.d" */
 /** @import {BaseReactiveComponentInterface, VirtualReactiveComponentInterface, ReactiveMembers, ReactiveVirtualMembers} from "@jsdocs/browser/classes/ReactiveComponent.d" */
 
 import { useState, useObserver } from "@Piglet/browser/hooks";
@@ -22,10 +23,7 @@ import scriptRunner, {
 class ReactiveComponent extends HTMLElement {
   #pendingStateUpdate = false;
 
-  /**
-   * @template T
-   * @type {{value: T, property: string, prevValue: T}[]}
-   */
+  /** @type {{value: any, property: string, prevValue: any}[]} */
   #batchedChanges = [];
 
   /**
@@ -70,6 +68,12 @@ class ReactiveComponent extends HTMLElement {
 
   /** @type {ReactiveMembers["attrsWatchers"]["Type"]} */
   attrsWatchers = new Set();
+
+  /** @type {ReactiveMembers["__litter"]["Type"]} */
+  __litter;
+
+  /** @type {ReactiveMembers["__mountTail"]["Type"]} */
+  __mountTail;
 
   /** @type {ReactiveMembers["_storedChildren"]["Type"]} */
   _storedChildren = document.createDocumentFragment();
@@ -186,7 +190,7 @@ class ReactiveComponent extends HTMLElement {
     this.internal.mounted = true;
     this.root.mountedComponents.add(this.__mountData);
     console.pig(CONST.pigletLogs.appRoot.componentConnected(this));
-    /** @type {Promise<Awaited<boolean>[]>|[]} */
+    /** @type {unknown[]} */
     const promises = [];
     while (this.internal.waiters.length > 0) {
       promises.push(
@@ -268,7 +272,7 @@ class ReactiveComponent extends HTMLElement {
 
     if (!this.childrenInjected) {
       for (const child of this.childNodes) {
-        child.__pigletHostChild = true;
+        /** @type {any} */ (child).__pigletHostChild = true;
       }
       kinderGarten.append(...this.childNodes);
       this.childrenInjected = true;
@@ -397,7 +401,7 @@ class ReactiveComponent extends HTMLElement {
   /**
    * Picks the mount reason for the origin of a batch of state changes.
    * @param {boolean | "litter" | undefined} isCalledByHerd
-   * @param {unknown[]} changes
+   * @param {AttributeChange[]} changes
    */
   #reasonFor(isCalledByHerd, changes) {
     if (isCalledByHerd === "litter") return CONST.reason.litterUpdate(changes);

@@ -36,7 +36,7 @@ const createSubprocess = (args = []) => {
       [`--rootDir=${getRootDirFromArgv(process.argv)}`, ...args],
       {},
     );
-    child.on("message", (msg) => {
+    child.on("message", (/** @type {any} */ msg) => {
       if (!msg || msg.type !== "serverInfoReady") return;
       if (subprocessRef.instance !== child) return;
       if (!msg.enabled) {

@@ -11,7 +11,9 @@
  * @param {T & Element} [expect] - The expected type of the element. If not provided, defaults to `HTMLElement`.
  * @returns {(ElementProxy & T & HTMLElement | undefined)}
  */
-function $element(nodeOrSelector, expect) {}
+function $element(nodeOrSelector, expect) {
+  return undefined;
+}
 
 /** @type {(selector: string) => (ElementProxy & HTMLElement)[]} */
 let $elements;

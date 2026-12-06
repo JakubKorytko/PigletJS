@@ -60,7 +60,7 @@ async function fileExists(filepath) {
  * @param {string} srcDir - The source directory to copy from.
  * @param {string} destDir - The destination directory to copy to.
  * @param {string[]} [excludedPaths=[]] - Array of paths to exclude.
- * @param {Logger['log']} logger - Optional logger function to log messages.
+ * @param {Logger['log']} [logger] - Optional logger function to log messages.
  * @returns {Promise<void>}
  */
 async function copyRecursive(srcDir, destDir, excludedPaths = [], logger) {

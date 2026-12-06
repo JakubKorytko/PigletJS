@@ -12,11 +12,10 @@ import coreControllers from "@Piglet/controllers/index";
 /** @typedef {import("http").IncomingMessage} IncomingMessage */
 
 /**
- * @typedef {
- * http.Server & {
- *    customRoutes: Record<string, Function>,
- *    middleware: (callbackFn: (req: PigletRequest, res: ServerResponse) => boolean) => void}
- * } CustomServer
+ * @typedef {http.Server & {
+ *    customRoutes: Record<string | symbol, Function>,
+ *    middleware: (callbackFn: (req: PigletRequest, res: ServerResponse) => boolean) => void,
+ * }} CustomServer
  */
 
 /**
@@ -26,7 +25,7 @@ import coreControllers from "@Piglet/controllers/index";
  *     value: string,
  *     params: Record<string, string>
  *   },
- *   socket: IncomingMessage["Socket"] & {server: CustomServer}
+ *   socket: import("net").Socket & {server: CustomServer}
  * }} PigletRequest
  */
 

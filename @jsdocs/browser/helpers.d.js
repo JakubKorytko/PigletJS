@@ -1,5 +1,7 @@
 /** @import ReactiveComponent from "@Piglet/browser/classes/ReactiveComponent" */
 /** @import AppRoot from "@Piglet/browser/classes/AppRoot" */
+/** @import ReactiveDummyComponent from "@Piglet/browser/classes/ReactiveDummyComponent" */
+/** @import {HerdInterface} from "@jsdocs/browser/classes/Herd.d" */
 
 /**
  * @typedef {(obj: object, pathParts: string[]) => any} GetDeepValue
@@ -44,12 +46,12 @@
  */
 
 /**
- * @typedef {(requestType: string, root: AppRoot) => void} SendToExtension
+ * @typedef {(requestType: string, root: any) => void} SendToExtension
  * Sends a request to the extension (e.g., for communication or data).
  */
 
 /**
- * @typedef {(_class: typeof ReactiveComponent) => Promise<CustomElementConstructor>} LoadComponent
+ * @typedef {(_class: typeof ReactiveComponent | typeof ReactiveDummyComponent) => Promise<CustomElementConstructor>} LoadComponent
  * Loads a component from a given path.
  */
 

@@ -1,4 +1,5 @@
-/** @import {BaseReactiveDummyComponentInterface, ReactiveDummyVirtualMembers, ReactiveDummyMembers} from "@Piglet/browser/classes/ReactiveDummyComponent.d" */
+/** @import ReactiveComponent from "@Piglet/browser/classes/ReactiveComponent" */
+/** @import {BaseReactiveDummyComponentInterface, ReactiveDummyVirtualMembers, ReactiveDummyMembers} from "@jsdocs/browser/classes/ReactiveDummyComponent.d" */
 
 import { useObserver } from "@Piglet/browser/hooks";
 import {
@@ -26,6 +27,18 @@ class ReactiveDummyComponent extends HTMLElement {
    */
   _mount() {}
 
+  /**
+   * @type {ReactiveDummyVirtualMembers["_update"]["Type"]}
+   * @returns {ReactiveDummyVirtualMembers["_update"]["ReturnType"]}
+   */
+  _update() {}
+
+  /**
+   * @type {ReactiveDummyVirtualMembers["_refUpdate"]["Type"]}
+   * @returns {ReactiveDummyVirtualMembers["_refUpdate"]["ReturnType"]}
+   */
+  _refUpdate() {}
+
   constructor(attrs, root) {
     super();
 
@@ -34,7 +47,9 @@ class ReactiveDummyComponent extends HTMLElement {
     this.root = root ?? this.root;
     this.__componentId = `${crypto.getRandomValues(new Uint8Array(1))}${Date.now()}`;
     this.__componentKey = `dummy-${this.__componentId}`;
+    /** @type {Record<string, any>} */
     this.attrs = withCaseInsensitiveKeys({ ...(attrs ?? {}) });
+    /** @type {ReactiveComponent | undefined} */
     this._parent = this.attrs.parent ?? undefined;
     this.classList.add(this.__componentKey);
     this.createStyleTag(
@@ -42,7 +57,10 @@ class ReactiveDummyComponent extends HTMLElement {
     );
   }
 
-  /** Called after `.pass()` replaced attrs, with the changed properties. */
+  /**
+   * @type {ReactiveDummyMembers["attrsPassed"]["Type"]}
+   * @returns {ReactiveDummyMembers["attrsPassed"]["ReturnType"]}
+   */
   attrsPassed() {}
 
   /**

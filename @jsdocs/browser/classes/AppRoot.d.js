@@ -1,8 +1,11 @@
 /** @import ReactiveComponent from "@Piglet/browser/classes/ReactiveComponent" */
 /** @import {InterfaceMethodTypes} from "@jsdocs/_utils" */
 /** @import {Navigate, Api} from "@jsdocs/browser/helpers.d" */
-/** @import {HerdInterface} from "@Piglet/browser/classes/Herd.d" */
+/** @import {HerdInterface} from "@jsdocs/browser/classes/Herd.d" */
 /** @import {RouteChangeEventDetail} from "@jsdocs/browser/classes/NavLink.d" */
+/** @import {StateInterface} from "@jsdocs/browser/classes/State.d" */
+/** @import {TreeNode} from "@jsdocs/browser/tree.d" */
+/** @import ReactiveDummyComponent from "@Piglet/browser/classes/ReactiveDummyComponent" */
 
 import { VirtualReactiveComponentInterface } from "@jsdocs/browser/classes/ReactiveComponent.d";
 import {buildComponentTree} from "@Piglet/browser/tree";
@@ -31,12 +34,7 @@ class AppRootInterface extends VirtualReactiveComponentInterface {
 
   /**
    * Component layout paths
-   * @type {{
-   *     [key: string]: {
-   *         layout: string
-   *     },
-   *     layouts: Record<string, string>
-   * }}
+   * @type {{ layouts?: Record<string, string>, [key: string]: any }}
    */
   _layoutPaths = {};
 
@@ -113,13 +111,15 @@ class AppRootInterface extends VirtualReactiveComponentInterface {
   extension = {};
 
   /**
+   * Configuration of the application, set when the browser script starts
+   * @type {import("@jsdocs/browser/config.d").Config}
+   */
+  config;
+
+  /**
    * Set of mounted components
-   * @type {
-   *    Set<{
-   *        tag: string, // The tag of the component
-   *        ref: HTMLElement|ReactiveComponent // The reference to the component
-   *    }>
-   * }
+   * The tag of each component, with a reference to it
+   * @type {Set<{ tag: string, ref: HTMLElement|ReactiveComponent }>}
    */
   mountedComponents = new Set();
 
@@ -131,7 +131,7 @@ class AppRootInterface extends VirtualReactiveComponentInterface {
 
   /**
    * Record of components registered in custom elements registry
-   * @type {Record<string, ReactiveComponent>}
+   * @type {Record<string, typeof ReactiveComponent>}
    */
   registeredComponents = {};
 
@@ -142,10 +142,8 @@ class AppRootInterface extends VirtualReactiveComponentInterface {
   previousFetchComponentCacheKeys = {};
 
   /**
-   * @type {{
-   *   RC: ReactiveComponent, // ReactiveComponent class
-   *   RDC: ReactiveDummyComponent, // ReactiveDummyComponent class
-   * }}
+   * The ReactiveComponent (RC) and ReactiveDummyComponent (RDC) classes
+   * @type {{ RC: typeof ReactiveComponent, RDC: typeof ReactiveDummyComponent }}
    */
   types;
 
@@ -193,7 +191,7 @@ class AppRootInterface extends VirtualReactiveComponentInterface {
 
   /**
    * Queue for handling navigation requests
-   * @type {Array<AppRootInterface['route']>}
+   * @type {Array<{ route: string, id: number }>}
    */
   __navigationQueue;
 
@@ -227,7 +225,9 @@ class AppRootInterface extends VirtualReactiveComponentInterface {
    * @param {string} route - Route path to resolve
    * @returns {string}
    */
-  resolveRoutePath(route) {}
+  resolveRoutePath(route) {
+    return "";
+  }
 
   /**
    * Preloads layout and base for a given route
@@ -235,7 +235,9 @@ class AppRootInterface extends VirtualReactiveComponentInterface {
    * @param {boolean} isReloaded - Indicates if the route is reloaded
    * @returns {Promise<{ base: typeof ReactiveComponent | undefined, layout: string, layoutKey?: string, html?: string }>}
    */
-  async preLoadRoute(route, isReloaded = false) {}
+  async preLoadRoute(route, isReloaded = false) {
+    return { base: undefined, layout: "" };
+  }
 
   /**
    * Extracts custom component tags from HTML source
@@ -272,17 +274,16 @@ class AppRootInterface extends VirtualReactiveComponentInterface {
    * Gets the layout components for the current route
    * @returns {ReactiveComponent[]}
    */
-  getLayoutComponents() {};
+  getLayoutComponents() {
+    return [];
+  }
 
   /**
    * Resets the application state and component counter
    * @param {ReactiveComponent[]} [layoutComponents] - Components whose state should survive the reset
    * @returns {void}
    */
-  reset(layoutComponents = []) {
-    this.state = {};
-    this.componentCounter = layoutComponents.length;
-  }
+  reset(layoutComponents = []) {}
 
   /**
    * Resets the application state before a route transition
@@ -292,10 +293,8 @@ class AppRootInterface extends VirtualReactiveComponentInterface {
 
   /**
    * Handles the transition callback after a route change
-   * @param base {ReactiveComponent | undefined} - Base component for the route
-   * @param layout {string} - Layout string for the route
-   * @param layoutKey {string|undefined} - Layout of the route, remembered to skip re-rendering the same layout
-   * @param isInitial {boolean} - Indicates if this is the initial route load
+   * @param {{ base: typeof ReactiveComponent | undefined, layout: string, layoutKey?: string }} route - Base component and layout of the route, the layout key is remembered to skip re-rendering the same layout
+   * @param {boolean} isInitial - Indicates if this is the initial route load
    * @returns {Promise<void>}
    */
   transitionCallback({base, layout, layoutKey}, isInitial = false) {
@@ -341,7 +340,7 @@ class AppRootInterface extends VirtualReactiveComponentInterface {
 }
 
 /** @typedef {InterfaceMethodTypes<AppRootInterface>} AppRootMembers */
-/** @typedef {InterfaceMethodTypes<ReactiveComponent>} AppRootVirtualMembers */
+/** @typedef {InterfaceMethodTypes<VirtualReactiveComponentInterface>} AppRootVirtualMembers */
 
 export {
   /** @exports Virtual */

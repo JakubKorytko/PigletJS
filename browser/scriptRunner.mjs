@@ -1,3 +1,5 @@
+/** @import {AttributeChange} from "@jsdocs/browser/CONST.d" */
+/** @import {PassInfo} from "@jsdocs/browser/classes/ReactiveComponent.d" */
 /** @import {ClearAllListenersForHost, QueryElement, GetComponentData, ComponentData, ComponentMountCleanup, ScriptRunner, ElementProxy, QueryElements} from "@jsdocs/browser/scriptRunner.d" */
 
 import {
@@ -18,7 +20,7 @@ import CONST from "@Piglet/browser/CONST";
  * @typedef {Map<ReactiveComponent | ReactiveDummyComponent, ReactiveComponent | ReactiveDummyComponent>} CloneMap
  */
 
-/** @type {WeakMap<ReactiveComponent, Map<string, Set<Function>>>} */
+/** @type {WeakMap<ReactiveComponent, Map<string, Set<EventListener>>>} */
 const elementListeners = new WeakMap(); // el -> Map<event, Set<callback>>
 /** @type {WeakSet<ReactiveComponent>} */
 const allTrackedElements = new WeakSet(); // All els with listeners
@@ -126,7 +128,10 @@ const copyLiveAttributes = (source, copy) => {
  */
 const cloneComponent = (node, root, clones) => {
   const parent = clones.get(node.attrs?.parent) ?? node.attrs?.parent;
-  const copy = new node.constructor({ ...node.attrs, parent }, root);
+  const copy = new /** @type {any} */ (node.constructor)(
+    { ...node.attrs, parent },
+    root,
+  );
   clones.set(node, copy);
   copyLiveAttributes(node, copy);
   const parked = parkedChildren(node);
@@ -162,7 +167,10 @@ const cloneTree = (node, root, clones) => {
   const copy = node.cloneNode(false);
   // A template keeps its children in the content fragment, not in childNodes
   const source = node instanceof HTMLTemplateElement ? node.content : node;
-  const target = node instanceof HTMLTemplateElement ? copy.content : copy;
+  const target =
+    node instanceof HTMLTemplateElement
+      ? /** @type {HTMLTemplateElement} */ (copy).content
+      : copy;
   for (const child of [...source.childNodes]) {
     target.appendChild(cloneTree(child, root, clones));
   }
@@ -223,16 +231,18 @@ const queryElement = function (hostElement, selectorOrNode) {
   /** @type {ElementProxy} */
   const api = {
     on(event, callback, options) {
-      el.addEventListener(event, callback, options);
+      const listener = /** @type {EventListener} */ (callback);
+      el.addEventListener(event, listener, options);
       const storage = ensureStorage();
       if (!storage.has(event)) storage.set(event, new Set());
-      storage.get(event).add(callback);
+      storage.get(event).add(listener);
       return proxy;
     },
 
     off(event, callback) {
-      el.removeEventListener(event, callback);
-      elementListeners.get(el)?.get(event)?.delete(callback);
+      const listener = /** @type {EventListener} */ (callback);
+      el.removeEventListener(event, listener);
+      elementListeners.get(el)?.get(event)?.delete(listener);
       return proxy;
     },
 
@@ -253,6 +263,7 @@ const queryElement = function (hostElement, selectorOrNode) {
     pass(updates) {
       if (!isPigletComponent(el)) return proxy;
 
+      /** @type {PassInfo} */
       const passInfo = {
         ref: el,
         updates: {},
@@ -359,13 +370,15 @@ const componentMountCleanup = function (
 
 /**
  * Re-evaluates the RenderIf conditions that read the attributes of the component.
- * @param {ReactiveComponent} component
+ * @param {ReactiveComponent | ReactiveDummyComponent} component
  */
 const notifyAttrsWatchers = (component) => {
   // Dummy components such as NavLink have no watchers
-  for (const watcher of component.attrsWatchers ?? []) {
+  const watchers =
+    /** @type {ReactiveComponent} */ (component).attrsWatchers ?? new Set();
+  for (const watcher of watchers) {
     if (watcher.isConnected) watcher._updateFromAttribute();
-    else component.attrsWatchers.delete(watcher);
+    else watchers.delete(watcher);
   }
 };
 
@@ -378,22 +391,28 @@ const flushForwardedQueue = async (host) => {
     const { ref, delayed, updates, changes } = host.forwardedQueue.shift();
     ref.attrs = withCaseInsensitiveKeys({ ...ref.attrs, ...updates });
     notifyAttrsWatchers(ref);
-    ref.attrsPassed?.(changes);
+    /** @type {{ attrsPassed?: (changes: AttributeChange[]) => void }} */ (
+      ref
+    ).attrsPassed?.(changes);
     if ("fragment" in updates && ref instanceof ReactiveComponent) {
       await ref.setFragment(Boolean(updates.fragment));
       continue;
     }
-    if (!ref?.internal?.mounted || typeof ref?.__mountCallback !== "function") {
+    const target = /** @type {ReactiveComponent} */ (ref);
+    if (
+      !target?.internal?.mounted ||
+      typeof target?.__mountCallback !== "function"
+    ) {
       continue;
     }
 
     const reason = CONST.reason.attributesChange(changes);
     if (delayed) {
-      setTimeout(() => ref.__mountCallback(reason), 0);
+      setTimeout(() => target.__mountCallback(reason), 0);
       continue;
     }
     try {
-      await ref.__mountCallback(reason);
+      await target.__mountCallback(reason);
     } catch (e) {
       console.error(CONST.pigletLogs.errorInComponentScript, e);
     }

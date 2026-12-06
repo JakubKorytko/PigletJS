@@ -10,6 +10,7 @@
  * } from '@jsdocs/browser/helpers.d'
  */
 /** @import AppRoot from "@Piglet/browser/classes/AppRoot" */
+/** @import {HerdInterface} from "@jsdocs/browser/classes/Herd.d" */
 
 import ReactiveComponent from "@Piglet/browser/classes/ReactiveComponent";
 import CONST from "@Piglet/browser/CONST";
@@ -154,7 +155,9 @@ const getMountedComponentsByTag = function (tagName, root) {
 
   for (const mountedComponent of root.mountedComponents) {
     if (mountedComponent.tag.toLowerCase() === tagName.toLowerCase()) {
-      componentRefs.push(mountedComponent.ref);
+      componentRefs.push(
+        /** @type {ReactiveComponent} */ (mountedComponent.ref),
+      );
     }
   }
 
@@ -164,6 +167,7 @@ const getMountedComponentsByTag = function (tagName, root) {
 /**
  * Sets native attributes on a Node element.
  * This function should be called with 'this' bound to a Node element via bind/call/apply.
+ * @this {HTMLElement}
  * @param {Record<string, unknown>} attrs - An object containing attribute names and values to set on the element.
  * @returns {void}
  */
@@ -366,7 +370,7 @@ const withCaseInsensitiveKeys = (source) => {
     },
     set(obj, prop, value) {
       if (typeof prop !== "string") {
-        obj[prop] = value;
+        /** @type {any} */ (obj)[prop] = value;
         return true;
       }
       const match = matchingAttributeKey(obj, prop);
@@ -403,6 +407,7 @@ const parseHTML = (html, owner) => {
     if (!customTag) {
       return;
     }
+    /** @type {Record<string, any>} */
     const attrs = Object.fromEntries(
       Array.from(el.attributes).map((attr) => [
         attr.name,
@@ -544,7 +549,7 @@ const fetchComponentData = async (
 
 /**
  * Creates a proxy for the state object that allows for dynamic state creation
- * @type {(asRef: boolean, host: ReactiveComponent) => Object} */
+ * @type {(asRef: boolean, host: ReactiveComponent | HerdInterface) => Object} */
 const createStateProxy = function (asRef, host) {
   return new Proxy(
     {},
@@ -631,14 +636,14 @@ const createDeepOnChangeProxy = function (target, root, onChange) {
 
 /**
  * Returns a marker object for useState
- * @type {(initialValue: unknown, avoidClone?: boolean) => { __piglet_use_marker: boolean, initialValue: unknown, avoidClone: boolean }} */
+ * @type {(initialValue: unknown, avoidClone?: boolean) => { __piglet_use_marker: true, initialValue: unknown, avoidClone: boolean }} */
 const useMarkerGenerator = function (initialValue, avoidClone = false) {
   return { __piglet_use_marker: true, initialValue, avoidClone };
 };
 
 /**
  * Creates an object that can be used to nested states while keeping reactivity
- * @type {(asRef: boolean, host: ReactiveComponent) => Object} */
+ * @type {(asRef: boolean, host: ReactiveComponent | HerdInterface) => Object} */
 const createNestedStateProxy = function (asRef, host) {
   const isObjectValue = (value) => typeof value === "object" && value !== null;
   const notify = (key) => () =>
@@ -734,6 +739,7 @@ function createStateIfMissing(
 
     const component = root.constructedComponents[componentName];
 
+    /** @type {NodeListOf<import("@Piglet/browser/classes/RenderIf").default>} */
     const renderIfs = component?.shadowRoot.querySelectorAll("render-if");
     for (const renderIf of renderIfs) {
       let parsedCondition = renderIf.attrs.condition;

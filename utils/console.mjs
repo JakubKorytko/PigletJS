@@ -3,14 +3,7 @@ import fs from "fs/promises";
 import path from "path";
 import { publishConsoleMessage } from "../builder/serverInfo.mjs";
 
-/**
- * @typedef ExtendedConsole
- * @property {function(string, ...any): void} msg
- * @property {function(): Promise<void>} printPigAscii
- * @property {function(message: string, severity?: "info" | "warn" | "error", ...args: any[]): void} pig
- */
-
-/** @type {Console & Partial<ExtendedConsole>} */
+/** @type {Console} */
 const console = global.console ?? window.console;
 
 /**
@@ -47,7 +40,7 @@ console.msg = function (path, ...args) {
     console.log(current, ...args);
   } else if (typeof current === "function") {
     try {
-      const result = current(...args);
+      const result = /** @type {Function} */ (current)(...args);
       if (publishConsoleMessage(path, result, args)) return;
       console.log(result);
     } catch (err) {

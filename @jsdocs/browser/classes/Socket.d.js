@@ -36,6 +36,12 @@ class SocketInterface {
   reconnectInterval;
 
   /**
+   * Timer of the pending reconnection attempt
+   * @type {ReturnType<typeof setTimeout>|null}
+   */
+  reconnectTimer;
+
+  /**
    * Establishes a new WebSocket connection and sets up event handlers
    * @returns {void}
    */

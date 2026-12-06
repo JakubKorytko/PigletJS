@@ -32,9 +32,9 @@
  * @typedef {(
  *   componentName: string, // Component name
  *   path: StatePath, // State path
- *   initialValue?: T, // Initial value
- *   asRef?: boolean, // Whether the state is a ref
- *   avoidClone?: boolean, // Whether to avoid cloning the state value
+ *   initialValue: T|undefined, // Initial value
+ *   asRef: boolean|undefined, // Whether the state is a ref
+ *   avoidClone: boolean|undefined, // Whether to avoid cloning the state value
  *   root: AppRoot // The root application context
  * ) => StateValue<T>} UseState
  * Hook to manage state in a component, providing access to the current value and the ability to observe it.

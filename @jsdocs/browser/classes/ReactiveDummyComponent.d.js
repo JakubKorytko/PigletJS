@@ -1,3 +1,4 @@
+/** @import {Reason, AttributeChange} from "@jsdocs/browser/CONST.d" */
 /** @import ReactiveComponent from "@Piglet/browser/classes/ReactiveComponent" */
 /** @import {InterfaceMethodTypes} from "@jsdocs/_utils" */
 /** @import AppRoot from "@Piglet/browser/classes/AppRoot" */
@@ -9,7 +10,7 @@
 class BaseReactiveDummyComponentInterface {
   /**
    * The observers of the component state
-   * @type {Map<string, (component: ReactiveComponent) => void>}
+   * @type {Map<string, (component: HTMLElement) => void>}
    */
   __observers;
 
@@ -30,6 +31,13 @@ class BaseReactiveDummyComponentInterface {
    * @returns {void}
    */
   connectedCallback() {}
+
+  /**
+   * Called after `.pass()` replaced `attrs`, with the properties that changed
+   * @param {AttributeChange[]} changes - The changed properties
+   * @returns {void}
+   */
+  attrsPassed(changes) {}
 
   /**
    * Observe a state property
@@ -83,26 +91,28 @@ class BaseReactiveDummyComponentInterface {
 class VirtualReactiveDummyComponentInterface extends BaseReactiveDummyComponentInterface {
   /**
    * Callback for when the component is mounted
-   * @param {Reason} reason - The reason for the mount
-   * @returns {Promise<Awaited<boolean>[]>}
+   * @param {Reason} [reason] - The reason for the mount
+   * @returns {Promise<Awaited<boolean>[]>|void}
    */
-  async _mount(reason) {
-    return Promise.all([true]);
-  }
+  _mount(reason) {}
 
   /**
    * Callback for when the component state is updated
    * @param {unknown} value - The new value
+   * @param {string} [property] - The property that changed
+   * @param {unknown} [prevValue] - The previous value
    * @returns {void}
    */
-  _update(value) {}
+  _update(value, property, prevValue) {}
 
   /**
    * Callback for when the component reference is updated
    * @param {unknown} value - The new value
+   * @param {string} [property] - The property that changed
+   * @param {unknown} [prevValue] - The previous value
    * @returns {void}
    */
-  _refUpdate(value) {}
+  _refUpdate(value, property, prevValue) {}
 
   /**
    * Called when the attribute of the component changes

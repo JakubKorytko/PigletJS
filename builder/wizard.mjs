@@ -22,26 +22,24 @@ const previousRenders = [];
  */
 
 /**
- * @typedef {
- * {
- *     wizardResult: string;
- *     answers: Answers;
- * } | { aborted: true }
- * } WizardResult
+ * @typedef {{
+ *     wizardResult?: string;
+ *     answers?: Answers;
+ *     aborted: boolean;
+ * }} WizardResult
  */
 
 /**
- * @typedef {
- * {
- *     host: boolean;
- *     template: "exampleApp" | "structureOnly" | "none";
- *     extension: boolean;
- *     files: string[];
- *     scripts: boolean;
- *     ignoreFramework: boolean;
- *     preLog: string;
- * } | { aborted: true }
- * } SetupResult
+ * @typedef {{
+ *     host?: boolean;
+ *     template?: "exampleApp" | "structureOnly" | "none";
+ *     extension?: boolean;
+ *     files?: string[];
+ *     scripts?: boolean;
+ *     ignoreFramework?: boolean;
+ *     preLog?: string;
+ *     aborted?: boolean;
+ * }} SetupResult
  */
 
 /**
@@ -276,6 +274,7 @@ function selectSingleOption(header, options) {
  */
 async function runWizard(steps) {
   console.cls();
+  /** @type {Answers} */
   const answers = {};
   const filePath = path.resolve(import.meta.dirname, "../misc/pig_ascii.txt");
   const pigletAscii = await fs.readFile(filePath, "utf8");
@@ -326,6 +325,7 @@ async function runSetup(preset = null) {
 
   if (aborted) return { aborted: true };
 
+  /** @type {"exampleApp" | "structureOnly" | "none"} */
   let template = "none";
 
   if (answers?.template === "Showcase example app") {
@@ -340,7 +340,7 @@ async function runSetup(preset = null) {
     host: answers?.additional.includes("Add piglet.js to hosts file"),
     template,
     extension: answers?.additional.includes("Copy extension to project root"),
-    files: answers?.files,
+    files: /** @type {string[]} */ (answers?.files),
     scripts: answers?.additional.includes(
       "Add dev, start and build scripts to package.json",
     ),
