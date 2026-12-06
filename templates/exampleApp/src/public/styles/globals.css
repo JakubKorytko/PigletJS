@@ -5,3 +5,11 @@
   box-sizing: border-box;
   font-family: system-ui, sans-serif;
 }
+
+/* Quick taps on a button or a clickable image must not zoom the page on iOS */
+button,
+area,
+nav-link,
+a {
+  touch-action: manipulation;
+}
