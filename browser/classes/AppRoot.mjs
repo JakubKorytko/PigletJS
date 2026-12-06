@@ -733,7 +733,9 @@ class AppRoot extends ReactiveComponent {
       this.setAttribute(CONST.routeAttribute, route);
       this.wasAttributeSetViaSetter = false;
 
-      if (!native) {
+      // The address already shows this route on the first load and on a reload of the same route
+      const current = window.location.pathname + window.location.search;
+      if (!native && route !== current) {
         window.history.pushState({}, "", route);
       }
 
