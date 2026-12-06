@@ -73,5 +73,5 @@ Better final shots (human): capture the panel docked inside real DevTools next t
 ## Human checklist for submission
 - AMO developer account.
 - Replace/approve screenshots (and optionally add a 440x280 promo tile).
-- Decide the final version number (manifest `version`, currently 0.1.1) and rebuild.
+- Decide the final version number (manifest `version`, currently 0.1.2) and rebuild.
 - AMO: upload `dist/pigletjs-devtools-firefox-<v>.zip` as self-distributed, download the signed `.xpi` and attach it to the GitHub release. Chrome loads `extension/` unpacked.

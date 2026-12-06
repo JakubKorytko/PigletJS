@@ -2,7 +2,7 @@
   "name": "pigletjs",
   "displayName": "PigletJS",
   "description": "Syntax highlighting, snippets, completion and hover for PigletJS components.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "jakubkorytko",
   "license": "MIT",
   "icon": "images/icon.png",

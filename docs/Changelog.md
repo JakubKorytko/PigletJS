@@ -5,6 +5,40 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.1.2 (2026-12-06)
+
+### Added
+
+- Warnings in development mode for components with a one word name, for two files that build the same component name, and for pages that no route points to
+- `npm run typecheck` runs `tsc` over the framework sources, and the tests run it too
+- `ALLOWED_HOSTS` (comma separated, `*.example.test` allowed) lists extra host names the dev server answers to, `HOST` sets the address it listens on
+- `ALLOWED_ORIGINS` lists extra origins that may write to the api
+- Byte range requests (`Range`) for files in `public`
+- The JetBrains plugin does not report an empty tag for components in `.pig.html` files
+
+### Changed
+
+- The dev server listens on `127.0.0.1` and refuses requests whose `Host` is not a local name, an IP address or listed in `ALLOWED_HOSTS` (DNS rebinding protection). Use `HOST=0.0.0.0` and `ALLOWED_HOSTS` to reach it from other devices
+- Writes to the api from another origin are refused with 403
+- Middleware, api and file handlers see the normalized request path: decoded, dot segments and repeated slashes resolved, no trailing slash
+- Files and directories that start with a dot (except `.well-known`) and symbolic links that leave `public` or `modules` are not served
+- Writes to pages and files answer 405, the dev server sends `X-Content-Type-Options: nosniff`, and the live reload socket accepts 100 clients and only from the same origin
+- Navigating to an unknown path in the browser shows the NotFound page
+- `<NavLink>` is `display: inline` and has a box, so the focus ring shows
+- The browser extension relays only the messages it knows, and only from local hosts
+- The docs mention the supported browsers and the EcoCity example
+
+### Fixed
+
+- `pass()` updates `NavLink` and `RenderIf` (`to` and `condition`)
+- The dev server follows changes of `App.pig.html` and removes the output of deleted components and pages
+- The first page load adds no extra history entry
+- The not found route cannot start with two slashes
+- The example hash api reads the request body as bytes
+- The dev launcher works from any directory
+- Templates use `lang="en"`, pig images keep their size in Safari, the key generation card fits narrow phones, buttons and links do not zoom on double tap, and text is left aligned on narrow screens
+- Type errors reported by `tsc` in the framework sources and the `@jsdocs` typings
+
 ## 0.1.1 (2026-12-05)
 
 ### Added

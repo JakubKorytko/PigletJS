@@ -16,7 +16,7 @@ set JAVA_HOME=C:\Program Files\Java\jdk-21
 gradlew buildPlugin --no-daemon -PideDir="C:\path\to\WebStorm" -Dorg.gradle.java.installations.paths="C:\path\to\WebStorm\jbr"
 ```
 
-Output: `build/distributions/pigletjs-jetbrains-0.1.1.zip`. `-PideDir` (or the `IDE_DIR` environment variable) points
+Output: `build/distributions/pigletjs-jetbrains-0.1.2.zip`. `-PideDir` (or the `IDE_DIR` environment variable) points
 at an installed WebStorm or IntelliJ IDEA to compile against, which avoids a platform download. Without it the build
 downloads WebStorm 2025.2 (this path was not tested). Recent IDE jars are Java 25 class files, so the build needs a JDK 25 toolchain; the JBR folder inside the IDE works, as in the command above. The plugin itself targets Java 21.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Version in step with the framework, no change in the extension itself.
+
 ## 0.1.1
 
 - The library is named `pigletjs` with the package version in the generated web-types.
