@@ -3,6 +3,8 @@ import {
   isInsideDir,
   builtCopy,
   decodeUrlPath,
+  hasHiddenSegment,
+  isRealPathInside,
 } from "@Piglet/utils/paths";
 import path from "path";
 import CONST from "@Piglet/misc/CONST";
@@ -19,7 +21,11 @@ export default (req, res) => {
 
   const filePath =
     pathWithoutModule && resolvePath(`@/src/modules/${pathWithoutModule}.mjs`);
-  if (!filePath || !isInsideDir(resolvePath("@/src/modules"), filePath)) {
+  if (
+    !filePath ||
+    !isInsideDir(resolvePath("@/src/modules"), filePath) ||
+    hasHiddenSegment(resolvePath("@/src/modules"), filePath)
+  ) {
     // noinspection JSIgnoredPromiseFromCall
     notFound(res, req.url);
     return;
@@ -34,12 +40,18 @@ export default (req, res) => {
     filePath,
   );
 
-  fs.readFile(served, (err, data) => {
-    if (err) {
-      // noinspection JSIgnoredPromiseFromCall
-      notFound(res, req.url);
-    } else {
-      sendBody(req, res, data, contentType);
-    }
-  });
+  const bases = [resolvePath("@/src/modules"), resolvePath("@/builtModules")];
+  isRealPathInside(bases, served).then((inside) =>
+    inside ? send() : notFound(res, req.url),
+  );
+
+  const send = () =>
+    fs.readFile(served, (err, data) => {
+      if (err) {
+        // noinspection JSIgnoredPromiseFromCall
+        notFound(res, req.url);
+      } else {
+        sendBody(req, res, data, contentType);
+      }
+    });
 };

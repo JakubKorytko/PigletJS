@@ -3,6 +3,8 @@ import {
   isInsideDir,
   builtCopy,
   decodeUrlPath,
+  hasHiddenSegment,
+  isRealPathInside,
 } from "@Piglet/utils/paths";
 import path from "path";
 import CONST from "@Piglet/misc/CONST";
@@ -20,7 +22,11 @@ export default (req, res) => {
   const urlPath = decodeUrlPath(req.url);
   const filePath = urlPath && resolvePath(`@${urlPath}`);
 
-  if (!filePath || !isInsideDir(resolvePath("@/public"), filePath)) {
+  if (
+    !filePath ||
+    !isInsideDir(resolvePath("@/public"), filePath) ||
+    hasHiddenSegment(resolvePath("@/public"), filePath)
+  ) {
     // noinspection JSIgnoredPromiseFromCall
     notFound(res, req.url);
     return;
@@ -35,19 +41,25 @@ export default (req, res) => {
     filePath,
   );
 
-  fs.readFile(served, (err, data) => {
-    if (err) {
-      // noinspection JSIgnoredPromiseFromCall
-      notFound(res, req.url);
-    } else {
-      let result = data;
-      if (
-        contentType === CONST.mimeTypes[".css"] &&
-        filePath.endsWith("pig.css")
-      ) {
-        result = convertSelectorsPascalToSnake(data.toString());
+  const bases = [resolvePath("@/public"), resolvePath("@/builtPublic")];
+  isRealPathInside(bases, served).then((inside) =>
+    inside ? send() : notFound(res, req.url),
+  );
+
+  const send = () =>
+    fs.readFile(served, (err, data) => {
+      if (err) {
+        // noinspection JSIgnoredPromiseFromCall
+        notFound(res, req.url);
+      } else {
+        let result = data;
+        if (
+          contentType === CONST.mimeTypes[".css"] &&
+          filePath.endsWith("pig.css")
+        ) {
+          result = convertSelectorsPascalToSnake(data.toString());
+        }
+        sendBody(req, res, result, contentType);
       }
-      sendBody(req, res, result, contentType);
-    }
-  });
+    });
 };

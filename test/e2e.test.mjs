@@ -11,6 +11,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const app = fs.mkdtempSync(path.join(os.tmpdir(), "piglet-e2e-"));
 let server;
 let port;
+let outside;
 
 const freePort = () =>
   new Promise((resolve) => {
@@ -86,6 +87,15 @@ server.listen(CONST.PORT, () => {
     });
     assert.equal(build.status, 0, "build failed");
 
+    // Files that must not be served: a dotfile, and a link that leaves the public directory
+    const publicDir = path.join(app, "src", "public");
+    fs.writeFileSync(path.join(publicDir, ".env"), "SECRET=1");
+    fs.mkdirSync(path.join(publicDir, ".well-known"));
+    fs.writeFileSync(path.join(publicDir, ".well-known", "security.txt"), "ok");
+    outside = fs.mkdtempSync(path.join(os.tmpdir(), "piglet-outside-"));
+    fs.writeFileSync(path.join(outside, "secret.txt"), "TOP");
+    fs.symlinkSync(outside, path.join(publicDir, "linked"), "junction");
+
     port = await freePort();
     server = spawn(process.execPath, ["pig.mjs", "--prod"], {
       cwd: app,
@@ -101,6 +111,7 @@ server.listen(CONST.PORT, () => {
       server.kill();
       await exited;
     }
+    fs.rmSync(outside, { recursive: true, force: true });
     // The retries cover Windows, where a just stopped process may still hold its directory
     fs.rmSync(app, { recursive: true, force: true, maxRetries: 10 });
   });
@@ -128,6 +139,21 @@ server.listen(CONST.PORT, () => {
     }
     const open = await raw("/api/crypto/");
     assert.equal(open.res.statusCode, 200);
+  });
+
+  test("hidden files and links out of the public directory are not served", async () => {
+    for (const url of [
+      "/public/.env",
+      "/public/%2eenv",
+      "/public/linked/secret.txt",
+    ]) {
+      const { res, body } = await raw(url);
+      assert.equal(res.statusCode, 404, url);
+      assert.doesNotMatch(body, /SECRET=1|TOP/);
+    }
+    const wellKnown = await raw("/public/.well-known/security.txt");
+    assert.equal(wellKnown.res.statusCode, 200);
+    assert.equal(wellKnown.body, "ok");
   });
 
   test("responses carry the security headers", async () => {
