@@ -78,7 +78,7 @@ The server serves the app shell with status `200` only for the exact paths that 
 
 `<app-root>` is a single page application router:
 
-1. The `route` of the root changes when the shell loads, on `$navigate` and on a `NavLink` click, and on back and forward. The root first fetches the target URL. A `4xx` or `5xx` status cancels the navigation and fires `piglet:canceledByMiddleware`. The exceptions are back and forward, and the first load of a page that the server answered with `404`: those render the NotFound page.
+1. The `route` of the root changes when the shell loads, on `$navigate` and on a `NavLink` click, and on back and forward. The root first fetches the target URL. A `4xx` or `5xx` status cancels the navigation and fires `piglet:canceledByMiddleware`. The exceptions are back and forward, and a page that the server answered with `404` and the app shell, on the first load and on `$navigate` or a `NavLink` click: those render the NotFound page.
 2. A route chain then runs: it loads the layout paths (on the first navigation and on a reload), picks the page, loads the custom components of the page and of its layout, and renders them.
 3. The page is picked in this order: an exact route, the longest matching `*` route, the nearest `NotFound.pig.html` found by walking the URL up through the `src/pages` directories, and finally the built-in `NotFound` page, a "Page Not Found" heading. See [NotFound page](Structure#notfound-page).
 4. If the new page uses the same layout as the previous one, the layout and its components stay mounted and only the page content is replaced. Components that sit outside the page content, such as the ones in the layout, keep their state. The state of the components inside the page content is dropped on every navigation.

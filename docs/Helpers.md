@@ -45,7 +45,7 @@ Listen on `window`. Each event is a `CustomEvent`. `event.detail` has this shape
 
 - `piglet:beforeRouteChange` fires after a successful prefetch and before the page is rendered.
 - `piglet:routeChanged` fires after the route is committed and browser history is updated.
-- `piglet:canceledByMiddleware` fires when `$navigate` prefetches a `4xx` or `5xx` status. That navigation stops and history stays unchanged. Back and forward already moved the URL, so PigletJS still renders that path. An unknown path uses the NotFound page.
+- `piglet:canceledByMiddleware` fires when `$navigate` prefetches a `4xx` or `5xx` status, except a `404` that comes with the app shell (an unknown path), which renders the NotFound page. That navigation stops and history stays unchanged. Back and forward already moved the URL, so PigletJS still renders that path. An unknown path uses the NotFound page.
 
 ```javascript
 window.addEventListener("piglet:beforeRouteChange", (event) => {
