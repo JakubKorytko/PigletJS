@@ -61,6 +61,25 @@ describe("end to end", () => {
     );
     assert.equal(setup.status, 0, "setup failed");
 
+    // Blocks one api path when asked to, to see which spellings of it reach the middleware as that path
+    fs.writeFileSync(
+      path.join(app, "server", "index.mjs"),
+      `import server from "@Piglet/libs/server";
+import CONST from "@Piglet/misc/CONST";
+
+server.middleware((req, res) => {
+  if (req.headers["x-block"] && req.pigDescription?.value === "/api/crypto") {
+    res.statusCode = 401;
+    res.end("blocked");
+  }
+});
+
+server.listen(CONST.PORT, () => {
+  console.log("Server is ready!");
+});
+`,
+    );
+
     const build = spawnSync(process.execPath, ["pig.mjs", "build"], {
       cwd: app,
       stdio: "ignore",
@@ -91,6 +110,24 @@ describe("end to end", () => {
     const { res, body } = await raw("/");
     assert.equal(res.statusCode, 200);
     assert.match(body, /<app-root/);
+  });
+
+  test("middleware sees one path for every spelling of an api route", async () => {
+    const spellings = [
+      "/api/crypto",
+      "/api/crypto/",
+      "/api//crypto",
+      "/api/x/../crypto",
+      "/api/%2e%2e/api/crypto",
+      "/api/%63rypto",
+      "/api/CRYPTO",
+    ];
+    for (const spelling of spellings) {
+      const { res } = await raw(spelling, { "x-block": "1" });
+      assert.equal(res.statusCode, 401, spelling);
+    }
+    const open = await raw("/api/crypto/");
+    assert.equal(open.res.statusCode, 200);
   });
 
   test("responses carry the security headers", async () => {

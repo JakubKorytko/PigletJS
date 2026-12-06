@@ -1,13 +1,16 @@
 import path from "path";
 import { pathToFileURL } from "url";
 import fs from "fs/promises";
-import { resolvePath, isInsideDir } from "@Piglet/utils/paths";
+import {
+  resolvePath,
+  isInsideDir,
+  normalizeRequestPath,
+} from "@Piglet/utils/paths";
 import console from "@Piglet/utils/console";
 
 export default async (req, res) => {
-  const url = new URL(req.url, `https://${req.headers.host}`);
-  const segments = url.pathname
-    .split("?")[0]
+  const requestPath = normalizeRequestPath(req.url) ?? "";
+  const segments = requestPath
     .replace(/^\/api\/?/, "")
     .split("/")
     .filter(Boolean);

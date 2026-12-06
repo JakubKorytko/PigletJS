@@ -2,6 +2,7 @@
 
 import CONST from "@Piglet/misc/CONST";
 import fs from "fs";
+import path from "path";
 import { processAllComponents } from "@Piglet/parser/component";
 import { loadBuild } from "@Piglet/libs/build";
 import { computeComponentVersions } from "@Piglet/libs/version";
@@ -15,7 +16,7 @@ import {
   toPascalCase,
   componentSourceName,
 } from "@Piglet/browser/sharedHelpers";
-import { resolvePath } from "@Piglet/utils/paths";
+import { resolvePath, normalizeRequestPath } from "@Piglet/utils/paths";
 import Parser from "@Piglet/parser/values";
 import { startServerInfo } from "@Piglet/builder/serverInfo";
 
@@ -240,6 +241,11 @@ const transformIntoReadableRequest = (routeName, req) => {
   delete paramsDict["noCache"];
   let value = req.url.split("?")[0];
 
+  // Middleware gets the path the controller works on, so a variant of it cannot slip past
+  if (type === "Api" || type === "File" || type === "Module") {
+    value = normalizeRequestPath(req.url) ?? value;
+  }
+
   if (type === "Component") {
     const { html, script, layout } = CONST.customRouteSubAliases.component;
     const { component } = CONST.customRouteAliases;
@@ -266,6 +272,33 @@ const transformIntoReadableRequest = (routeName, req) => {
 };
 
 /**
+ * Gives an api path the letter case of its controller directory, as a case insensitive file system accepts any.
+ *
+ * @param {string} value - The normalized api path.
+ * @returns {Promise<string>}
+ */
+const withRealCase = async (value) => {
+  const realpath = (target) =>
+    new Promise((resolve, reject) =>
+      fs.realpath.native(target, (err, real) =>
+        err ? reject(err) : resolve(real),
+      ),
+    );
+  try {
+    const apiDir = resolvePath("@/server/api");
+    const subPath = value.slice(CONST.customRouteAliases.api.length);
+    const real = await realpath(`${apiDir}/${subPath}/controller.mjs`);
+    const relative = path
+      .relative(await realpath(apiDir), path.dirname(real))
+      .split(path.sep)
+      .join("/");
+    return `${CONST.customRouteAliases.api}${relative ? `/${relative}` : ""}`;
+  } catch {
+    return value;
+  }
+};
+
+/**
  * HTTP server request handler that dispatches
  * to the appropriate custom route handler.
  *
@@ -288,6 +321,9 @@ const serverHandler = async (req, res) => {
       const routeName = getRouteFromRequest(req);
       const route = req.socket.server.customRoutes[routeName];
       req.pigDescription = transformIntoReadableRequest(routeName, req);
+      if (req.pigDescription?.type === "Api") {
+        req.pigDescription.value = await withRealCase(req.pigDescription.value);
+      }
 
       if (typeof req.socket.server.customRoutes.middleware === "function") {
         const middleware = req.socket.server.customRoutes.middleware;

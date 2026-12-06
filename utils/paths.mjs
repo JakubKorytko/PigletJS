@@ -98,7 +98,23 @@ const decodeUrlPath = (url) => {
   }
 };
 
+/**
+ * Resolves a request url to the path a controller works on: decoded, backslashes as slashes, dot segments and
+ * repeated slashes resolved, no trailing slash. Returns null when the url is malformed.
+ *
+ * @param {string} url - The url of a request.
+ * @returns {string|null}
+ */
+const normalizeRequestPath = (url) => {
+  const decoded = decodeUrlPath(url);
+  if (decoded === null) return null;
+  const normalized = path.posix.normalize(decoded.replace(/\\/g, "/"));
+  if (!normalized.startsWith("/")) return null;
+  return normalized.replace(/\/+$/, "") || "/";
+};
+
 export {
+  normalizeRequestPath,
   resolvePath,
   getRootDirFromArgv,
   isInsideDir,
