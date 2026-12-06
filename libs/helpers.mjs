@@ -20,6 +20,7 @@ import { resolvePath, normalizeRequestPath } from "@Piglet/utils/paths";
 import Parser from "@Piglet/parser/values";
 import { startServerInfo } from "@Piglet/builder/serverInfo";
 import { isAllowedHost, devListenHost } from "@Piglet/libs/hostGuard";
+import { isSameSiteWrite } from "@Piglet/libs/originGuard";
 
 /**
  * Symbolic representation of route names defined in the application.
@@ -336,6 +337,13 @@ const serverHandler = async (req, res) => {
     try {
       const routeName = getRouteFromRequest(req);
       const route = req.socket.server.customRoutes[routeName];
+
+      // A page on another site must not make a visitor's browser change state through the api
+      if (routeName === routeNames.api && !isSameSiteWrite(req)) {
+        res.writeHead(403, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: "Cross-site request refused" }));
+        return;
+      }
       req.pigDescription = transformIntoReadableRequest(routeName, req);
       if (req.pigDescription?.type === "Api") {
         req.pigDescription.value = await withRealCase(req.pigDescription.value);

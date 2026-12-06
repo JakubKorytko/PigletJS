@@ -156,6 +156,32 @@ server.listen(CONST.PORT, () => {
     assert.equal(wellKnown.body, "ok");
   });
 
+  test("a write to the api from another site is refused", async () => {
+    const post = (headers) =>
+      new Promise((resolve, reject) => {
+        const request = http.request(
+          {
+            host: "127.0.0.1",
+            port,
+            path: "/api/crypto",
+            method: "POST",
+            headers,
+          },
+          (res) => {
+            res.resume();
+            res.on("end", () => resolve(res.statusCode));
+          },
+        );
+        request.on("error", reject);
+        request.end(JSON.stringify({ text: "a" }));
+      });
+
+    assert.equal(await post({ Origin: "https://evil.example" }), 403);
+    assert.equal(await post({ "Sec-Fetch-Site": "cross-site" }), 403);
+    assert.equal(await post({ Origin: `http://127.0.0.1:${port}` }), 200);
+    assert.equal(await post({}), 200);
+  });
+
   test("responses carry the security headers", async () => {
     const { res } = await raw("/");
     assert.equal(res.headers["x-content-type-options"], "nosniff");
