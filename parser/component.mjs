@@ -354,6 +354,14 @@ async function buildComponent(filePath) {
       console.msg("components.singleWordName", componentName, filePath);
     }
 
+    // Two names that differ in case only share one output file on case-insensitive file systems
+    const nameKey = componentName.toLowerCase();
+    const other = builtNames.get(nameKey);
+    if (other && other !== filePath && fs.existsSync(other)) {
+      console.msg("components.nameCollision", componentName, filePath, other);
+    }
+    builtNames.set(nameKey, filePath);
+
     const externalCSSPath = hasOwnFiles
       ? path.join(path.dirname(filePath), `${fileBase}.pig.css`)
       : await findMatchingExternalFile(
@@ -516,6 +524,9 @@ async function processAllComponents(dir = resolvePath("@/components")) {
   // Return the collected descriptions
   return descriptions;
 }
+
+// Source file of every component name built so far, by lower case name
+const builtNames = new Map();
 
 // Files that failed to build, the build command fails when this is not empty
 const buildErrors = [];

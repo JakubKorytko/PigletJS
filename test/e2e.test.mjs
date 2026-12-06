@@ -90,6 +90,18 @@ server.listen(CONST.PORT, () => {
       "<content><p>card</p></content>",
     );
 
+    // Names that differ in letter case write the same build file
+    for (const [dir, name] of [
+      ["one", "TwinBox"],
+      ["two", "twin-box"],
+    ]) {
+      fs.mkdirSync(path.join(app, "src", "components", dir));
+      fs.writeFileSync(
+        path.join(app, "src", "components", dir, `${name}.pig.html`),
+        "<content><p>twin</p></content>",
+      );
+    }
+
     const build = spawnSync(process.execPath, ["pig.mjs", "build"], {
       cwd: app,
       encoding: "utf8",
@@ -267,6 +279,10 @@ server.listen(CONST.PORT, () => {
     }
     assert.equal((await send("HEAD", "/")).statusCode, 200);
     assert.equal((await send("POST", "/api/crypto")).statusCode, 200);
+  });
+
+  test("the build warns about names that differ in letter case only", () => {
+    assert.match(buildOutput, /Component "TwinBox".*apart from letter case/);
   });
 
   test("the build warns about a component name of one word", () => {

@@ -154,6 +154,8 @@ export default {
       regeneratingError: "❌ Error while regenerating components:",
       singleWordName: (name, filePath) =>
         `⚠️ Component name "${name}" (${filePath}) is one word. The browser accepts only custom element names with a hyphen, so it will not load. Use two words, for example "${name}Box".`,
+      nameCollision: (name, filePath, otherPath) =>
+        `⚠️ Component "${name}" (${filePath}) has the same name as ${otherPath}, apart from letter case. They write the same build files, so one of them will be lost. Rename one.`,
       missingContent: (filePath) =>
         `❌ Missing <content> tag in file: ${filePath}`,
       generated: (outputPath) => `✅ Component generated: ${outputPath}`,
