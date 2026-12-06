@@ -121,6 +121,8 @@ This allows you to keep your styles and scripts organized and separate from the 
 Every page or component needs to have PascalCase name, which is the standard naming convention for custom elements in HTML.
 It is also required for names to have at least two parts (e.g. `MyComponent` or `MyPage`), which is another requirement for custom elements in HTML. A name of one word (`Card`) is not loaded by the browser, so the build prints a warning for it and the page fails with `"card" is not a valid custom element name` in the browser console. `Layout` and `App` are the exceptions, they are not custom elements.
 
+Two files that give the same component name, also when they differ in letter case only (`TwinBox` and `twinbox`), write the same build files, and on Windows and macOS they would overwrite each other. The build prints a warning, so rename one of them.
+
 The structure of both pages and components directories is flexible, and you can organize them as you see fit.
 PigletJS will automatically discover and register all pages and components in the `src/pages` and `src/components` directories, respectively.
 That, however, provides one limitation: you cannot use the same name for more than one page or component, as PigletJS will not be able to distinguish between them.
