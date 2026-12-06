@@ -19,6 +19,7 @@ import {
 import { resolvePath, normalizeRequestPath } from "@Piglet/utils/paths";
 import Parser from "@Piglet/parser/values";
 import { startServerInfo } from "@Piglet/builder/serverInfo";
+import { isAllowedHost, devListenHost } from "@Piglet/libs/hostGuard";
 
 /**
  * Symbolic representation of route names defined in the application.
@@ -130,6 +131,12 @@ const listenInProduction = (target, args) => {
   closeOnSignal(target);
 };
 
+const listenInDev = (target, args) => {
+  const isPort = /^\d+$/.test(String(args[0]));
+  if (isPort && typeof args[1] !== "string") args.splice(1, 0, devListenHost());
+  target.listen(...args);
+};
+
 /**
  * Proxy handler that dynamically routes requests
  * to the appropriate handler based on custom route symbols.
@@ -152,7 +159,7 @@ const proxyHandler = {
       return (...args) => {
         runWatcher()
           .then(() => {
-            if (!CONST.isProd) return target.listen(...args);
+            if (!CONST.isProd) return listenInDev(target, args);
             listenInProduction(target, args);
           })
           .catch((err) => {
@@ -314,6 +321,15 @@ const serverHandler = async (req, res) => {
     if (CONST.contentSecurityPolicy) {
       res.setHeader("Content-Security-Policy", CONST.contentSecurityPolicy);
     }
+  }
+
+  // A page on another site that resolves its own name to this machine must not read the dev server
+  if (!CONST.isProd && !isAllowedHost(req.headers.host)) {
+    res.writeHead(403, { "Content-Type": "text/plain" });
+    res.end(
+      "Blocked request: the host is not allowed. Add it to the ALLOWED_HOSTS environment variable.",
+    );
+    return;
   }
 
   if (isRequestFromServer(req)) {

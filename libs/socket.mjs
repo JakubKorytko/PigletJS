@@ -1,6 +1,9 @@
 import crypto from "crypto";
 import { clientsRef } from "@Piglet/libs/clientsRef";
 import { setConnectedClients } from "@Piglet/builder/serverInfo";
+import { isAllowedHost } from "@Piglet/libs/hostGuard";
+
+const MAX_CLIENTS = 100;
 
 /**
  * Creates a WebSocket message frame from a given payload.
@@ -51,12 +54,22 @@ const socketHandler = (req, socket) => {
     originHost = undefined;
   }
 
-  if (originHost !== host) {
+  if (originHost !== host || !isAllowedHost(host)) {
     socket.end("HTTP/1.1 403 Forbidden\r\n\r\n");
     return;
   }
 
   const key = req.headers["sec-websocket-key"];
+  if (req.headers.upgrade?.toLowerCase() !== "websocket" || !key) {
+    socket.end("HTTP/1.1 400 Bad Request\r\n\r\n");
+    return;
+  }
+
+  if (clientsRef.instance.length >= MAX_CLIENTS) {
+    socket.end("HTTP/1.1 503 Service Unavailable\r\n\r\n");
+    return;
+  }
+
   const acceptKey = crypto
     .createHash("sha1")
     .update(key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")

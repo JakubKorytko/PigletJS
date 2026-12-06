@@ -8,5 +8,6 @@ import "./pack.test.mjs";
 import "./ide.test.mjs";
 import "./css.test.mjs";
 import "./paths.test.mjs";
+import "./hostGuard.test.mjs";
 import "./background.test.mjs";
 import "./e2e.test.mjs";
