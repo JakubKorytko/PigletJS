@@ -13,6 +13,9 @@ class NavLink extends ReactiveDummyComponent {
     this.handleClick = this.handleClick.bind(this);
     this.handleKeydown = this.handleKeydown.bind(this);
     this.updateActiveState = this.updateActiveState.bind(this);
+
+    // An element with no box of its own cannot show the focus ring
+    this.createStyleTag(`@layer {.${this.__componentKey} {display: inline;}}`);
   }
 
   connectedCallback() {
