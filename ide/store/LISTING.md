@@ -28,9 +28,9 @@ The manifest requests no `permissions` and no `host_permissions`. The only acces
 
 | Item | Why |
 |---|---|
-| content script `src/injected.js` (world MAIN, matches `*://*/*`) | Must run in the page's JS world to read `window.pigletExtensionDebugRoot`, which a Piglet app exposes in development. It does nothing on pages without that object. |
-| content script `src/content.js` (isolated world, matches `*://*/*`) | Relays messages between the page script and the extension. Accepts only messages from its own window. |
-| match pattern `*://*/*` | A Piglet app can be served from any origin (localhost, staging, production), so the developer cannot enumerate hosts in advance. Nothing is read until the panel is opened and requests data. |
+| content script `src/injected.js` (world MAIN, matches the local hosts below) | Must run in the page's JS world to read `window.pigletExtensionDebugRoot`, which a Piglet app exposes in development. It does nothing on pages without that object. |
+| content script `src/content.js` (isolated world, matches the local hosts below) | Relays messages between the page script and the extension. Accepts only messages from its own window, of three known types, up to a size limit. |
+| match patterns `*://localhost/*`, `*://*.localhost/*`, `*://127.0.0.1/*`, `*://piglet.js/*` | The dev server answers on these hosts by default, and the debug object exists only in development. A deployed page is never touched. Nothing is read until the panel is opened and requests data. |
 | `devtools_page` | Creates the DevTools panel. |
 | `action.default_popup` | Shows the same panel from the toolbar icon. |
 
