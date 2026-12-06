@@ -1,6 +1,7 @@
 import { spawn } from "child_process";
 import { pathToFileURL } from "url";
 import fs from "fs";
+import path from "path";
 import CONST from "../misc/CONST.mjs";
 
 /**
@@ -20,7 +21,7 @@ const runApplication = (rootDir) => {
       `data:text/javascript,${encodeURIComponent(
         fs
           .readFileSync(
-            `./${CONST.frameworkDir}/watcher/loader-arg.mjs`,
+            path.join(rootDir, CONST.frameworkDir, "watcher", "loader-arg.mjs"),
             "utf8",
           )
           .toString()
@@ -30,6 +31,8 @@ const runApplication = (rootDir) => {
       `--rootDir=${pathToFileURL(rootDir)}`,
     ],
     {
+      // The loader and the watcher are found relative to the project, wherever the launcher was started from
+      cwd: rootDir,
       env: {
         ...process.env,
         NODE_ENV: "development",
