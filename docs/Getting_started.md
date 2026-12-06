@@ -299,6 +299,12 @@ node pig.mjs
 
 This will start the PigletJS server in development mode, with hot reload, and serve your application on `http://localhost:2137` (or http://piglet.js:2137 if you have added the host entry during the setup script). To run it without the watcher and dev tools use `node pig.mjs --prod`, see [Production](Production).
 
+### Reaching the dev server from other devices :id=dev-network
+
+The dev server listens on `127.0.0.1` only, so another device on your network cannot reach it. To open it from a phone, start it with `HOST=0.0.0.0 node pig.mjs` and use the IP address of your computer, for example `http://192.168.1.20:2137`.
+
+The dev server answers only requests that use `localhost`, `*.localhost`, `piglet.js` or an IP address in the `Host` header, so a web page cannot read it by pointing its own name at your machine. For any other name (a name from your local network or a tunnel) list it in `ALLOWED_HOSTS`, comma separated, for example `ALLOWED_HOSTS=my-mac.local,*.example.test node pig.mjs`. At most 100 browsers can keep the live reload connection open at once.
+
 ### Server status :id=server-status
 
 In an interactive terminal the dev server keeps one status screen instead of scrolling a new line for every file.
