@@ -81,6 +81,8 @@ Inside the `<route>` component, you can define component that should be rendered
 
 A route value ending in `*` is a catch-all, for example `*` or `/docs/*`. See the [NotFound page](#notfound-page) for how it is picked.
 
+A file in `src/pages` that has no route in `App.pig.html` is never shown, so the build and the dev server print a warning with its path. `Layout.pig.html` and `NotFound.pig.html` files are not routes and are left out of that check.
+
 ## Web
 
 Everything for web purposes is located in the `src` directory, which is the main source directory for your PigletJS application.
