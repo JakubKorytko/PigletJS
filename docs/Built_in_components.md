@@ -91,6 +91,7 @@ The `to` attribute can be changed from the parent script with [`pass()`](DOM#ele
 - It automatically applies `active` classes to the link when the current route matches the `to` attribute, making it easier to style active links.
 - It does not cause a full page reload, which is important for maintaining the state of your application and providing a smoother user experience.
 - It navigates through `$navigate`, so the click goes through the same route pipeline and `piglet:*` events as a scripted navigation. See [Route events](Helpers#route-events).
+- It is `display: inline` by default, so it has a box and the browser can draw the focus ring when you reach it with the Tab key. Your own styles for `nav-link` or its class win over that default.
 
 ## \<KinderGarten /> :id=KinderGarten
 
