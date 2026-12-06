@@ -1,6 +1,7 @@
 import { describe, test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import net from "node:net";
@@ -180,6 +181,35 @@ server.listen(CONST.PORT, () => {
     assert.equal(await post({ "Sec-Fetch-Site": "cross-site" }), 403);
     assert.equal(await post({ Origin: `http://127.0.0.1:${port}` }), 200);
     assert.equal(await post({}), 200);
+  });
+
+  test("the example hash api reads a large body as bytes", async () => {
+    const post = (payload) =>
+      new Promise((resolve, reject) => {
+        const request = http.request(
+          { host: "127.0.0.1", port, path: "/api/crypto", method: "POST" },
+          (res) => {
+            const chunks = [];
+            res.on("data", (chunk) => chunks.push(chunk));
+            res.on("end", () =>
+              resolve({
+                status: res.statusCode,
+                body: Buffer.concat(chunks).toString(),
+              }),
+            );
+          },
+        );
+        request.on("error", reject);
+        request.end(payload);
+      });
+
+    const text = "ą".repeat(200000);
+    const { status, body } = await post(JSON.stringify({ text }));
+    assert.equal(status, 200);
+    assert.equal(body, createHash("sha256").update(text).digest("hex"));
+
+    const tooLarge = await post(JSON.stringify({ text: "a".repeat(2000000) }));
+    assert.equal(tooLarge.status, 413);
   });
 
   test("responses carry the security headers", async () => {

@@ -4,19 +4,22 @@ import crypto from "crypto";
 
 export default async (req, res) => {
   const maxBodySize = 1024 * 1024;
-  let body = "";
+  const chunks = [];
+  let size = 0;
+  let body;
 
   try {
     for await (const chunk of req) {
-      body += chunk;
-      if (body.length > maxBodySize) {
-        res.writeHead(413, { "Content-Type": "text/plain" });
+      size += chunk.length;
+      if (size > maxBodySize) {
+        // The connection closes after the answer went out
+        res.writeHead(413, { "Content-Type": "text/plain", Connection: "close" });
         res.end("Payload too large");
-        req.destroy();
         return;
       }
+      chunks.push(chunk);
     }
-    body = JSON.parse(body);
+    body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
   } catch {
     body = {};
   }
