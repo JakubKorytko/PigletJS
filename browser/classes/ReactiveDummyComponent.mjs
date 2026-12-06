@@ -42,6 +42,9 @@ class ReactiveDummyComponent extends HTMLElement {
     );
   }
 
+  /** Called after `.pass()` replaced attrs, with the changed properties. */
+  attrsPassed() {}
+
   /**
    * @type {ReactiveDummyMembers["createStyleTag"]["Type"]}
    * @returns {ReactiveDummyMembers["createStyleTag"]["ReturnType"]}

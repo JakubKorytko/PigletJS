@@ -57,6 +57,11 @@ class NavLink extends ReactiveDummyComponent {
     }
   }
 
+  /** Refreshes the active state when `.pass()` changes `to`. */
+  attrsPassed(changes) {
+    if (changes.some((c) => /^to$/i.test(c.property))) this.updateActiveState();
+  }
+
   /**
    * @type {NavLinkMembers["handleClick"]["Type"]}
    * @returns {NavLinkMembers["handleClick"]["ReturnType"]}

@@ -38,6 +38,13 @@ class RenderIf extends ReactiveDummyComponent {
     this._contentFragment.append(...this.childNodes);
   }
 
+  /** Re-evaluates the condition when `.pass()` changes it. */
+  attrsPassed(changes) {
+    if (this._parent && changes.some((c) => /^condition$/i.test(c.property))) {
+      this._updateFromAttribute();
+    }
+  }
+
   /**
    * @type {RenderIfVirtualMembers["attributeChangedCallback"]["Type"]}
    * @returns {RenderIfVirtualMembers["attributeChangedCallback"]["ReturnType"]}

@@ -251,7 +251,7 @@ const queryElement = function (hostElement, selectorOrNode) {
       return proxy;
     },
     pass(updates) {
-      if (!(el instanceof ReactiveComponent)) return proxy;
+      if (!isPigletComponent(el)) return proxy;
 
       const passInfo = {
         ref: el,
@@ -362,7 +362,8 @@ const componentMountCleanup = function (
  * @param {ReactiveComponent} component
  */
 const notifyAttrsWatchers = (component) => {
-  for (const watcher of component.attrsWatchers) {
+  // Dummy components such as NavLink have no watchers
+  for (const watcher of component.attrsWatchers ?? []) {
     if (watcher.isConnected) watcher._updateFromAttribute();
     else component.attrsWatchers.delete(watcher);
   }
@@ -377,7 +378,8 @@ const flushForwardedQueue = async (host) => {
     const { ref, delayed, updates, changes } = host.forwardedQueue.shift();
     ref.attrs = withCaseInsensitiveKeys({ ...ref.attrs, ...updates });
     notifyAttrsWatchers(ref);
-    if ("fragment" in updates) {
+    ref.attrsPassed?.(changes);
+    if ("fragment" in updates && ref instanceof ReactiveComponent) {
       await ref.setFragment(Boolean(updates.fragment));
       continue;
     }
