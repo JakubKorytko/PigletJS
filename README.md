@@ -24,6 +24,7 @@
 - **No node_modules**: nothing to install, `node pig.mjs` starts the app.
 - **Real components**: custom elements with shadow DOM, written as `.pig.html`, `.pig.mjs` and `.pig.css`.
 - **About 28 KB** of framework in the browser in production (Brotli).
+- **Runs in any modern browser** that supports custom elements and shadow DOM, with no polyfills.
 - **Editors and browsers**: VS Code, JetBrains IDEs and a DevTools extension for Chrome and Firefox, see [Tooling](#tooling).
 
 ## Quick start
@@ -47,6 +48,10 @@ node pig.mjs --prod   # run it in production mode (npm start)
 ```
 
 Production mode runs one process, with compression, caching and security headers. `PORT` and `HOST` come from the environment. See [Production](https://jakubkorytko.github.io/PigletJS/#/Production) for the details.
+
+## Example app
+
+[EcoCity](https://ecocity.korytko.dev/) is an example app built with PigletJS.
 
 ## Tooling
 
