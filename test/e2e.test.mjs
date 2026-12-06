@@ -237,6 +237,29 @@ server.listen(CONST.PORT, () => {
     assert.equal(text.res.statusCode, 200);
   });
 
+  test("pages and files answer only GET and HEAD", async () => {
+    const send = (method, requestPath) =>
+      new Promise((resolve, reject) => {
+        const request = http.request(
+          { host: "127.0.0.1", port, path: requestPath, method },
+          (res) => {
+            res.resume();
+            res.on("end", () => resolve(res));
+          },
+        );
+        request.on("error", reject);
+        request.end();
+      });
+
+    for (const method of ["POST", "PUT", "DELETE"]) {
+      const res = await send(method, "/");
+      assert.equal(res.statusCode, 405, method);
+      assert.equal(res.headers.allow, "GET, HEAD");
+    }
+    assert.equal((await send("HEAD", "/")).statusCode, 200);
+    assert.equal((await send("POST", "/api/crypto")).statusCode, 200);
+  });
+
   test("responses carry the security headers", async () => {
     const { res } = await raw("/");
     assert.equal(res.headers["x-content-type-options"], "nosniff");

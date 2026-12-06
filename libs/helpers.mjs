@@ -315,10 +315,10 @@ const withRealCase = async (value) => {
  * @returns {Promise<*>}
  */
 const serverHandler = async (req, res) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   if (CONST.isProd) {
-    res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("X-Frame-Options", "SAMEORIGIN");
-    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     if (CONST.contentSecurityPolicy) {
       res.setHeader("Content-Security-Policy", CONST.contentSecurityPolicy);
     }
@@ -352,6 +352,22 @@ const serverHandler = async (req, res) => {
       if (typeof req.socket.server.customRoutes.middleware === "function") {
         const middleware = req.socket.server.customRoutes.middleware;
         await middleware(req, res);
+      }
+
+      // Pages, files and components are only read, the api and the middleware take care of the rest
+      const isRead = req.method === "GET" || req.method === "HEAD";
+      if (
+        !res.writableEnded &&
+        !res.headersSent &&
+        !isRead &&
+        routeName !== routeNames.api
+      ) {
+        res.writeHead(405, {
+          Allow: "GET, HEAD",
+          "Content-Type": "text/plain",
+        });
+        res.end("Method Not Allowed");
+        return;
       }
 
       if (!res.writableEnded && !res.headersSent) {
