@@ -18,7 +18,9 @@ dependencies {
         bundledPlugin("JavaScript")
         bundledPlugin("com.intellij.xml")
         bundledPlugin("com.intellij.css")
+        testFramework(org.jetbrains.intellij.platform.gradle.TestFrameworkType.Platform)
     }
+    testImplementation("junit:junit:4.13.2")
 }
 
 intellijPlatform {
@@ -46,4 +48,8 @@ java {
 
 tasks.compileJava {
     options.compilerArgs.addAll(listOf("-source", "21", "-target", "21", "-Xlint:-options"))
+}
+
+tasks.test {
+    useJUnit()
 }

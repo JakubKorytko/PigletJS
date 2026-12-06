@@ -24,6 +24,7 @@
 
         <fileIconProvider implementation="com.jakubkorytko.pigletjs.PigletIconProvider"/>
         <gotoDeclarationHandler implementation="com.jakubkorytko.pigletjs.PigletGotoDeclarationHandler"/>
+        <lang.inspectionSuppressor language="HTML" implementationClass="com.jakubkorytko.pigletjs.PigletInspectionSuppressor"/>
     </extensions>
 
     <!-- The Web-Types extension point exists only in recent platform builds, so it lives in an optional config -->
