@@ -59,6 +59,10 @@ export function parseRoutes(html, pagesDir) {
   const routeRegex = /<route\s+value="([^"]+)">[^<]*<(\w+) \/>[^<]*<\/route>/g;
   let match;
 
+  // The routes of a previous parse must not outlive an edit of App.pig.html
+  for (const key of Object.keys(routes)) delete routes[key];
+  for (const key of Object.keys(routeAliases)) delete routeAliases[key];
+
   const componentFiles = findComponentFiles(pagesDir);
 
   while ((match = routeRegex.exec(html)) !== null) {

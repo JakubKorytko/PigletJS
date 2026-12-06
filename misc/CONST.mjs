@@ -173,6 +173,7 @@ export default {
       directoryDoNotExist: (path) => `Directory ${path} does not exist`,
       generatingError: (err) => ["❌ Error while generating component:", err],
       changed: (filename) => `✅ File changed: ${filename}`,
+      removed: (filename) => `✅ File removed: ${filename}`,
       notFound: (componentName) =>
         `Component file for "${componentName}" not found.`,
       fullReloadTriggered: "✅ Sent full reload to socket clients",

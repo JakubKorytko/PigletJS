@@ -2,11 +2,15 @@ import fs from "fs";
 import path from "path";
 import { fork } from "child_process";
 import { getRootDirFromArgv, resolvePath } from "@Piglet/utils/paths";
-import { buildComponent } from "@Piglet/parser/component";
+import { buildComponent, processAllComponents } from "@Piglet/parser/component";
+import { mergeWebTypes } from "@Piglet/builder/webTypes";
 import { subprocessRef } from "@Piglet/watcher/subprocessRef";
 import { reloadClients, fullReload } from "@Piglet/libs/socket";
 import { toKebabCase } from "@Piglet/libs/helpers";
-import { componentSourceName } from "@Piglet/browser/sharedHelpers";
+import {
+  componentSourceName,
+  toPascalCase,
+} from "@Piglet/browser/sharedHelpers";
 import console from "@Piglet/utils/console";
 import { setServerInfoForward } from "@Piglet/builder/serverInfo";
 import { isNotFoundPage, notFoundRegistryName } from "@Piglet/parser/notfound";
@@ -127,6 +131,44 @@ const pigSourceName = (htmlFilename, isPage = false) => {
 };
 
 /**
+ * Deletes what the build made for a source file that is gone, so the server stops serving it.
+ *
+ * @param {string} htmlFilename - The path of the source file below `components` or `pages`.
+ * @param {boolean} isPage
+ */
+const removeBuiltOutput = (htmlFilename, isPage) => {
+  const source = pigSourceName(htmlFilename, isPage);
+  const name =
+    isNotFoundPage(resolvePath(`@/pages/${htmlFilename}`)) && isPage
+      ? source
+      : toPascalCase(source);
+
+  fs.rmSync(resolvePath(`@/builtHTML/${name}.html`), { force: true });
+  fs.rmSync(resolvePath(`@/builtScript/${name}.mjs`), { force: true });
+
+  const pathsFile = resolvePath("@/builtLayouts/paths.json");
+  try {
+    const paths = JSON.parse(fs.readFileSync(pathsFile, "utf-8"));
+    if (name in paths) {
+      delete paths[name];
+      fs.writeFileSync(pathsFile, JSON.stringify(paths, null, 2));
+    }
+  } catch {
+    // No layouts were built, there is nothing to clean
+  }
+};
+
+/**
+ * Builds everything again and reloads the browsers, for changes that reach beyond one component:
+ * the routes of App.pig.html, and a page that was removed or renamed.
+ */
+const rebuildAll = () =>
+  processAllComponents()
+    .then((descriptions) => mergeWebTypes(descriptions))
+    .then(() => fullReload())
+    .catch((err) => console.msg("components.generatingError", err));
+
+/**
  * Watches the components directory for changes and rebuilds modified components.
  */
 const watchDirectory = () => {
@@ -153,6 +195,12 @@ const watchDirectory = () => {
 
           debounce(`components/${htmlFilename}`, () => {
             const filePath = resolvePath(`@/components/${htmlFilename}`);
+            if (!fs.existsSync(filePath)) {
+              console.msg("components.removed", htmlFilename);
+              removeBuiltOutput(htmlFilename, false);
+              reloadClients(socketData);
+              return;
+            }
             console.msg("components.changed", htmlFilename);
             buildComponent(filePath)
               .catch((err) => console.msg("components.generatingError", err))
@@ -182,6 +230,12 @@ const watchDirectory = () => {
 
           debounce(`pages/${htmlFilename}`, () => {
             const filePath = resolvePath(`@/pages/${htmlFilename}`);
+            if (!fs.existsSync(filePath)) {
+              console.msg("components.removed", htmlFilename);
+              removeBuiltOutput(htmlFilename, true);
+              rebuildAll();
+              return;
+            }
             console.msg("components.changed", htmlFilename);
             buildComponent(filePath)
               .catch((err) => console.msg("components.generatingError", err))
@@ -194,6 +248,16 @@ const watchDirectory = () => {
   console.msg("components.watchingForChanges", resolvePath("@/pages"));
 
   const filesForFullReload = [resolvePath("@/Pig.html")];
+
+  // The routes and the not found pages come from App.pig.html
+  const appFile = resolvePath("@/src/App.pig.html");
+  fs.watchFile(appFile, { interval: 500 }, (curr, prev) => {
+    if (curr.mtimeMs !== prev.mtimeMs) {
+      console.msg("components.changed", "App.pig.html");
+      rebuildAll();
+    }
+  });
+  console.msg("components.watchingForChanges", appFile);
 
   for (const file of filesForFullReload) {
     fs.watchFile(file, { interval: 500 }, (curr, prev) => {
