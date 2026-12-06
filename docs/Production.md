@@ -68,7 +68,9 @@ In production the server reads these environment variables:
 On `SIGTERM` and `SIGINT` the server stops accepting connections, lets running requests finish, and exits with code `0`. If it is still running after 10 seconds it exits with code `1`.
 On Windows a process cannot handle `SIGTERM` (the system ends it at once), only `SIGINT` (Ctrl+C) reaches the handler.
 
-Every response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin` and a `Content-Security-Policy`.
+Every response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin` and a `Content-Security-Policy`. The development server sends only `X-Content-Type-Options` and `Referrer-Policy`, so a page can still be framed and use inline scripts while you work.
+
+Pages, public files, modules and components answer only `GET` and `HEAD`, anything else gets `405` with `Allow: GET, HEAD`. Your `server.middleware` still sees such a request first, so it can answer it itself. The `/api` routes accept any method.
 
 The default policy is `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'`.
 Scripts, images, fonts, API calls and everything else must come from your own origin. Inline styles are allowed, because components bring `<style>` blocks, inline scripts and inline event handlers such as `onclick="..."` are blocked.
