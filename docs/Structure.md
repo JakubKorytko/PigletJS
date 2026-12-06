@@ -359,7 +359,7 @@ Except for the `index.mjs` file, you can create any number of files in the `serv
 `req.pigDescription` describes the request:
 
 - `type` — `"Page"`, `"Api"`, `"File"`, `"Module"`, or `"Component:HTML"` / `"Component:Script"` / `"Component:Layout"`. Internal `/Piglet` requests omit `pigDescription`.
-- `value` — for a page, the page component name (for example `"Home"`). For a component, the name with the `/component` prefix removed. For other types, the request path without the query string.
+- `value` — for a page, the page component name (for example `"Home"`). For a component, the name with the `/component` prefix removed. For `Api`, `File` and `Module` requests, the path the controller works on: without the query string, percent escapes decoded, `..` and repeated slashes resolved, no trailing slash, and for `Api` in the letter case of the controller directory. Every spelling of a route (`/api/admin/`, `/api//admin`, `/api/ADMIN`) therefore gives the same `value`.
 - `params` — query parameters. PigletJS cache-busting `noCache` is already removed.
 
 If the callback ends the response or sends headers, PigletJS skips the route handler.
