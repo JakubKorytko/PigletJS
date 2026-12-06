@@ -43,6 +43,8 @@ The build also writes minified copies of the `.mjs`, `.js` and `.css` files of `
 
 In production the server compresses text files (HTML, JavaScript, CSS, JSON, SVG) with Brotli when the browser sends `Accept-Encoding: br`, or with gzip when it sends `gzip`. An encoding the browser refuses with `q=0` is never used. Files under 1 KB are sent as they are. Each file is compressed once and kept in memory.
 
+Files that are not compressed, such as images, audio and video, are sent with `Accept-Ranges: bytes`. A request with a `Range` header gets `206` with the part it asks for, so video can be played and sought, which Safari needs. Only one range per request is supported, and development mode behaves the same.
+
 Every file also gets an `ETag` and `Cache-Control: no-cache`. The browser may keep the file, but it asks the server before using it, and the server answers `304 Not Modified` with no body when the file did not change.
 This applies to the framework files, the compiled components, `public`, `src/modules` and the HTML page. It does not apply to your API routes, those answer with whatever your controllers write.
 
