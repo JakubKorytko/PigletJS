@@ -50,3 +50,15 @@ If you pass a function, object or anything that can be referenced, it will not b
 ```
 
 Setting `avoidClone` to `false` (or not passing it at all) and passing a non-serializable value will still set the value without cloning it, but it will console log a warning in the console.
+
+## Reading state before its first assignment
+
+Reading a state property that was never assigned creates it, so the assignment after that read is a change and the script runs once more.
+To keep the first run the only one, assign the initial value first, or use `$$()`:
+
+```html
+<script>
+  $P.count = $$(0); // runs once
+  // if ($P.count === undefined) $P.count = 0; // reads first, runs twice
+</script>
+```
