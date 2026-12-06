@@ -60,6 +60,7 @@ In production the server reads these environment variables:
 | --- | --- | --- |
 | `PORT` | `2137` | the port `CONST.PORT` holds, so `server.listen(CONST.PORT, ...)` in your `server/index.mjs` uses it |
 | `HOST` | all interfaces | the address to listen on, for example `127.0.0.1` behind a reverse proxy. Ignored when you pass a host to `server.listen` yourself |
+| `ALLOWED_ORIGINS` | none | other sites that may send `POST`, `PUT`, `PATCH` and `DELETE` requests to `/api`, comma separated, for example `https://app.example.com`. See [Cross-site requests](Structure#api-cross-site) |
 | `CSP` | the default policy below | the whole `Content-Security-Policy` header value, or `off` to send none |
 
 On `SIGTERM` and `SIGINT` the server stops accepting connections, lets running requests finish, and exits with code `0`. If it is still running after 10 seconds it exits with code `1`.

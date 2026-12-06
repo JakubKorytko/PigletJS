@@ -412,6 +412,12 @@ const users = await $api("/users");
 const products = await $api("/products");
 ```
 
+#### Cross-site requests :id=api-cross-site
+
+A request that changes state (`POST`, `PUT`, `PATCH`, `DELETE`) to `/api` is refused with `403` when a browser sends it from another site, because a page on that site could otherwise act with the cookies of your visitor. PigletJS compares the `Origin` header with the `Host` header of the request, and refuses a request that has no `Origin` but a `Sec-Fetch-Site` other than `same-origin` or `none`. Requests without these headers, like `curl` or a call from another server, pass.
+
+If your API is meant to be called from another site, list its origin in the `ALLOWED_ORIGINS` environment variable, for example `ALLOWED_ORIGINS=https://app.example.com`. Behind a reverse proxy that changes the `Host` header, list your public origin in the same way.
+
 ### controller.mjs :id=controller-mjs
 
 Each API endpoint should have a `controller.mjs` file that exports a function to handle the request and response.
