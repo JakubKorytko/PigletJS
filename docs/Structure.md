@@ -231,6 +231,8 @@ PigletJS provides a `public` folder for static assets that are served directly b
 The structure of the `public` folder is flexible, and you can organize it as you see fit. However, it is recommended to follow a common structure for better organization and maintainability.
 
 To access public assets in your PigletJS application, you can use the `/public` prefix in the URL. For example, if you have an image named `logo.png` in the `public/images` directory, you can access it via the URL `/public/images/logo.png`.
+
+Hidden files and directories (names that start with a dot) are not served, except `.well-known` at the top of `public`, which is where files such as `security.txt` belong. A symbolic link or junction that leads outside of `public` is not followed, so a link to a shared folder elsewhere on disk does not work. The same rules apply to `src/modules`.
 It is supported by PigletJS's built-in methods and components.
 
 ### `{...}.pig.css`
