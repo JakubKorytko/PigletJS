@@ -445,7 +445,7 @@ window.addEventListener("message", (event) => {
   if (event.data.type === "INITIAL_REQUEST") {
     sendInitialData(root);
   }
-  if (event.data.type === "MODIFY_STATE") {
+  if (event.data.type === "MODIFY_STATE" && event.data.payload) {
     const { key, stateName, value, path } = event.data.payload;
     updateState(root, key, stateName, value, path);
   }

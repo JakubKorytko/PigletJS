@@ -16,11 +16,21 @@
   },
   "content_scripts": [
     {
-      "matches": ["*://*/*"],
+      "matches": [
+        "*://localhost/*",
+        "*://*.localhost/*",
+        "*://127.0.0.1/*",
+        "*://piglet.js/*"
+      ],
       "js": ["src/content.js"]
     },
     {
-      "matches": ["*://*/*"],
+      "matches": [
+        "*://localhost/*",
+        "*://*.localhost/*",
+        "*://127.0.0.1/*",
+        "*://piglet.js/*"
+      ],
       "js": ["src/injected.js"],
       "world": "MAIN"
     }
