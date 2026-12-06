@@ -64,6 +64,8 @@ Aside from boolean expressions, you can set to condition to one of the following
 </content>
 ```
 
+The `condition` attribute of the `<RenderIf />` itself can also be changed with [`pass()`](DOM#element-selectors), for example `$element("#box").pass({ condition: false })`.
+
 ## \<NavLink to="..." /> :id=NavLink
 
 The `<NavLink />` component is a built-in component in PigletJS that allows you to create navigation links.
@@ -79,6 +81,8 @@ The route can only navigate to one of your application's pages - it cannot navig
   <NavLink to="/contact">Contact</NavLink>
 </content>
 ```
+
+The `to` attribute can be changed from the parent script with [`pass()`](DOM#element-selectors), for example `$element("#home").pass({ to: "/about" })`. The link then goes to the new route and its `active` class follows it.
 
 ### Why use `<NavLink />` instead of `<a>`? :id=NavLink-why
 
