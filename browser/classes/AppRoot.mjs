@@ -689,7 +689,11 @@ class AppRoot extends ReactiveComponent {
 
       const statusCode = String(testConnection.status)[0];
 
-      const isNotFoundShell = routeData.isInitial && testConnection.status === 404;
+      // A 404 that carries the app shell is the not found page, like when the address is typed in
+      const isNotFoundShell =
+        testConnection.status === 404 &&
+        (routeData.isInitial ||
+          /^text\/html/i.test(testConnection.headers.get("content-type") ?? ""));
 
       if (["4", "5"].includes(statusCode) && !native && !isNotFoundShell) {
         this.dispatchEvent(
