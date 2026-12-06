@@ -21,7 +21,8 @@ const notFound = async (res, route = "/notfound") => {
     return;
   }
 
-  const html = await generateAppHtml(route);
+  // `//host/path` would make the browser fetch from another host, so the route keeps one leading slash
+  const html = await generateAppHtml(route.replace(/^[/\\]{2,}/, "/"));
 
   res.writeHead(404, { "Content-Type": "text/html" });
   res.end(html);

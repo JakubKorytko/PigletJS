@@ -311,6 +311,14 @@ server.listen(CONST.PORT, () => {
     assert.equal(paths.res.headers["cache-control"], immutable);
   });
 
+  test("the route of a not found page never starts with two slashes", async () => {
+    for (const url of ["//evil.example/x", "///evil.example/x"]) {
+      const { res, body } = await raw(url);
+      assert.equal(res.statusCode, 404, url);
+      assert.match(body, /route="\/evil\.example\/x"/, url);
+    }
+  });
+
   test("an unknown path answers 404", async () => {
     const { res } = await raw("/definitely/not/here");
     assert.equal(res.statusCode, 404);
