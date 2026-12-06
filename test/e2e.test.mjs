@@ -212,6 +212,31 @@ server.listen(CONST.PORT, () => {
     assert.equal(tooLarge.status, 413);
   });
 
+  test("a byte range of a public file is answered with 206", async () => {
+    const url = "/public/images/pig.png";
+    const whole = await raw(url);
+    assert.equal(whole.res.statusCode, 200);
+    assert.equal(whole.res.headers["accept-ranges"], "bytes");
+
+    const first = await raw(url, { Range: "bytes=0-99" });
+    assert.equal(first.res.statusCode, 206);
+    assert.equal(first.res.headers["content-length"], "100");
+    assert.match(first.res.headers["content-range"], /^bytes 0-99\/\d+$/);
+
+    const last = await raw(url, { Range: "bytes=-10" });
+    assert.equal(last.res.statusCode, 206);
+    assert.equal(last.res.headers["content-length"], "10");
+
+    const beyond = await raw(url, { Range: "bytes=999999999-" });
+    assert.equal(beyond.res.statusCode, 416);
+    assert.match(beyond.res.headers["content-range"], /^bytes \*\/\d+$/);
+
+    const text = await raw("/public/styles/globals.css", {
+      Range: "bytes=0-9",
+    });
+    assert.equal(text.res.statusCode, 200);
+  });
+
   test("responses carry the security headers", async () => {
     const { res } = await raw("/");
     assert.equal(res.headers["x-content-type-options"], "nosniff");

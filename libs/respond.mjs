@@ -68,6 +68,68 @@ const clientHasEtag = (req, etag) =>
     .includes(etag);
 
 /**
+ * Reads a `Range` header of one byte range.
+ *
+ * @param {string | undefined} header
+ * @param {number} size - The length of the body.
+ * @returns {{ start: number, end: number } | "unsatisfiable" | null} `null` when the whole body is to be sent.
+ */
+const parseRange = (header, size) => {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(String(header ?? "").trim());
+  if (!match || (match[1] === "" && match[2] === "")) return null;
+
+  if (match[1] === "") {
+    const length = Number(match[2]);
+    if (length === 0) return "unsatisfiable";
+    return { start: Math.max(size - length, 0), end: size - 1 };
+  }
+
+  const start = Number(match[1]);
+  if (start >= size) return "unsatisfiable";
+  const end = match[2] === "" ? size - 1 : Math.min(Number(match[2]), size - 1);
+  return end < start ? null : { start, end };
+};
+
+/**
+ * Sends the part of a body that a `Range` header asks for, so media can be played and sought.
+ * Text that is compressed on the way is always sent whole.
+ *
+ * @param {import("http").IncomingMessage} req
+ * @param {import("http").ServerResponse} res
+ * @param {Buffer} buffer
+ * @param {Record<string, string | number>} headers - The headers of a full response.
+ * @param {string} contentType
+ * @returns {boolean} Whether the response was sent.
+ */
+const sendRange = (req, res, buffer, headers, contentType) => {
+  if (COMPRESSIBLE.test(contentType)) return false;
+  headers["Accept-Ranges"] = "bytes";
+
+  const ifRange = req.headers["if-range"];
+  if (!req.headers.range || (ifRange && ifRange !== headers.ETag)) return false;
+
+  const range = parseRange(req.headers.range, buffer.length);
+  if (range === "unsatisfiable") {
+    res.writeHead(416, {
+      ...headers,
+      "Content-Range": `bytes */${buffer.length}`,
+    });
+    res.end();
+    return true;
+  }
+  if (!range) return false;
+
+  const part = buffer.subarray(range.start, range.end + 1);
+  res.writeHead(206, {
+    ...headers,
+    "Content-Range": `bytes ${range.start}-${range.end}/${buffer.length}`,
+    "Content-Length": part.length,
+  });
+  res.end(part);
+  return true;
+};
+
+/**
  * Sends a 200 response. In production the body is compressed when the client accepts it,
  * and it gets an ETag, so the client revalidates with a 304 instead of downloading it again.
  *
@@ -82,7 +144,9 @@ function sendBody(req, res, body, contentType, options = {}) {
   const buffer = Buffer.isBuffer(body) ? body : Buffer.from(body);
 
   if (!CONST.isProd) {
-    res.writeHead(200, { "Content-Type": contentType });
+    const devHeaders = { "Content-Type": contentType };
+    if (sendRange(req, res, buffer, devHeaders, contentType)) return;
+    res.writeHead(200, devHeaders);
     res.end(buffer);
     return;
   }
@@ -108,6 +172,8 @@ function sendBody(req, res, body, contentType, options = {}) {
     res.end();
     return;
   }
+
+  if (sendRange(req, res, buffer, headers, contentType)) return;
 
   const payload = encoding ? compress(encoding, hash, buffer) : buffer;
   if (encoding) headers["Content-Encoding"] = encoding;
