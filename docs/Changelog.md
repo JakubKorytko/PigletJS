@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The dev server follows changes of `App.pig.html` and removes the output of deleted components and pages
 - The first page load adds no extra history entry
 - The not found route cannot start with two slashes
+- The example app reserves the height of its navbar, so the page no longer shifts down when the navbar loads (CLS 0.107 to 0)
 - The example hash api reads the request body as bytes
 - The dev launcher works from any directory
 - Templates use `lang="en"`, pig images keep their size in Safari, the key generation card fits narrow phones, buttons and links do not zoom on double tap, and text is left aligned on narrow screens
