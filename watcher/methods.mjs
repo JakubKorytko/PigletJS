@@ -36,24 +36,27 @@ const createSubprocess = (args = []) => {
       [`--rootDir=${getRootDirFromArgv(process.argv)}`, ...args],
       {},
     );
-    child.on("message", (/** @type {any} */ msg) => {
-      if (!msg || msg.type !== "serverInfoReady") return;
-      if (subprocessRef.instance !== child) return;
-      if (!msg.enabled) {
-        setServerInfoForward(null);
-        return;
-      }
-      setServerInfoForward((payload) => {
-        const current = subprocessRef.instance;
-        if (!current || !current.connected) {
-          throw new Error("detached");
+    child.on(
+      "message",
+      (/** @type {{ type?: string, enabled?: boolean }} */ msg) => {
+        if (!msg || msg.type !== "serverInfoReady") return;
+        if (subprocessRef.instance !== child) return;
+        if (!msg.enabled) {
+          setServerInfoForward(null);
+          return;
         }
-        current.send(payload, () => {});
-      });
-      for (const fullPath of missingWatchDirs) {
-        console.msg("components.directoryDoNotExist", fullPath);
-      }
-    });
+        setServerInfoForward((payload) => {
+          const current = subprocessRef.instance;
+          if (!current || !current.connected) {
+            throw new Error("detached");
+          }
+          current.send(payload, () => {});
+        });
+        for (const fullPath of missingWatchDirs) {
+          console.msg("components.directoryDoNotExist", fullPath);
+        }
+      },
+    );
     return child;
   } catch (error) {
     console.msg("watcher.errorInCreateSubprocess", error);

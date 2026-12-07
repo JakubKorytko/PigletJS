@@ -336,6 +336,13 @@ function runAddHostAndStartApp(dirname) {
  */
 async function start(dirname, fromSource, preset = null) {
   if (!fromSource) {
+    const setup = await runSetup(preset);
+
+    if (setup.aborted === true) {
+      console.log("Setup cancelled.");
+      process.exit(130);
+    }
+
     const {
       host,
       extension,
@@ -344,13 +351,7 @@ async function start(dirname, fromSource, preset = null) {
       ignoreFramework,
       preLog,
       template,
-      aborted,
-    } = await runSetup(preset);
-
-    if (aborted) {
-      console.log("Setup cancelled.");
-      process.exit(130);
-    }
+    } = setup;
 
     const logger = createStackedLogger({ preLog });
 

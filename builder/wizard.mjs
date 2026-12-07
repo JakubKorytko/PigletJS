@@ -23,23 +23,23 @@ const previousRenders = [];
 
 /**
  * @typedef {{
- *     wizardResult?: string;
- *     answers?: Answers;
- *     aborted: boolean;
- * }} WizardResult
+ *     aborted: false;
+ *     wizardResult: string;
+ *     answers: Answers;
+ * } | { aborted: true }} WizardResult
  */
 
 /**
  * @typedef {{
- *     host?: boolean;
- *     template?: "exampleApp" | "structureOnly" | "none";
- *     extension?: boolean;
- *     files?: string[];
- *     scripts?: boolean;
- *     ignoreFramework?: boolean;
- *     preLog?: string;
- *     aborted?: boolean;
- * }} SetupResult
+ *     aborted?: false;
+ *     host: boolean;
+ *     template: "exampleApp" | "structureOnly" | "none";
+ *     extension: boolean;
+ *     files: string[];
+ *     scripts: boolean;
+ *     ignoreFramework: boolean;
+ *     preLog: string;
+ * } | { aborted: true }} SetupResult
  */
 
 /**
@@ -321,9 +321,11 @@ async function runSetup(preset = null) {
     };
   }
 
-  const { answers, wizardResult, aborted } = await runWizard(wizardSteps);
+  const result = await runWizard(wizardSteps);
 
-  if (aborted) return { aborted: true };
+  if (result.aborted === true) return { aborted: true };
+
+  const { answers, wizardResult } = result;
 
   /** @type {"exampleApp" | "structureOnly" | "none"} */
   let template = "none";
