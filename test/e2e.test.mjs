@@ -160,12 +160,14 @@ server.listen(CONST.PORT, () => {
       "/api/x/../crypto",
       "/api/%2e%2e/api/crypto",
       "/api/%63rypto",
-      "/api/CRYPTO",
     ];
     for (const spelling of spellings) {
       const { res } = await raw(spelling, { "x-block": "1" });
       assert.equal(res.statusCode, 401, spelling);
     }
+    // Whether another letter case names the same handler depends on the file system
+    const upper = await raw("/api/CRYPTO", { "x-block": "1" });
+    assert.ok([401, 404].includes(upper.res.statusCode), "/api/CRYPTO");
     const open = await raw("/api/crypto/");
     assert.equal(open.res.statusCode, 200);
   });
