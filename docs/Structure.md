@@ -364,9 +364,9 @@ Except for the `index.mjs` file, you can create any number of files in the `serv
 `server.middleware` registers one callback that runs before the matched route handler.
 `req.pigDescription` describes the request:
 
-- `type` — `"Page"`, `"Api"`, `"File"`, `"Module"`, or `"Component:HTML"` / `"Component:Script"` / `"Component:Layout"`. Internal `/Piglet` requests omit `pigDescription`.
-- `value` — for a page, the page component name (for example `"Home"`). For a component, the name with the `/component` prefix removed. For `Api`, `File` and `Module` requests, the path the controller works on: without the query string, percent escapes decoded, `..` and repeated slashes resolved, no trailing slash, and for `Api` in the letter case of the controller directory. Every spelling of a route (`/api/admin/`, `/api//admin`, `/api/ADMIN`) therefore gives the same `value`.
-- `params` — query parameters. PigletJS cache-busting `noCache` is already removed.
+- `type` - `"Page"`, `"Api"`, `"File"`, `"Module"`, or `"Component:HTML"` / `"Component:Script"` / `"Component:Layout"`. Internal `/Piglet` requests omit `pigDescription`.
+- `value` - for a page, the page component name (for example `"Home"`). For a component, the name with the `/component` prefix removed. For `Api`, `File` and `Module` requests, the path the controller works on: without the query string, percent escapes decoded, `..` and repeated slashes resolved, no trailing slash, and for `Api` in the letter case of the controller directory. Every spelling of a route (`/api/admin/`, `/api//admin`, `/api/ADMIN`) therefore gives the same `value`.
+- `params` - query parameters. PigletJS cache-busting `noCache` is already removed.
 
 If the callback ends the response or sends headers, PigletJS skips the route handler.
 A `4xx` or `5xx` status cancels `$navigate` and fires `piglet:canceledByMiddleware`. The exception is a `404` that carries the app shell, which is what an unknown path gets: it renders the NotFound page, like a typed address. A middleware that answers `404` with plain text still cancels. History stays on the current path. A redirect is followed, and the client navigates to the final path. Browser back and forward still render the history path, because the URL has already changed.

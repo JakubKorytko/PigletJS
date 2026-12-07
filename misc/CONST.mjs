@@ -233,12 +233,12 @@ export default {
     builder: {
       noPigletFolder: "❌ PigletJS folder not found.",
       skippingExistingFile: (file) =>
-        `⚠️ File ${file} already exists — skipping.`,
+        `⚠️ File ${file} already exists - skipping.`,
       copiedFile: (file) => `✅ Copied ${file}`,
       promptExtras:
         "Do you want to copy additional files? (README, jsconfig, IDE config, .gitignore) (y/n): ",
       copiedProfile: (file) => `✅ Copied ${file}`,
-      profileExists: (file) => `⚠️ File ${file} already exists — skipping.`,
+      profileExists: (file) => `⚠️ File ${file} already exists - skipping.`,
       start: "🔧 Running build script...\n",
       errorParsingDescription: (err) => ["❌ Error parsing description:", err],
       errorReadingFile: (err) => ["❌ Error reading file:", err],

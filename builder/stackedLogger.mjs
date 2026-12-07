@@ -55,7 +55,7 @@ function formatLine({ label, entries, total, colorCode }) {
   if (output.endsWith(", ")) output = output.slice(0, -2);
 
   const hidden = total - shown;
-  const more = hidden > 0 ? ` \x1b[90m…and ${hidden} more\x1b[0m` : "";
+  const more = hidden > 0 ? ` \x1b[90m...and ${hidden} more\x1b[0m` : "";
   return head + (output ?? "none") + more;
 }
 

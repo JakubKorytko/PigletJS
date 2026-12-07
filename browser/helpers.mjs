@@ -277,7 +277,7 @@ const fetchWithCache = async (url, root) => {
   }
 
   if (!root.__fetchQueue) {
-    root.__fetchQueue = new Map(); // URL → Promise
+    root.__fetchQueue = new Map(); // URL -> Promise
   }
 
   if (url && root.__fetchCache.has(url)) {

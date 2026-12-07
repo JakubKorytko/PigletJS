@@ -1,4 +1,4 @@
-/* PigletJS docs — warm ember theme on top of docsify-themeable */
+/* PigletJS docs - warm ember theme on top of docsify-themeable */
 
 :root,
 html[data-theme="dark"] {
@@ -833,7 +833,7 @@ html[data-theme="light"] .theme-toggle svg:last-of-type {
 }
 
 .markdown-section details[open] summary::after {
-  content: "–";
+  content: "-";
 }
 
 .markdown-section details > :not(summary) {
