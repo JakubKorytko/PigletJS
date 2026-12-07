@@ -62,6 +62,17 @@ process.stdin.resume();
  */
 subprocessRef.instance = createSubprocess();
 
+/** Stops the server subprocess and ends the watcher. */
+const shutdown = () => {
+  setServerInfoForward(null);
+  console.msg("server.shuttingDown");
+  if (subprocessRef.instance) {
+    subprocessRef.instance.kill("SIGINT");
+    subprocessRef.instance = null;
+  }
+  process.exit();
+};
+
 /**
  * Handles stdin input events for specific key presses:
  * - "r" triggers component regeneration.
@@ -87,13 +98,9 @@ process.stdin.on("data", async (key) => {
     resetServerOnButtonClick();
   }
 
-  if (typeof key === "string" && key === "\u0003") {
-    setServerInfoForward(null);
-    console.msg("server.shuttingDown");
-    if (subprocessRef.instance) {
-      subprocessRef.instance.kill("SIGINT");
-      subprocessRef.instance = null;
-    }
-    process.exit();
-  }
+  if (typeof key === "string" && key === "\u0003") shutdown();
 });
+
+// The server is a child process, which would outlive this one and keep the port
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);

@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Stopping the dev server with `SIGINT` or `SIGTERM` also stops its server process, which kept the port
 - The `jsconfig.json` that the setup writes with `--source` points `@Piglet/` at `PigletJS/`
 - `pass()` updates `NavLink` and `RenderIf` (`to` and `condition`)
 - The dev server follows changes of `App.pig.html` and removes the output of deleted components and pages
