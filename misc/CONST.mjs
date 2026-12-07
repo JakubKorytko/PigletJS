@@ -43,6 +43,8 @@ const contentSecurityPolicy =
 // noinspection HttpUrlsUsage
 export default {
   PORT,
+  // Address of the dev server when `HOST` is not set
+  devHost: "127.0.0.1",
   isProd,
   contentSecurityPolicy,
   frameworkDir,

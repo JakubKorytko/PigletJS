@@ -1,6 +1,5 @@
 import net from "net";
-
-const LOOPBACK = "127.0.0.1";
+import CONST from "../misc/CONST.mjs";
 
 /**
  * Returns the host name of a `Host` header value, without the port and the brackets of an IPv6 address.
@@ -45,6 +44,6 @@ const isAllowedHost = (hostHeader) => {
  *
  * @returns {string}
  */
-const devListenHost = () => process.env.HOST || LOOPBACK;
+const devListenHost = () => process.env.HOST || CONST.devHost;
 
 export { isAllowedHost, devListenHost };
