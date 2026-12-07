@@ -42,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The example hash api reads the request body as bytes
 - The dev launcher works from any directory
 - Templates use `lang="en"`, pig images keep their size in Safari, the key generation card fits narrow phones, buttons and links do not zoom on double tap, and text is left aligned on narrow screens
+- The example pigs page has space between its titles and file paths
 - Type errors reported by `tsc` in the framework sources and the `@jsdocs` typings
 
 ## 0.1.1 (2026-12-05)

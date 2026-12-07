@@ -7,6 +7,14 @@
   display: block;
   container: root / size;
 
+  /* The file path sits on its own line, apart from the title */
+  h2 code,
+  h3 code {
+    display: block;
+    width: fit-content;
+    margin: 0.6rem auto 0;
+  }
+
   main {
     display: flex;
     width: 100%;
