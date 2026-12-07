@@ -3,33 +3,76 @@
 /** @type {import("./chrome.d.js").Chrome} */
 const chromeExtension = globalThis.chrome;
 
-const wasStateClearedRef = {
-  value: null,
+/** Identifies a node among its siblings across two renders. */
+const keyOf = (node) => {
+  if (node.nodeType !== Node.ELEMENT_NODE) return "#text";
+  const { k, label, path } = node.dataset;
+  const id = k ?? label ?? path ?? node.firstElementChild?.dataset.k ?? "";
+  return `${node.tagName}.${node.classList[0] ?? ""}#${id}`;
 };
 
-/**
- * Attaches a `MutationObserver` to a DOM node to monitor for changes in its child elements.
- * Specifically, it observes for the removal of `<ul>` elements and updates a reference
- * (`wasStateClearedRef.value`) to the currently focused element when such a removal occurs.
- *
- * @param {Node} node - The DOM node to observe for mutations.
- */
-function attachMutationObserver(node) {
-  const observer = new MutationObserver((mutationsList) => {
-    for (const mutation of mutationsList) {
-      for (const removedNode of mutation.removedNodes) {
-        if (removedNode.tagName === "UL") {
-          wasStateClearedRef.value = document.activeElement;
-        }
-      }
-    }
-  });
+const syncElement = (current, next) => {
+  for (const { name } of [...current.attributes]) {
+    if (!next.hasAttribute(name)) current.removeAttribute(name);
+  }
 
-  observer.observe(node, {
-    childList: true,
-    subtree: true,
-  });
+  // A highlight that is still on has to be taken off to play again
+  if (next.classList.contains("flash")) {
+    current.classList.remove("flash");
+    void current.offsetWidth;
+  }
+
+  for (const { name, value } of [...next.attributes]) {
+    if (current.getAttribute(name) !== value) current.setAttribute(name, value);
+  }
+
+  if (current instanceof HTMLInputElement) {
+    const isEdited =
+      current === document.activeElement &&
+      current.value !== current.initialValue;
+    if (!isEdited) current.value = current.initialValue = next.value;
+    return;
+  }
+
+  morphChildren(current, next);
+};
+
+/** Makes the children of `current` look like those of `next`, keeping the nodes that stay. */
+function morphChildren(current, next) {
+  const pool = new Map();
+  for (const child of current.childNodes) {
+    const key = keyOf(child);
+    if (!pool.has(key)) pool.set(key, []);
+    pool.get(key).push(child);
+  }
+
+  const pairs = [...next.childNodes].map((wanted) => [
+    pool.get(keyOf(wanted))?.shift(),
+    wanted,
+  ]);
+
+  // Leftovers go first, so the nodes that stay are not moved and keep the focus
+  for (const leftover of [...pool.values()].flat()) leftover.remove();
+
+  let position = current.firstChild;
+  for (const [kept, wanted] of pairs) {
+    if (kept?.nodeType === Node.ELEMENT_NODE) {
+      syncElement(kept, wanted);
+    } else if (kept && kept.nodeValue !== wanted.nodeValue) {
+      kept.nodeValue = wanted.nodeValue;
+    }
+
+    const node = kept ?? wanted;
+    if (node === position) position = position.nextSibling;
+    else current.insertBefore(node, position);
+  }
 }
+
+const patch = (container, content) => {
+  const holder = document.createElement("div");
+  holder.append(content);
+  morphChildren(container, holder);
+};
 
 const openState = new Map();
 
@@ -169,16 +212,28 @@ const setStateProperty = (input) => {
   };
 };
 
+const boundInputs = new WeakSet();
+
 const addStateListeners = (port) => {
   document.querySelectorAll(".state-input").forEach(
     (
       /** @type {HTMLInputElement} */
       input,
     ) => {
+      if (boundInputs.has(input)) return;
+      boundInputs.add(input);
       input.initialValue ??= input.value;
 
       input.addEventListener("blur", () => {
-        if (wasStateClearedRef.value === input) return;
+        // A field that the app removed also loses the focus
+        if (!input.isConnected) return;
+
+        // The switch follows a typed value at once, like the text does
+        if (input.value === "true" || input.value === "false") {
+          input.parentElement
+            .querySelector(":scope > .switch")
+            ?.setAttribute("aria-checked", input.value);
+        }
         if (input.value === input.initialValue) return;
 
         const data = setStateProperty(input);
@@ -194,7 +249,6 @@ const addStateListeners = (port) => {
       });
 
       input.addEventListener("focus", () => {
-        if (wasStateClearedRef.value === input) return;
         input.initialValue = input.value;
       });
 
@@ -244,24 +298,18 @@ const trackValue = (el, inputPath, value) => {
   }
 };
 
-const switchFor = (input, value) => {
+const switchFor = (value) => {
   const toggle = document.createElement("button");
   toggle.className = "switch";
   toggle.type = "button";
   toggle.setAttribute("role", "switch");
   toggle.setAttribute("aria-checked", String(value));
   toggle.addEventListener("click", () => {
+    // Looked up on click: the field next to a kept or a new switch may come from another render
+    const input = toggle.parentElement.querySelector(":scope > .state-input");
     input.focus();
     input.value = String(input.value !== "true");
-    toggle.setAttribute("aria-checked", input.value);
     input.blur();
-  });
-
-  // The switch follows a typed value at once, like the text does
-  input.addEventListener("blur", () => {
-    if (input.value === "true" || input.value === "false") {
-      toggle.setAttribute("aria-checked", input.value);
-    }
   });
   return toggle;
 };
@@ -356,7 +404,7 @@ function renderStateTree(
       input.value = String(value);
       input.spellcheck = false;
       trackValue(input, inputPath, value);
-      if (typeof value === "boolean") li.appendChild(switchFor(input, value));
+      if (typeof value === "boolean") li.appendChild(switchFor(value));
       li.appendChild(input);
     }
 
@@ -477,53 +525,6 @@ function emptyState(container) {
   container.appendChild(empty);
 }
 
-function updateTreePreservingUI(container, newTreeData) {
-  container.replaceChildren(renderTree(newTreeData));
-}
-
-function updateStateTreePreservingUI(container, newState, accessors = null) {
-  const active = document.activeElement;
-  let focusKey = null;
-  let focusInitialValue = null;
-  let focusValue = null;
-  let selectionStart = null;
-
-  if (
-    active?.classList.contains("state-input") &&
-    active instanceof HTMLInputElement
-  ) {
-    focusKey = active.dataset.path;
-    focusInitialValue = active.initialValue;
-    focusValue = active.value;
-    selectionStart = active.selectionStart;
-  }
-
-  nextValues = new Map();
-  const newTree = renderStateTree(newState, null, null, accessors);
-  lastValues = nextValues;
-
-  container.innerHTML = "";
-  container.appendChild(newTree);
-  if (!Object.keys(newState ?? {}).length) emptyState(container);
-
-  if (focusKey !== null) {
-    const newInput = [...container.querySelectorAll(".state-input")].find(
-      (input) => input.dataset.path === focusKey,
-    );
-    if (newInput instanceof HTMLInputElement) {
-      if (focusInitialValue !== focusValue) {
-        newInput.value = focusValue;
-        newInput.initialValue = focusInitialValue;
-        newInput.classList.remove("flash");
-      }
-      newInput.focus();
-      if (selectionStart !== null) {
-        newInput.setSelectionRange(selectionStart, selectionStart);
-      }
-    }
-  }
-}
-
 function renderDOM(id, payload, accessors = null) {
   const container = document.getElementById(id);
   let html;
@@ -535,8 +536,7 @@ function renderDOM(id, payload, accessors = null) {
     html = renderTree(payload);
   }
   document.getElementById("warning").style.display = "none";
-  container.innerHTML = "";
-  container.appendChild(html);
+  patch(container, html);
   if (id === "state" && !Object.keys(payload ?? {}).length) {
     emptyState(container);
   }
@@ -551,21 +551,14 @@ function updateDOM(type, payload, port) {
   } else if (type === "STATE_UPDATE") {
     const state = payload && "state" in payload ? payload.state : payload;
     const accessors = accessorSet(payload?.accessors);
-    updateStateTreePreservingUI(
-      document.getElementById("state"),
-      state,
-      accessors,
-    );
+    renderDOM("state", state, accessors);
   } else if (type === "TREE_UPDATE") {
-    updateTreePreservingUI(document.getElementById("tree"), payload);
+    renderDOM("tree", payload);
   }
   addStateListeners(port);
-  if (type === "STATE_UPDATE" || type === "INITIAL_DATA") {
-    wasStateClearedRef.value = null;
-  }
   refreshCounts();
   applyFilter();
   pulseLive();
 }
 
-export { updateDOM, attachMutationObserver, setupToolbar, setLive };
+export { updateDOM, setupToolbar, setLive };

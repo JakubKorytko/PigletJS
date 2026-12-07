@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The first page load adds no extra history entry
 - The browser extension panel shows the new value after you edit state in it, so a boolean switch can be flipped back
 - The switch in the extension panel moves at once, and the panel tab has one icon
+- The extension panel updates only what changed, so it no longer blinks and keeps the focus and typed text
 - The not found route cannot start with two slashes
 - The example app reserves the height of its navbar, so the page no longer shifts down when the navbar loads (CLS 0.107 to 0)
 - The example hash api reads the request body as bytes

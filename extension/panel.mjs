@@ -1,11 +1,6 @@
 // noinspection JSUnresolvedReference
 
-import {
-  updateDOM,
-  attachMutationObserver,
-  setupToolbar,
-  setLive,
-} from "./src/helpers.mjs";
+import { updateDOM, setupToolbar, setLive } from "./src/helpers.mjs";
 
 /** @type {import("./src/chrome.d.js").Chrome} */
 const chromeExtension = globalThis.chrome;
@@ -19,7 +14,6 @@ document.addEventListener("DOMContentLoaded", () => {
     port = chromeExtension.runtime.connect({ name: String(tabId) });
   }
 
-  attachMutationObserver(document.getElementById("state"));
   setupToolbar();
 
   document.querySelectorAll(".tab").forEach((tab) =>
