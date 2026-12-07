@@ -11,6 +11,13 @@ if (major < 20 || (major === 20 && minor < 11)) {
   process.exit(1);
 }
 
+const { bunVersionProblem } = await import("../libs/runtime.mjs");
+const oldBun = bunVersionProblem();
+if (oldBun) {
+  console.error(oldBun);
+  process.exit(1);
+}
+
 const packageRoot = fileURLToPath(new URL("..", import.meta.url));
 const { runCli } = await import("../builder/cli.mjs");
 

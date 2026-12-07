@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { packageRunner, startCommand } from "./runtime.mjs";
 
 export const markerName = ".install.json";
 export const ignoreName = ".install-ignore";
@@ -194,7 +195,7 @@ export const checkInstall = (dir, log = console.log) => {
     .then((latest) => {
       if (latest && isNewer(latest, marker.version)) {
         log(
-          `${prefix} pigletjs ${latest} is available, installed is ${marker.version}. Update: node pig.mjs --reinstall=latest`,
+          `${prefix} pigletjs ${latest} is available, installed is ${marker.version}. Update: ${startCommand(false)} --reinstall=latest`,
         );
       }
     })
@@ -214,18 +215,25 @@ export const reinstall = (dir, rootDir, target) => {
   const version = target || marker?.version;
   if (!version || !(version === "latest" || /^\d+\.\d+\.\d+$/.test(version))) {
     console.error(
-      `${prefix} no installed version is recorded in piglet/${markerName}, run: npx pigletjs@latest --template=none --files=none`,
+      `${prefix} no installed version is recorded in piglet/${markerName}, run: ${packageRunner()} pigletjs@latest --template=none --files=none`,
     );
     return 1;
   }
 
+  const bun = Boolean(process.versions.bun);
   const result = spawnSync(
-    "npx",
-    ["--yes", `pigletjs@${version}`, "--template=none", "--files=none"],
+    bun ? process.execPath : "npx",
+    [
+      ...(bun ? ["x", "--bun"] : ["--yes"]),
+      `pigletjs@${version}`,
+      "--template=none",
+      "--files=none",
+    ],
     {
       cwd: rootDir,
       stdio: "inherit",
-      shell: process.platform === "win32",
+      // npx is a .cmd file on Windows, which needs a shell
+      shell: !bun && process.platform === "win32",
     },
   );
   return result.status ?? 1;

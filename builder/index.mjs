@@ -10,6 +10,11 @@ import { minifyJS } from "../utils/minify.mjs";
 import runSetup from "./wizard.mjs";
 import { createStackedLogger } from "./stackedLogger.mjs";
 import { withIgnoreRule, withMissingScripts } from "./projectFiles.mjs";
+import {
+  packageRunner,
+  scriptsForRuntime,
+  startCommand,
+} from "../libs/runtime.mjs";
 import { writeMarker } from "../libs/installCheck.mjs";
 
 const CURRENT_DIR = process.cwd();
@@ -158,6 +163,7 @@ async function copyFileSafe(src, dest, logger, edit) {
  */
 async function setupPackageJson(src, dest, withScripts, logger) {
   const template = JSON.parse(await fsp.readFile(src, "utf8"));
+  template.scripts = scriptsForRuntime(template.scripts ?? {});
 
   if (!(await fileExists(dest))) {
     if (!withScripts) delete template.scripts;
@@ -397,10 +403,9 @@ async function start(dirname, fromSource, preset = null) {
 
     logger.stop();
 
-    const startCommand = scripts ? "npm run dev" : "node pig.mjs";
     console.log(
       CONST.consoleCodes.colors.orange +
-        `\nRun '${startCommand}' to start the app!\n` +
+        `\nRun '${startCommand(scripts)}' to start the app!\n` +
         CONST.consoleCodes.colorReset,
     );
 
@@ -409,7 +414,7 @@ async function start(dirname, fromSource, preset = null) {
         fs.readFileSync(path.join(dirname, "package.json"), "utf8"),
       );
       console.log(
-        `piglet/ is in .gitignore. After a clone, or on deploy, install it with: npx pigletjs@${version} --template=none --files=none\n`,
+        `piglet/ is in .gitignore. After a clone, or on deploy, install it with: ${packageRunner()} pigletjs@${version} --template=none --files=none\n`,
       );
     }
 

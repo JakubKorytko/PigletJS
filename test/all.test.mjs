@@ -2,6 +2,7 @@
 import "./minify.test.mjs";
 import "./minify.behavior.test.mjs";
 import "./cli.test.mjs";
+import "./runtime.test.mjs";
 import "./projectFiles.test.mjs";
 import "./installCheck.test.mjs";
 import "./pack.test.mjs";

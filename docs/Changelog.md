@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Support for Bun 1.4 or newer: `bunx --bun pigletjs` writes `bun` scripts, `--reinstall` uses `bunx`, and a project where Bun cannot resolve `@Piglet/` says how to fix it
 - Warnings in development mode for components with a one word name, for two files that build the same component name, and for pages that no route points to
 - A warning in the browser console for a used component that has no HTML, for example after a typo in a tag
 - `npm run typecheck` runs `tsc` over the framework sources, and the tests run it too

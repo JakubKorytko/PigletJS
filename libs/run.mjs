@@ -1,5 +1,6 @@
 import path from "node:path";
 import { checkInstall, reinstall } from "./installCheck.mjs";
+import { bunAliasProblem, bunVersionProblem } from "./runtime.mjs";
 
 /**
  * Starts the app in development mode (watcher, hot reload, dev tools)
@@ -12,11 +13,23 @@ const run = async (rootDir) => {
   const args = process.argv.slice(2);
   const frameworkDir = path.resolve(import.meta.dirname, "..");
 
+  const oldBun = bunVersionProblem();
+  if (oldBun) {
+    console.error(oldBun);
+    process.exit(1);
+  }
+
   const reinstallArg = args.find(
     (arg) => arg === "--reinstall" || arg.startsWith("--reinstall="),
   );
   if (reinstallArg) {
     process.exit(reinstall(frameworkDir, rootDir, reinstallArg.split("=")[1]));
+  }
+
+  const aliasProblem = bunAliasProblem(frameworkDir);
+  if (aliasProblem) {
+    console.error(aliasProblem);
+    process.exit(1);
   }
 
   const production =

@@ -29,7 +29,7 @@
 
 ## Quick start
 
-You need Node.js 20.11 or newer. In an empty project directory:
+You need Node.js 20.11 or newer, or [Bun 1.4 or newer](https://jakubkorytko.github.io/PigletJS/#/Getting_started?id=bun). In an empty project directory:
 
 ```bash
 npx pigletjs

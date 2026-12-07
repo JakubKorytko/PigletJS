@@ -10,6 +10,7 @@
   },
   "web-types": "./web-types.json",
   "engines": {
-    "node": ">=20.11"
+    "node": ">=20.11",
+    "bun": ">=1.4.0"
   }
 }

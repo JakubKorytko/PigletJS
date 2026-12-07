@@ -65,6 +65,7 @@ describe("the setup in a project", () => {
     );
     assert.equal(result.status, 0, result.stderr);
   };
+  const runtime = process.versions.bun ? "bun" : "node";
   const project = () => fs.mkdtempSync(path.join(os.tmpdir(), "piglet-setup-"));
   const read = (dir, file) => fs.readFileSync(path.join(dir, file), "utf8");
 
@@ -93,8 +94,8 @@ describe("the setup in a project", () => {
     assert.equal(pkg.name, "mine");
     assert.deepEqual(pkg.scripts, {
       build: "tsc",
-      dev: "node pig.mjs",
-      start: "node pig.mjs --prod",
+      dev: `${runtime} pig.mjs`,
+      start: `${runtime} pig.mjs --prod`,
     });
   });
 

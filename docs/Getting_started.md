@@ -67,7 +67,7 @@ The tutorial below assumes that you have selected `No template at all`, so you w
 
 ## Installation :id=installation
 
-PigletJS has no dependencies to install, so you only need Node.js 20.11 or newer (npm is optional), and then you can simply:
+PigletJS has no dependencies to install, so you only need Node.js 20.11 or newer (npm is optional) or [Bun](#bun), and then you can simply:
 
 1. Clone the repository into your project directory:
 
@@ -96,6 +96,31 @@ npx pigletjs
 ```
 
 Add `--source` (`npx pigletjs --source`) to keep the framework source: it is copied into a `PigletJS` directory of your project and is not minified. By default the project gets a minified copy in `piglet/`. Both layouts start with `node pig.mjs`.
+
+### Bun :id=bun
+
+PigletJS also runs on Bun 1.4 or newer:
+
+```bash
+bunx --bun pigletjs
+bun run dev
+```
+
+Without `--bun`, `bunx` runs the setup with Node.js and the scripts it writes use `node`.
+
+Bun resolves `@Piglet/` only through the project config, so keep the `jsconfig.json` that the setup creates. When the project has a `tsconfig.json`, Bun reads that file instead, so add the path there:
+
+```json
+{
+  "compilerOptions": {
+    "paths": {
+      "@Piglet/*": ["./piglet/*"]
+    }
+  }
+}
+```
+
+Server code that imports through `@/` needs `"@/*": ["./*"]` in the same place.
 
 ### Setup options :id=setup-options
 
