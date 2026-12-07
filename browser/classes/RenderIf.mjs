@@ -67,9 +67,7 @@ class RenderIf extends ReactiveDummyComponent {
     const condition = this.attrs.condition;
     if (typeof condition !== "string") {
       if (condition instanceof State) {
-        this._state = condition;
-        super.observeState(/** @type {any} */ (condition));
-        this._updateCondition(this._state);
+        this._observeInstance(condition);
         return;
       }
 
@@ -160,6 +158,31 @@ class RenderIf extends ReactiveDummyComponent {
       }
       this._updateCondition(this._state);
     }
+  }
+
+  /**
+   * Follows a `State` given as the condition itself, which has no name to look up.
+   *
+   * @param {State} state
+   */
+  _observeInstance(state) {
+    const observer = {
+      stateChange: (value, prevValue) =>
+        this.stateChange(value, CONST.conditionAttribute, prevValue),
+      refChange: (value, prevValue) =>
+        this.refChange(value, CONST.conditionAttribute, prevValue),
+    };
+
+    this.__observers.get(CONST.conditionAttribute)?.(this);
+    state.addObserver(observer);
+    this.__observers.set(CONST.conditionAttribute, () =>
+      state.removeObserver(observer),
+    );
+
+    this._negated = false;
+    this._parts = [];
+    this._state = state.state;
+    this._updateCondition(this._state);
   }
 
   /**
