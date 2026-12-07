@@ -77,6 +77,19 @@ describe("the setup in a project", () => {
     assert.ok(!read(dir, ".gitignore").includes("piglet/"));
   });
 
+  test("the built copy leaves out the tooling of the repository", () => {
+    const dir = project();
+    setup(dir, "--yes");
+    const built = fs.readdirSync(path.join(dir, "piglet"));
+    assert.deepEqual(
+      built.filter((name) => name.startsWith(".")),
+      [".install.json"],
+    );
+    for (const name of ["scripts", "SECURITY.md", "eslint.config.mjs"]) {
+      assert.ok(!built.includes(name), name);
+    }
+  });
+
   test("--no-scripts creates a package.json without scripts", () => {
     const dir = project();
     setup(dir, "--no-scripts");

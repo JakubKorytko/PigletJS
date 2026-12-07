@@ -77,6 +77,8 @@ async function copyRecursive(srcDir, destDir, excludedPaths = [], logger) {
     const destPath = path.join(destDir, entry.name);
 
     if (
+      // Dot entries are tooling of a framework checkout
+      entry.name.startsWith(".") ||
       excludedPaths.some((excluded) => srcPath.includes(excluded)) ||
       CONST.productionExclude.dirs.has(entry.name) ||
       CONST.productionExclude.files.has(entry.name)

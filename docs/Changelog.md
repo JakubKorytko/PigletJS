@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Stopping the dev server with `SIGINT` or `SIGTERM` also stops its server process, which kept the port
 - Hot reload renders a component whose tag was just added to an open page, without a page refresh
+- The setup run from a clone of the repository no longer copies its tooling files into `piglet/`
 - The `jsconfig.json` that the setup writes with `--source` points `@Piglet/` at `PigletJS/`
 - `<RenderIf>` follows a `State` object given as its condition, it used to stay visible whatever the value was
 - `pass()` updates `NavLink` and `RenderIf` (`to` and `condition`)

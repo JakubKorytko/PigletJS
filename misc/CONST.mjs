@@ -4,6 +4,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import BROWSER_CONST from "../browser/CONST.mjs";
 import { componentSourceName } from "../browser/sharedHelpers.mjs";
+import { packageRunner } from "../libs/runtime.mjs";
 
 const rootDirArg = process.argv.find((value) => value.startsWith("--rootDir="));
 
@@ -268,21 +269,25 @@ export default {
   browser: BROWSER_CONST,
   productionExclude: {
     dirs: new Set([
-      ".git",
-      ".idea",
       "@types",
       "bin",
       "docs",
       "extension",
       "ide",
+      "node_modules",
+      "scripts",
       "templates",
       "test",
     ]),
     files: new Set([
-      ".gitignore",
+      "CODE_OF_CONDUCT.md",
+      "CONTRIBUTING.md",
+      "SECURITY.md",
+      "eslint.config.mjs",
       "jsconfig.json",
       "LICENSE",
       "package.json",
+      "package-lock.json",
       "README.md",
       "tsconfig.json",
       "typedoc.config.js",
@@ -359,13 +364,13 @@ export default {
         {
           label: "Add dev, start and build scripts to package.json",
           description:
-            "The dev, start and build scripts. Scripts you already have are kept",
+            "Scripts you already have are kept",
           checked: true,
         },
         {
           label: "Add piglet/ to .gitignore",
           description:
-            "Pick it if you do not commit the framework copy and install it on deploy with pigletjs --template=none --files=none",
+            `Pick it if you do not commit the framework copy and install it on deploy with ${packageRunner()} pigletjs --template=none --files=none`,
         },
         {
           label: "Copy extension to project root",
