@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The `jsconfig.json` that the setup writes with `--source` points `@Piglet/` at `PigletJS/`
 - `pass()` updates `NavLink` and `RenderIf` (`to` and `condition`)
 - The dev server follows changes of `App.pig.html` and removes the output of deleted components and pages
 - The first page load adds no extra history entry

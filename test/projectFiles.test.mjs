@@ -98,6 +98,13 @@ describe("the setup in a project", () => {
     });
   });
 
+  test("--source points the jsconfig alias at the framework source", () => {
+    const dir = project();
+    setup(dir, "--source");
+    const { compilerOptions } = JSON.parse(read(dir, "jsconfig.json"));
+    assert.deepEqual(compilerOptions.paths["@Piglet/*"], ["./PigletJS/*"]);
+  });
+
   test("an existing package.json is left alone with --no-scripts", () => {
     const dir = project();
     const text = '{ "name": "mine" }\n';

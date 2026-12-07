@@ -129,15 +129,20 @@ async function prepareProd(pigletPath, targetDir, logger) {
  * @param {string} src The source file path.
  * @param {string} dest The destination file path.
  * @param {Logger['log']} logger Optional logger function to log messages.
+ * @param {(text: string) => string} [edit] Changes the text on the way.
  * @returns {Promise<void>} A promise that resolves when the file is copied, or skips if the file exists.
  */
-async function copyFileSafe(src, dest, logger) {
+async function copyFileSafe(src, dest, logger, edit) {
   const exists = await fileExists(dest);
   if (exists) {
     logger("skip", path.basename(dest));
     return;
   }
-  await fsp.copyFile(src, dest);
+  if (edit) {
+    await fsp.writeFile(dest, edit(await fsp.readFile(src, "utf8")));
+  } else {
+    await fsp.copyFile(src, dest);
+  }
   logger("copy", path.basename(dest));
 }
 
@@ -421,6 +426,11 @@ async function start(dirname, fromSource, preset = null) {
 
       if (file.target === "package.json") {
         await setupPackageJson(src, dest, preset?.scripts ?? true, logger.log);
+      } else if (file.target === "jsconfig.json") {
+        // The template points at the built copy, the source layout keeps the framework elsewhere
+        await copyFileSafe(src, dest, logger.log, (text) =>
+          text.replace("./piglet/", `./${CONST.frameworkDir}/`),
+        );
       } else {
         await copyFileSafe(src, dest, logger.log);
       }
