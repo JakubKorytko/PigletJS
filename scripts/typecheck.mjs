@@ -55,10 +55,11 @@ try {
     });
   }
 
-  const files = fs.readdirSync(work, { recursive: true, withFileTypes: true });
-  for (const entry of files) {
-    if (!entry.isFile() || !/\.(mjs|js)$/.test(entry.name)) continue;
-    const file = path.join(entry.parentPath, entry.name);
+  // Plain relative paths: Node 20.11 has no parentPath on directory entries
+  const files = fs.readdirSync(work, { recursive: true, encoding: "utf8" });
+  for (const relative of files) {
+    if (!/\.(mjs|js)$/.test(relative)) continue;
+    const file = path.join(work, relative);
     const code = fs.readFileSync(file, "utf8");
     if (MARKER.test(code)) {
       fs.writeFileSync(file, code.replace(MARKER, ""));
