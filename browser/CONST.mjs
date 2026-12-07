@@ -84,6 +84,8 @@ const CONST = {
     ["@/api", "/api"],
   ],
   warning: {
+    unknownComponent: (componentName) =>
+      `Warning: Component "${componentName}" has no HTML, check the tag name and the <content> tag of its file.`,
     expectedButGot: (expected, got) =>
       `Warning: Expected response type "${expected}", but got "${got}".`,
     failedToParseAs: (expected) =>

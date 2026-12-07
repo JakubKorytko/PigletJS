@@ -15,7 +15,7 @@ The component name comes from the file name. `index.pig.html` takes the name of 
 
 The server hands these files out under `/component/html/<Name>`, `/component/script/<Name>` and `/component/layout/<Name>`.
 
-A component that has no file of a kind (no script, no layout, or an unknown name) is answered with status `200` and the body `export default false;`, not `404`. The script is loaded with `import()`, which needs a module, and a component without a script is normal. Monitoring that watches for `404` on these routes will not see missing components.
+A component that has no file of a kind (no script, no layout, or an unknown name) is answered with status `200` and the body `export default false;`, not `404`. The script is loaded with `import()`, which needs a module, and a component without a script is normal. Monitoring that watches for `404` on these routes will not see missing components. The browser console warns when a used component has no HTML, for example after a typo in a tag.
 
 ### Render
 

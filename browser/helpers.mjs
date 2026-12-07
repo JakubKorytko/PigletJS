@@ -493,6 +493,15 @@ const fetchComponentData = async (
 
     if (html !== CONST.componentNotFound && html !== "") {
       data.html = html;
+    } else if (
+      html === CONST.componentNotFound &&
+      // Built-in elements are defined without having HTML on the server
+      !customElements.get(toKebabCase(componentName))
+    ) {
+      console.pig(
+        CONST.warning.unknownComponent(componentName),
+        CONST.coreLogsLevels.warn,
+      );
     }
   }
 

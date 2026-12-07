@@ -92,6 +92,7 @@
  *   },
  *   servedPathAliases: Array<[string, string]>, // `@/` path prefixes and the URL prefixes the server serves them under
  *   warning: {
+ *     unknownComponent: (componentName: string) => string, // A used component has no HTML
  *     expectedButGot: (expected: string, got: string) => string, // Expected but got warning
  *     failedToParseAs: (type: string) => string // Failed to parse as warning
  *   },

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Warnings in development mode for components with a one word name, for two files that build the same component name, and for pages that no route points to
+- A warning in the browser console for a used component that has no HTML, for example after a typo in a tag
 - `npm run typecheck` runs `tsc` over the framework sources, and the tests run it too
 - `ALLOWED_HOSTS` (comma separated, `*.example.test` allowed) lists extra host names the dev server answers to, `HOST` sets the address it listens on
 - `ALLOWED_ORIGINS` lists extra origins that may write to the api
