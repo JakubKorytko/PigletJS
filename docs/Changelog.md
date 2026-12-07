@@ -34,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `pass()` updates `NavLink` and `RenderIf` (`to` and `condition`)
 - The dev server follows changes of `App.pig.html` and removes the output of deleted components and pages
 - The first page load adds no extra history entry
+- The browser extension panel shows the new value after you edit state in it, so a boolean switch can be flipped back
+- The switch in the extension panel moves at once, and the panel tab has one icon
 - The not found route cannot start with two slashes
 - The example app reserves the height of its navbar, so the page no longer shifts down when the navbar loads (CLS 0.107 to 0)
 - The example hash api reads the request body as bytes

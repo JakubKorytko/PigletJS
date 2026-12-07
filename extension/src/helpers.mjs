@@ -252,8 +252,16 @@ const switchFor = (input, value) => {
   toggle.setAttribute("aria-checked", String(value));
   toggle.addEventListener("click", () => {
     input.focus();
-    input.value = String(!value);
+    input.value = String(input.value !== "true");
+    toggle.setAttribute("aria-checked", input.value);
     input.blur();
+  });
+
+  // The switch follows a typed value at once, like the text does
+  input.addEventListener("blur", () => {
+    if (input.value === "true" || input.value === "false") {
+      toggle.setAttribute("aria-checked", input.value);
+    }
   });
   return toggle;
 };

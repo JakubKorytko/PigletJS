@@ -4,7 +4,7 @@
 const chromeExtension = globalThis.chrome;
 
 chromeExtension.devtools.panels.create(
-  "🐷 PigletJS",
+  "PigletJS",
   "assets/icon_16.png",
   "panel.html",
   function () {

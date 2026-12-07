@@ -272,6 +272,9 @@ function updateState(root, key, stateName, value, path) {
   }
 
   previousState = mergeHerdWithGlobalState(root).state;
+
+  // A direct state write does not report itself, and the panel shows what it was last sent
+  sendStateUpdate(root);
 }
 
 /**
