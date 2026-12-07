@@ -312,6 +312,8 @@ class ReactiveComponent extends HTMLElement {
       }
       html = await response.text();
       this.root.__fetchCache.set(url, html);
+      // A hot reload can bring in tags that the route load did not define
+      await this.root.loadCustomComponents(this.root.extractCustomTags(html));
     }
 
     if (this.__mountGeneration !== generation) return false;
