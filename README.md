@@ -25,7 +25,31 @@
 - **Real components**: custom elements with shadow DOM, written as `.pig.html`, `.pig.mjs` and `.pig.css`.
 - **About 28 KB** of framework in the browser in production (Brotli).
 - **Runs in any modern browser** that supports custom elements and shadow DOM, with no polyfills.
-- **Editors and browsers**: VS Code, JetBrains IDEs and a DevTools extension for Chrome and Firefox, see [Tooling](#tooling).
+
+## Built with PigletJS
+
+<table>
+<tr>
+<td width="60%">
+<a href="https://ecocity.korytko.dev/"><img src="docs/ecocity.png" alt="EcoCity, a real app built with PigletJS"></a>
+<p align="center"><a href="https://ecocity.korytko.dev/"><b>EcoCity</b></a>: a real app built with PigletJS</p>
+</td>
+<td>
+<p>
+<img src="docs/icons/googlechrome.svg" alt="Chrome" width="28">&nbsp;<img src="docs/icons/firefoxbrowser.svg" alt="Firefox" width="28"><br>
+<a href="#tooling"><b>DevTools extension</b></a> for Chrome and Firefox
+</p>
+<p>
+<img src="docs/icons/visualstudiocode.svg" alt="VS Code" width="28">&nbsp;<img src="docs/icons/jetbrains.svg" alt="JetBrains" width="28"><br>
+<a href="#tooling"><b>IDE plugins</b></a> for VS Code and JetBrains
+</p>
+<p>
+<img src="docs/icons/nodedotjs.svg" alt="Node.js" width="28">&nbsp;<img src="docs/icons/bun.svg" alt="Bun" width="28"><br>
+<b>Runs on</b> Node.js and <a href="https://jakubkorytko.github.io/PigletJS/#/Getting_started?id=bun">Bun</a>
+</p>
+</td>
+</tr>
+</table>
 
 ## Quick start
 
@@ -49,18 +73,7 @@ node pig.mjs --prod   # run it in production mode (npm start)
 
 Production mode runs one process, with compression, caching and security headers. `PORT` and `HOST` come from the environment. See [Production](https://jakubkorytko.github.io/PigletJS/#/Production) for the details.
 
-## Example app
-
-[EcoCity](https://ecocity.korytko.dev/) is an example app built with PigletJS.
-
 ## Tooling
-
-<p>
-  <img src="docs/icons/visualstudiocode.svg" alt="VS Code" width="28">&nbsp;
-  <img src="docs/icons/jetbrains.svg" alt="JetBrains" width="28">&nbsp;
-  <img src="docs/icons/googlechrome.svg" alt="Chrome" width="28">&nbsp;
-  <img src="docs/icons/firefoxbrowser.svg" alt="Firefox" width="28">
-</p>
 
 **Editors.** The VS Code extension (`ide/vscode`) and the WebStorm and IntelliJ IDEA plugin (`ide/jetbrains`) give `.pig.html` highlighting, snippets, component and state completion, hover docs and Go to Definition on component tags. Both install from a file, see [Editor support](https://jakubkorytko.github.io/PigletJS/#/Getting_started?id=editors).
 

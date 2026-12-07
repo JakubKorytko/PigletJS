@@ -28,7 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Navigating to an unknown path in the browser shows the NotFound page
 - `<NavLink>` is `display: inline` and has a box, so the focus ring shows
 - The browser extension relays only the messages it knows, and only from local hosts
-- The docs mention the supported browsers and the EcoCity example
+- The docs mention the supported browsers, and the README and the docs front page show the EcoCity example with the editor, browser and runtime support
 
 ### Fixed
 
