@@ -363,14 +363,12 @@ export default {
       options: [
         {
           label: "Add dev, start and build scripts to package.json",
-          description:
-            "Scripts you already have are kept",
+          description: "Scripts you already have are kept",
           checked: true,
         },
         {
           label: "Add piglet/ to .gitignore",
-          description:
-            `Pick it if you do not commit the framework copy and install it on deploy with ${packageRunner()} pigletjs --template=none --files=none`,
+          description: `Pick it if you do not commit the framework copy and install it on deploy with ${packageRunner()} pigletjs --template=none --files=none`,
         },
         {
           label: "Copy extension to project root",
