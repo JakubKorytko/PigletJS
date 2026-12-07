@@ -20,6 +20,25 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm test
 
+  bun:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        # The oldest supported version and the newest one
+        bun: ["1.4.0", "latest"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      # The type check test installs TypeScript with npm
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ matrix.bun }}
+      - run: bun test ./test/all.test.mjs --timeout 30000
+
   checks:
     runs-on: ubuntu-latest
     steps:
