@@ -7,6 +7,9 @@ import {
   withCaseInsensitiveKeys,
 } from "@Piglet/browser/helpers";
 
+// Keys name style rules and state, so two elements must never share one.
+let nextId = 0;
+
 /** @implements {BaseReactiveDummyComponentInterface} */
 class ReactiveDummyComponent extends HTMLElement {
   /** @type {ReactiveDummyMembers["__observers"]["Type"]} */
@@ -45,7 +48,7 @@ class ReactiveDummyComponent extends HTMLElement {
     setNativeAttributes.call(this, attrs);
 
     this.root = root ?? this.root;
-    this.__componentId = `${crypto.getRandomValues(new Uint8Array(1))}${Date.now()}`;
+    this.__componentId = String(nextId++);
     this.__componentKey = `dummy-${this.__componentId}`;
     /** @type {Record<string, any>} */
     this.attrs = withCaseInsensitiveKeys({ ...(attrs ?? {}) });

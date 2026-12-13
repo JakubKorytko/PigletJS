@@ -13,5 +13,6 @@ import "./hostGuard.test.mjs";
 import "./originGuard.test.mjs";
 import "./background.test.mjs";
 import "./content.test.mjs";
+import "./dummyKeys.test.mjs";
 import "./typecheck.test.mjs";
 import "./e2e.test.mjs";
