@@ -20,7 +20,7 @@ Editor support for [PigletJS](https://github.com/JakubKorytko/PigletJS) componen
 ## Install from a .vsix
 
 ```
-code --install-extension pigletjs-0.1.2.vsix
+code --install-extension pigletjs-0.1.3.vsix
 ```
 
 ## Notes

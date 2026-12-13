@@ -1,6 +1,6 @@
 {
   "name": "pigletjs",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "A lightweight, reactive, and component-based framework for building web applications.",
   "bin": {
     "pigletjs": "bin/pigletjs.mjs"
