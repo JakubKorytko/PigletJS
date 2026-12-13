@@ -37,7 +37,8 @@ Options:
   --no-scripts          do not add the dev, start and build scripts to package.json (added by default,
                         scripts you already have are kept)
   --ignore-framework    add piglet/ to .gitignore, for projects that install the framework on deploy
-                        with npx pigletjs --yes instead of committing it (not with --source)
+                        with npx pigletjs --template=none --files=none instead of committing it
+                        (not with --source)
   --cwd=<dir>           set up the project in <dir> instead of the current directory
   --help, -h            show this text
   --version, -v         show the version

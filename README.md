@@ -60,7 +60,7 @@ npx pigletjs
 node pig.mjs
 ```
 
-`node pig.mjs` runs the app in development mode, `node pig.mjs --prod` in production mode. `npx pigletjs --yes` skips the questions and `npx pigletjs --source` keeps the framework source in `PigletJS/` instead of a minified copy, see [Getting started](https://jakubkorytko.github.io/PigletJS/#/Getting_started) for all the options.
+`node pig.mjs` runs the app in development mode, `node pig.mjs --prod` in production mode. `npx pigletjs --yes` skips the questions and sets up the example app, add `--template=none` to install only the framework. `npx pigletjs --source` keeps the framework source in `PigletJS/` instead of a minified copy, see [Getting started](https://jakubkorytko.github.io/PigletJS/#/Getting_started) for all the options.
 
 The setup also adds `dev`, `start` and `build` scripts to `package.json`, so `npm run dev` does the same as `node pig.mjs`.
 
