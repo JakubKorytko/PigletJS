@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4
+
+- Version number follows the framework
+
 ## 0.1.3
 
 - Version in step with the framework, no change in the extension itself.
