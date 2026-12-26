@@ -1,7 +1,4 @@
-import coords from "/modules/imagesCoords.pig";
-
 const { updatePigsCounter, pigs } = $attrs;
-$B.firstRender = $$(true);
 
 $onBeforeUpdate(() => {
   this.clearListeners();
@@ -9,9 +6,8 @@ $onBeforeUpdate(() => {
 
 for (const pig of pigs) {
   const pigElement = $element(`#${pig}`);
-  if ($B.firstRender) {
-    const coordsData = coords[pig];
-    pigElement.setAttribute("coords", coordsData.toString());
-  }
-  pigElement.on("click", () => updatePigsCounter(pig));
+  pigElement.on("click", () => {
+    pigElement.animate({ translate: ["0", "0 -14px", "0"] }, 250);
+    updatePigsCounter(pig);
+  });
 }

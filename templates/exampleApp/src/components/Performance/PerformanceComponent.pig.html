@@ -67,27 +67,23 @@
       height: 100px;
       background-image: url("/public/images/pig_counter.png");
       background-size: contain;
+      background-repeat: no-repeat;
       position: relative;
       margin: 20px;
-      border: 2px solid #f2772e;
-      border-radius: 5px;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
-      background-color: white;
       cursor: pointer;
 
       &:hover {
         transform: scale(1.1);
-        background-color: #ff8c42;
         transition: transform 0.1s ease;
       }
 
       span {
         position: absolute;
-        top: 44px;
-        left: 53px;
+        top: 75%;
+        left: 50%;
         color: black;
         font-size: 0.8rem;
-        transform: rotate3d(1, 1, 1, 352deg);
+        transform: translate(-50%, -50%);
         font-weight: bold;
         user-select: none;
       }

@@ -4,8 +4,8 @@
       <p>
         This test is designed to evaluate the framework's ability to manage
         deeply nested, interactive component trees with both stateful logic and
-        advanced rendering control. It constructs a hierarchy of piggy bank
-        components nested across N levels. Each piggy bank displays its own
+        advanced rendering control. It constructs a hierarchy of pig
+        components nested across N levels. Each pig displays its own
         image and counter, receives attributes, and maintains internal state.
       </p>
 
@@ -14,16 +14,16 @@
 
         <p>
           A special reachedEnd callback is passed from the root down through
-          every level and is invoked exclusively by the deepest piggy bank. This
+          every level and is invoked exclusively by the deepest pig. This
           call then propagates back up to the root, allowing the test to verify
           downward data flow and upward event communication across the full
           depth of the tree.
         </p>
 
         <p>
-          Independently of this, each piggy bank is clickable. When clicked, a
-          piggy bank increments its own counter and the counters of all its
-          ancestors, testing recursive state updates and validating the
+          Independently of this, each pig is clickable. When clicked, a
+          pig increments its own counter and the counters of all its
+          descendants, testing recursive state updates and validating the
           framework's ability to handle efficient reactivity in a nested
           structure.
         </p>
@@ -61,14 +61,13 @@
   <RenderIf condition="!$attrs.longDescription">
     <p>
       This test is designed to evaluate the performance of the framework by
-      rendering a large number of components - specifically, piggy bank
-      components - side by side. Each piggy bank maintains an internal counter and
-      is individually interactive. When a piggy bank is clicked, its counter
+      rendering a large number of components - specifically, pig
+      components - side by side. Each pig maintains an internal counter and
+      is individually interactive. When a pig is clicked, its counter
       increments.
     </p>
     <p>
-      Additionally, users can click and drag the mouse across multiple piggy
-      banks, incrementing each one as the cursor passes over them. The test aims
+      Additionally, users can click and drag the mouse across multiple pigs, incrementing each one as the cursor passes over them. The test aims
       to provide insights into the framework's efficiency and responsiveness
       when handling a high volume of interactive components with frequent state
       updates triggered by both discrete and continuous user actions.

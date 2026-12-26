@@ -1,29 +1,19 @@
 section {
-  position: relative;
-  width: 294px;
-  height: 400px;
-
-  main {
-    transform-origin: top left;
-    transform: scale(0.48);
-    width: calc(100% / 0.48);
-    height: calc(100% / 0.48);
-  }
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 340px;
+  max-width: 100%;
 
   footer {
-    position: absolute;
-    right: 25px;
-    bottom: -15px;
-    transform-origin: bottom right;
-    transform: scale(0.24);
-  }
-
-  area {
-    cursor: pointer;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.25rem;
   }
 
   img {
-    cursor: default;
+    cursor: pointer;
     user-select: none;
   }
 }

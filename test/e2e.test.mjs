@@ -329,7 +329,7 @@ server.listen(CONST.PORT, () => {
 
   test("modules and public styles are served minified", async () => {
     const cases = [
-      ["/modules/imagesCoords.pig", ["src", "modules", "imagesCoords.pig.mjs"]],
+      ["/modules/animations.pig", ["src", "modules", "animations.pig.mjs"]],
       [
         "/public/styles/globals.css",
         ["src", "public", "styles", "globals.css"],
